@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QJsonDocument>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -23,6 +24,10 @@ private slots:
         selected.insert(QStringLiteral("secondary"), QStringLiteral("#62e4ac"));
         selected.insert(QStringLiteral("tertiary"), QStringLiteral("#33afdf"));
         selected.insert(QStringLiteral("material"), QStringLiteral("solid"));
+
+        selected.insert(QStringLiteral("gradient"), QStringLiteral("up"));
+        selected.insert(QStringLiteral("cardOpacity"), 82);
+        selected.insert(QStringLiteral("cardRadius"), 24);
 
         QVERIFY(first.apply(first.revision(), selected));
         selected.insert(QStringLiteral("primary"), QStringLiteral("#FFC86A"));
@@ -51,6 +56,18 @@ private slots:
         QCOMPARE(first.revision(), oldRevision);
         QVERIFY(!QFile::exists(QDir(config.path()).filePath(QStringLiteral("appearance.json"))));
 
+        for (const auto &invalid : QList<QPair<QString, QVariant>>{
+                 {QStringLiteral("gradient"), QStringLiteral("diagonal")},
+                 {QStringLiteral("cardOpacity"), 81},
+                 {QStringLiteral("cardOpacity"), 89.5},
+                 {QStringLiteral("cardOpacity"), QStringLiteral("89")},
+                 {QStringLiteral("cardRadius"), 25}}) {
+            auto invalidChoice = first.current();
+            invalidChoice.insert(invalid.first, invalid.second);
+            QVERIFY(!first.apply(oldRevision, invalidChoice));
+            QCOMPARE(first.revision(), oldRevision);
+        }
+
         selected = first.current();
         selected[QStringLiteral("material")] = QStringLiteral("solid");
         QVERIFY(first.apply(oldRevision, selected));
@@ -63,11 +80,52 @@ private slots:
         QVERIFY(first.canUndo());
     }
 
+    void readsLegacySettingsAndPreservesUndoDuringMigration()
+    {
+        QTemporaryDir config;
+        const QString path = QDir(config.path()).filePath(QStringLiteral("appearance.json"));
+        QFile file(path);
+        const QByteArray legacy = R"({
+            "schemaVersion": 1,
+            "presetId": "fluffy-neon",
+            "revision": "83ab8c71-a780-4d69-b37b-d8387f58b4e1",
+            "overrides": {"primary": "#FFC86A", "material": "solid"},
+            "previous": {"primary": "#62E4AC"}
+        })";
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write(legacy), legacy.size());
+        file.close();
+
+        AppearanceSettings appearance(config.path());
+        const auto legacyChoice = appearance.current();
+        QCOMPARE(legacyChoice.value(QStringLiteral("primary")).toString(), QStringLiteral("#FFC86A"));
+        QCOMPARE(legacyChoice.value(QStringLiteral("material")).toString(), QStringLiteral("solid"));
+        QCOMPARE(legacyChoice.value(QStringLiteral("gradient")).toString(), QStringLiteral("right"));
+        QCOMPARE(legacyChoice.value(QStringLiteral("cardOpacity")).toInt(), 89);
+        QCOMPARE(legacyChoice.value(QStringLiteral("cardRadius")).toInt(), 8);
+
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), legacy);
+        file.close();
+
+        QVERIFY(appearance.undo(appearance.revision()));
+        QCOMPARE(appearance.current().value(QStringLiteral("primary")).toString(), QStringLiteral("#62E4AC"));
+        QCOMPARE(appearance.current().value(QStringLiteral("material")).toString(), QStringLiteral("tinted"));
+        QVERIFY(!appearance.canUndo());
+
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("schemaVersion")).toInt(), 2);
+        file.close();
+
+        AppearanceSettings reopened(config.path());
+        QCOMPARE(reopened.current(), appearance.current());
+    }
+
     void leavesUnknownVersionsUntouched()
     {
         QTemporaryDir config;
         QFile file(QDir(config.path()).filePath(QStringLiteral("appearance.json")));
-        const QByteArray future = "{\"schemaVersion\":2,\"overrides\":{\"material\":\"future\"}}";
+        const QByteArray future = "{\"schemaVersion\":3,\"overrides\":{\"material\":\"future\"}}";
         QVERIFY(file.open(QIODevice::WriteOnly));
         QCOMPARE(file.write(future), future.size());
         file.close();

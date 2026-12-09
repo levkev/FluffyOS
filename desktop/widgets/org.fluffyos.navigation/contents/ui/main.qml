@@ -18,7 +18,7 @@ PlasmoidItem {
     CardSurface {
         anchors.fill: parent
         accent: appearance.current.primary
-        translucent: appearance.current.material === "tinted"
+        choice: appearance.current
     }
 
     ColumnLayout {

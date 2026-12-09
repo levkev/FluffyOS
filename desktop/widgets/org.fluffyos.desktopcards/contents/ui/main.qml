@@ -74,7 +74,7 @@ PlasmoidItem {
             CardSurface {
                 anchors.fill: parent
                 accent: appearance.current.primary
-                translucent: appearance.current.material === "tinted"
+                choice: appearance.current
             }
 
             ColumnLayout {
@@ -131,7 +131,7 @@ PlasmoidItem {
             CardSurface {
                 anchors.fill: parent
                 accent: appearance.current.secondary
-                translucent: appearance.current.material === "tinted"
+                choice: appearance.current
             }
 
             ColumnLayout {
@@ -162,7 +162,7 @@ PlasmoidItem {
             CardSurface {
                 anchors.fill: parent
                 accent: appearance.current.tertiary
-                translucent: appearance.current.material === "tinted"
+                choice: appearance.current
             }
 
             ColumnLayout {

@@ -20,10 +20,14 @@ The shared library discovers real desktop games and reads Steam’s installed-ap
 
 A Steam-owned game and its mod workflow need a signed-in Steam library for verification. The VM exercised software rendering. Native 32-bit Vulkan and physical GPU, controller and display qualification remain in the acceptance matrix.
 
+## Milestone 3 · personalisation and daily use
+
+Fluffy Hub previews four gradient directions or a flat accent, two alternate palettes, and adjustable card opacity and corner radius. Apply updates Fluffy Hub and the desktop cards in the running session. Palette and card resets are independent. A package upgrade from dev12 to dev13 preserved the existing appearance file. In the Kubuntu VM, Ocean with a bottom-to-top gradient, 82% tint and 24 px corners updated all owned cards live, persisted through reopening the Hub and could be restored with Undo. Ember with solid cards and the gradient off applied live, and the same controls restored Fluffy Neon.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| 3 | Personalisation, accessibility and daily use | Next |
+| 3 | Personalisation, accessibility and daily use | In progress |
 | 4 | Bootable live image, installer and recovery | Planned |
 | 5 | Release candidate, licensing, coverage and handoff | Planned |

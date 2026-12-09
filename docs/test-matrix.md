@@ -13,6 +13,7 @@
 | Desktop card settings | Hide the Game Library and move Assistant above System through the native settings, then retain both choices through a package upgrade | Passed |
 | Desktop | All six 0.1.0~dev6 packages install on a new Kubuntu 26.04.1 VM overlay. Fluffy Neon renders the wallpaper, separate brand widget, navigation, cards and native panels at 1280 × 800. The default-layout smoke test checks all five Wayland Hub routes and rejects an invalid route. | Passed |
 | Early appearance controls | Preview three accents and a solid material, apply to the Hub and desktop cards without restarting Plasma, relaunch the Hub and undo | Passed |
+| Expanded palette and card controls | Upgrade dev12 to dev13 in Kubuntu 26.04.1. Apply Ocean with a bottom-to-top gradient, 82% tint and 24 px corners. Check Hub, Navigation and desktop cards in the same Plasma process. Reset the palette, reopen the Hub, undo, and reset only the cards. Apply solid Ember with the gradient off, then restore the stock profile. | Passed in VM |
 | Full appearance controls | Palette, material, layout, artwork and profile controls are exercised on their supported surfaces | Pending |
 | Launcher setup | Native Steam bootstrap opens and downloads the client. Heroic 2.22.4 and Bottles 67.11 open from the packaged Hub in the Kubuntu test guest. Missing Flatpaks show Setup needed. | Passed |
 | Native gaming | SuperTux 0.6.3 starts through the packaged game wrapper, reaches a playable level, and releases the FluffyOS request on exit in the Kubuntu VM. | Passed in VM |

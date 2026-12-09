@@ -104,7 +104,7 @@ Kirigami.ApplicationWindow {
                 id: tabs
                 background: CardSurface {
                     accent: window.appearance.current.primary
-                    translucent: window.appearance.current.material === "tinted"
+                    choice: window.appearance.current
                 }
                 Layout.fillWidth: true
                 currentIndex: ["home", "games", "tools", "settings", "help"].indexOf(window.initialSection)
@@ -117,16 +117,11 @@ Kirigami.ApplicationWindow {
             }
 
 
-            Rectangle {
+            AccentGradient {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 3
+                Layout.preferredHeight: 4
                 radius: 1
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: window.appearance.current.primary }
-                    GradientStop { position: 0.5; color: window.appearance.current.secondary }
-                    GradientStop { position: 1; color: window.appearance.current.tertiary }
-                }
+                choice: window.appearance.current
             }
             Loader {
                 Layout.fillWidth: true

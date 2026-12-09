@@ -17,9 +17,22 @@ const QString tertiary = QStringLiteral("tertiary");
 const QString material = QStringLiteral("material");
 const QString tinted = QStringLiteral("tinted");
 const QString solid = QStringLiteral("solid");
+const QString gradient = QStringLiteral("gradient");
+const QString opacity = QStringLiteral("cardOpacity");
+const QString radius = QStringLiteral("cardRadius");
+
+bool isAccent(const QString &key)
+{
+    return key == primary || key == secondary || key == tertiary;
+}
 
 bool validValue(const QString &key, const QJsonValue &value)
 {
+    if (key == opacity || key == radius) {
+        const int minimum = key == opacity ? 82 : 0;
+        const int maximum = key == opacity ? 100 : 24;
+        return value.isDouble() && value.toInt(-1) >= minimum && value.toInt(-1) <= maximum;
+    }
     if (!value.isString()) {
         return false;
     }
@@ -27,8 +40,13 @@ bool validValue(const QString &key, const QJsonValue &value)
     if (key == material) {
         return text == tinted || text == solid;
     }
+    if (key == gradient) {
+        return text == QStringLiteral("right") || text == QStringLiteral("left")
+            || text == QStringLiteral("down") || text == QStringLiteral("up")
+            || text == QStringLiteral("off");
+    }
     static const QRegularExpression hex(QStringLiteral("^#[0-9a-fA-F]{6}$"));
-    return (key == primary || key == secondary || key == tertiary) && hex.match(text).hasMatch();
+    return isAccent(key) && hex.match(text).hasMatch();
 }
 
 bool validOverrides(const QJsonObject &overrides)
@@ -49,7 +67,10 @@ QJsonObject presetDefaults()
     }
     auto values = QJsonDocument::fromJson(preset.readAll()).object().value(QStringLiteral("accent")).toObject();
     values.insert(material, tinted);
-    if (values.size() != 4 || !validOverrides(values)) {
+    values.insert(gradient, QStringLiteral("right"));
+    values.insert(opacity, 89);
+    values.insert(radius, 8);
+    if (values.size() != 7 || !validOverrides(values)) {
         qFatal("The built-in Fluffy Neon palette is invalid.");
     }
     return values;
@@ -119,7 +140,8 @@ std::optional<AppearanceSettings::State> AppearanceSettings::read() const
     const auto revision = settings.value(QStringLiteral("revision")).toString();
     const auto overrides = settings.value(QStringLiteral("overrides"));
     const auto previous = settings.value(QStringLiteral("previous"));
-    if (settings.size() != 5 || version != QJsonValue(1) || preset != QJsonValue(QStringLiteral("fluffy-neon"))
+    if (settings.size() != 5 || (version != QJsonValue(1) && version != QJsonValue(2))
+        || preset != QJsonValue(QStringLiteral("fluffy-neon"))
         || QUuid::fromString(revision).isNull() || !overrides.isObject()
         || !validOverrides(overrides.toObject()) || (!previous.isNull() && !previous.isObject())
         || (previous.isObject() && !validOverrides(previous.toObject()))) {
@@ -165,14 +187,15 @@ bool AppearanceSettings::apply(const QString &expectedRevision, const QVariantMa
 {
     auto overrides = QJsonObject::fromVariantMap(choice);
     if (overrides.size() != m_defaults.size() || !validOverrides(overrides)) {
-        setError(tr("Enter three six-digit hex colours and select a card material."));
+        setError(tr("Check the accent colours, gradient direction and card settings."));
         return false;
     }
     auto iterator = overrides.begin();
     while (iterator != overrides.end()) {
         const auto key = iterator.key();
-        const auto value = key == material ? iterator.value().toString() : iterator.value().toString().toUpper();
-        if (value == m_defaults.value(key).toString()) {
+        const QJsonValue value = isAccent(key) ? QJsonValue(iterator.value().toString().toUpper())
+                                               : QJsonValue(iterator.value());
+        if (value == m_defaults.value(key)) {
             iterator = overrides.erase(iterator);
         } else {
             iterator.value() = value;
@@ -219,7 +242,7 @@ bool AppearanceSettings::change(const QString &expectedRevision, const std::opti
     const State next{QUuid::createUuid().toString(QUuid::WithoutBraces),
                      choice ? *choice : *stored->previous,
                      choice ? std::optional(stored->overrides) : std::nullopt};
-    const QJsonObject data{{QStringLiteral("schemaVersion"), 1},
+    const QJsonObject data{{QStringLiteral("schemaVersion"), 2},
                            {QStringLiteral("presetId"), QStringLiteral("fluffy-neon")},
                            {QStringLiteral("revision"), next.revision},
                            {QStringLiteral("overrides"), next.overrides},

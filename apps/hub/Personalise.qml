@@ -14,7 +14,13 @@ ColumnLayout {
     property var draft: ({})
     property string editingRevision
     property string pickedRole
-    readonly property bool editing: ["primary", "secondary", "tertiary", "material"]
+    readonly property var paletteRoles: ["primary", "secondary", "tertiary", "gradient"]
+    readonly property var cardRoles: ["material", "cardOpacity", "cardRadius"]
+    readonly property var directions: ["right", "left", "down", "up", "off"]
+    readonly property var previewChoice: Object.assign({}, appearance.defaults, draft, {
+        primary: swatch("primary"), secondary: swatch("secondary"), tertiary: swatch("tertiary")
+    })
+    readonly property bool editing: paletteRoles.concat(cardRoles)
         .some(role => draft[role] !== appliedChoice[role])
     readonly property bool conflict: editing && editingRevision !== appearance.revision
     readonly property bool validDraft: ["primary", "secondary", "tertiary"]
@@ -33,6 +39,14 @@ ColumnLayout {
     function stage(role, value) {
         const updated = Object.assign({}, draft);
         updated[role] = value;
+        draft = updated;
+    }
+
+    function stageRoles(roles, values) {
+        const updated = Object.assign({}, draft);
+        for (const role of roles) {
+            updated[role] = values[role];
+        }
         draft = updated;
     }
 
@@ -67,27 +81,44 @@ ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
 
 
-            Rectangle {
+            AccentGradient {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 84
                 radius: Kirigami.Units.largeSpacing
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: editor.swatch("primary") }
-                    GradientStop { position: 0.5; color: editor.swatch("secondary") }
-                    GradientStop { position: 1; color: editor.swatch("tertiary") }
-                }
+                choice: editor.previewChoice
 
                 CardSurface {
                     anchors.fill: parent
                     anchors.margins: Kirigami.Units.largeSpacing
                     accent: editor.swatch("primary")
-                    translucent: editor.draft.material !== "solid"
+                    choice: editor.previewChoice
 
                     Controls.Label {
                         anchors.centerIn: parent
                         text: qsTr("Card preview")
                     }
+                }
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+
+                Controls.Button {
+                    text: qsTr("Reset palette")
+                    onClicked: editor.stageRoles(editor.paletteRoles, editor.appearance.defaults)
+                }
+                Controls.Button {
+                    text: qsTr("Ocean palette")
+                    onClicked: editor.stageRoles(editor.paletteRoles, {
+                        primary: "#4DE0BC", secondary: "#458CF4", tertiary: "#B5E57B", gradient: "down"
+                    })
+                }
+                Controls.Button {
+                    text: qsTr("Ember palette")
+                    onClicked: editor.stageRoles(editor.paletteRoles, {
+                        primary: "#FFBE68", secondary: "#EC6E64", tertiary: "#E8D8A6", gradient: "left"
+                    })
                 }
             }
 
@@ -139,6 +170,21 @@ ColumnLayout {
             RowLayout {
                 Layout.fillWidth: true
                 Controls.Label {
+                    text: qsTr("Gradient direction")
+                    Layout.fillWidth: true
+                }
+                Controls.ComboBox {
+                    Accessible.name: qsTr("Gradient direction")
+                    model: [qsTr("Left to right"), qsTr("Right to left"), qsTr("Top to bottom"),
+                            qsTr("Bottom to top"), qsTr("Off")]
+                    currentIndex: editor.directions.indexOf(editor.draft.gradient)
+                    onActivated: index => editor.stage("gradient", editor.directions[index])
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Controls.Label {
                     text: qsTr("Card material")
                     Layout.fillWidth: true
                 }
@@ -148,6 +194,44 @@ ColumnLayout {
                     currentIndex: editor.draft.material === "solid" ? 1 : 0
                     onActivated: index => editor.stage("material", index === 1 ? "solid" : "tinted")
                 }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Controls.Label { text: qsTr("Tinted card opacity") }
+                Controls.Slider {
+                    Accessible.name: qsTr("Tinted card opacity")
+                    Layout.fillWidth: true
+                    enabled: editor.draft.material === "tinted"
+                    from: 82
+                    to: 100
+                    stepSize: 1
+                    snapMode: Controls.Slider.SnapAlways
+                    value: editor.draft.cardOpacity ?? from
+                    onMoved: editor.stage("cardOpacity", value)
+                }
+                Controls.Label { text: qsTr("%1%").arg(editor.draft.cardOpacity ?? 89) }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Controls.Label { text: qsTr("Card corner radius") }
+                Controls.Slider {
+                    Accessible.name: qsTr("Card corner radius")
+                    Layout.fillWidth: true
+                    from: 0
+                    to: 24
+                    stepSize: 1
+                    snapMode: Controls.Slider.SnapAlways
+                    value: editor.draft.cardRadius ?? from
+                    onMoved: editor.stage("cardRadius", value)
+                }
+                Controls.Label { text: qsTr("%1 px").arg(editor.draft.cardRadius ?? 8) }
+            }
+
+            Controls.Button {
+                text: qsTr("Reset cards")
+                onClicked: editor.stageRoles(editor.cardRoles, editor.appearance.defaults)
             }
 
             Controls.Label {
@@ -196,11 +280,6 @@ ColumnLayout {
             text: qsTr("Undo last apply")
             enabled: editor.appearance.canUndo && !editor.editing
             onClicked: editor.appearance.undo(editor.editingRevision)
-        }
-        Controls.Button {
-            text: qsTr("Preview defaults")
-            enabled: !editor.conflict
-            onClicked: editor.draft = editor.appearance.defaults
         }
     }
 }
