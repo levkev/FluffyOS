@@ -19,3 +19,7 @@ QT_QPA_PLATFORM=wayland build/hub/fluffy-hub --smoke-test
 Run `build/hub/fluffy-hub` in Plasma to open the probe window.
 
 Check the proposed solid-background contrast with `python3 tools/check-palette.py`. Render a native KDE colour scheme with `python3 tools/render-plasma-colors.py > FluffyNeon.colors`.
+
+## Build local Debian packages
+
+In the Kubuntu development guest, install `debhelper` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the palette contrast check and writes the Hub and Plasma colour-scheme packages to the parent directory.

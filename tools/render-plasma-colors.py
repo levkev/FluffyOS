@@ -65,9 +65,14 @@ def render(palette):
 def main():
     parser = argparse.ArgumentParser(description="Render the Fluffy Neon palette for KDE.")
     parser.add_argument("--palette", type=Path, default=PALETTE_PATH)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     palette = json.loads(args.palette.read_text(encoding="utf-8"))
-    print(render(palette), end="")
+    colors = render(palette)
+    if args.output:
+        args.output.write_text(colors, encoding="ascii")
+    else:
+        print(colors, end="")
 
 
 if __name__ == "__main__":

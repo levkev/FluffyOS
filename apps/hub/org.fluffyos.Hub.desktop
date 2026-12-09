@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Fluffy Hub
+Comment=View FluffyOS desktop and system information
+Exec=fluffy-hub
+Terminal=false
+Categories=Settings;DesktopSettings;

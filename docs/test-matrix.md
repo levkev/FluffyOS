@@ -6,7 +6,8 @@
 | Installed guest | Kubuntu boots from its virtual disk and the session reports Wayland | Passed |
 | Hub foundation | The Qt/Kirigami probe builds and reports its first frame on Wayland | Passed |
 | Palette baseline | Palette schema and solid-background contrast checks pass. The generated KDE scheme applies successfully and Dolphin renders the result | Passed |
-| Desktop | Debian packages install cleanly, render the Fluffy Neon layout and preserve working native controls | Pending |
+| Initial packages | Hub and colour scheme build, install, run and remove on the dev guest | Passed |
+| Desktop | Debian packages install on a clean guest, render the Fluffy Neon layout and preserve working native controls | Pending |
 | Theme changes | Accent and material changes reach supported surfaces, persist and can be undone | Pending |
 | Gaming | Steam starts, native and Proton game tests are recorded, Heroic and Bottles are operational | Pending |
 | Windows apps | Known supported portable and installed apps launch from Dolphin and relaunch, with narrow permissions and safe handling of filenames and errors | Pending |

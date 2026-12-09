@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.22)
+project(FluffyOS VERSION 0.1.0 LANGUAGES CXX)
+
+include(GNUInstallDirs)
+include(CTest)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+add_subdirectory(apps/hub)
+
+set(palette "${PROJECT_SOURCE_DIR}/config/theme/fluffy-neon-palette.json")
+set(colors "${PROJECT_BINARY_DIR}/FluffyNeon.colors")
+add_custom_command(
+    OUTPUT "${colors}"
+    COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/render-plasma-colors.py"
+            --palette "${palette}" --output "${colors}"
+    DEPENDS "${palette}"
+            "${PROJECT_SOURCE_DIR}/tools/render-plasma-colors.py"
+            "${PROJECT_SOURCE_DIR}/tools/palette.py"
+    VERBATIM
+)
+add_custom_target(fluffy-neon-colors ALL DEPENDS "${colors}")
+install(FILES "${colors}" DESTINATION "${CMAKE_INSTALL_DATADIR}/color-schemes")
+
+if(BUILD_TESTING)
+    add_test(NAME palette-contrast COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tools/check-palette.py")
+endif()

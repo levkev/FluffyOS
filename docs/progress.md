@@ -8,11 +8,14 @@ Kubuntu was installed to the virtual disk and cold-booted into Plasma Wayland. T
 
 The Fluffy Hub probe built against Qt 6.10.2 and Kirigami 6.24 and rendered its first frame on Wayland. The virtual GPU emitted EGL warnings, so this run establishes session and rendering compatibility only.
 
+## Milestone 1 · installable desktop
+
+In progress. The first development packages for Fluffy Hub and the Fluffy Neon colour scheme built on Kubuntu and passed install, Wayland launch, colour-scheme application and removal checks. The desktop composition, applied personalisation controls and full desktop installation remain open.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| 1 | Installable Fluffy Neon desktop and Fluffy Hub | Planned |
 | 2 | Steam, Heroic, Bottles and Fluffy Bridge | Planned |
 | 3 | Personalisation, accessibility and daily use | Planned |
 | 4 | Bootable live image, installer and recovery | Planned |

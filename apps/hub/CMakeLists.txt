@@ -10,4 +10,6 @@ qt_add_qml_module(fluffy-hub
     QML_FILES Main.qml
 )
 target_link_libraries(fluffy-hub PRIVATE Qt6::Quick)
-install(TARGETS fluffy-hub RUNTIME DESTINATION bin)
+include(GNUInstallDirs)
+install(TARGETS fluffy-hub RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(FILES org.fluffyos.Hub.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")

@@ -1,0 +1,5 @@
+fluffyos (0.1.0~dev1) UNRELEASED; urgency=medium
+
+  * Package the initial Fluffy Hub and Fluffy Neon colour scheme.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Wed, 09 Dec 2026 22:11:17 +0100
