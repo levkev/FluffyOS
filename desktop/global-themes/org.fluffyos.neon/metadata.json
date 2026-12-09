@@ -1,0 +1,9 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.fluffyos.neon",
+    "Name": "Fluffy Neon",
+    "Description": "FluffyOS colour scheme, centered dock and desktop status panel."
+  },
+  "X-Plasma-APIVersion": "2"
+}

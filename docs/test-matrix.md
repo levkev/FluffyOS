@@ -7,6 +7,7 @@
 | Hub foundation | The Qt/Kirigami probe builds and reports its first frame on Wayland | Passed |
 | Palette baseline | Palette schema and solid-background contrast checks pass. The generated KDE scheme applies successfully and Dolphin renders the result | Passed |
 | Initial packages | Hub and colour scheme build, install, run and remove on the dev guest | Passed |
+| Plasma panels | Global theme applies the centered dock and top-right floating tray and clock. Read back both containments from the running shell | Passed |
 | Desktop | Debian packages install on a clean guest, render the Fluffy Neon layout and preserve working native controls | Pending |
 | Theme changes | Accent and material changes reach supported surfaces, persist and can be undone | Pending |
 | Gaming | Steam starts, native and Proton game tests are recorded, Heroic and Bottles are operational | Pending |

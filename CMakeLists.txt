@@ -25,3 +25,6 @@ if(BUILD_TESTING)
     add_test(NAME palette-contrast COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tools/check-palette.py")
 endif()
+
+install(DIRECTORY desktop/global-themes/org.fluffyos.neon
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/look-and-feel")

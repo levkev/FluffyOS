@@ -22,4 +22,10 @@ Check the proposed solid-background contrast with `python3 tools/check-palette.p
 
 ## Build local Debian packages
 
-In the Kubuntu development guest, install `debhelper` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the palette contrast check and writes the Hub and Plasma colour-scheme packages to the parent directory.
+In the Kubuntu development guest, install `debhelper` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the palette contrast check and writes the Hub and Plasma theme packages to the parent directory.
+
+In a disposable Plasma session with those packages installed, apply the default dock and status panel with:
+
+```sh
+plasma-apply-lookandfeel -a org.fluffyos.neon --resetLayout
+```
