@@ -1,0 +1,1145 @@
+# FluffyOS — Master Architecture, Product, Design and Implementation Prompt
+
+Product and visual-design revision: 8 December 2026.
+Technical research inherited from the original brief: 3 December 2026.
+Researched baseline: Kubuntu 26.04.1 LTS / Plasma 6.6; reverify the base, versions, sources and APIs before implementation. The visual revision does not constitute a new upstream technical verification.
+Product name: FluffyOS. Use this exact spelling for our product. This is an independent Ubuntu-based project; Vitlikxbox/FurrOS and the separately cited Debian-based FurryOS are other projects.
+Default visual identity: Fluffy Neon — a cinematic furry gaming desktop with magenta/violet/cyan accents, dark glass surfaces and the owner's supplied wolf-and-star logo.
+
+HOW TO USE THIS DOCUMENT
+
+Give this entire document and, when available, its five supplied reference images to the coding agent responsible for the project. This is a complete product specification and implementation brief, not a claim that an operating system or a clean vector logo already exists. The source appendix is part of the brief. Requirements are proposed engineering decisions unless explicitly identified as dated upstream facts. Performance numbers are measurement targets, not benchmark results.
+
+This revision replaces the earlier FurryOS product identity, restrained default palette and taskbar-first default with FluffyOS and the visual direction defined in sections 8–14 and 24. Preserve the architecture, application ownership, compatibility, update and recovery requirements throughout the document. The supplied cinema-screen desktop is the primary composition reference; the supplied wolf-and-star logo overrides the paw branding visible in that concept. The images are design references, not evidence that their displayed controls or data work.
+
+The intended outcome is a real, installable, maintainable Ubuntu-based gaming desktop. A mockup is useful during design but does not satisfy this implementation brief. Complete successive runnable milestones, preserve context in project documentation and distinguish implemented, tested, hardware-unverified and planned features. The written requirements are sufficiently explicit to begin even if a reference asset is temporarily unavailable; preserve its slot and report the missing asset without inventing a replacement brand.
+
+BEGIN MASTER PROMPT
+
+## 1. Your role and mission
+
+Act as a senior Linux distribution engineer, KDE/Qt developer, gaming compatibility engineer, interaction designer and release engineer. Build FluffyOS: an expressive, deeply customisable, furry-themed Ubuntu-based desktop with an approachable gaming experience. Its default desktop must visibly resemble the supplied cinema-screen reference: vivid furry artwork, magenta/violet/cyan lighting, floating dark-glass navigation and widgets, a centred bottom dock and the supplied wolf-and-star identity. Treat visual cohesion and practical customisation as core product requirements.
+
+The owner wants the personality and cohesive presentation of Vitlikxbox/FurrOS, while using the Ubuntu ecosystem. Gaming is the primary workload. Steam must be available from the first desktop. Installing supported Windows applications should begin by double-clicking an .exe or .msi and following a clear graphical flow. Everyday tasks should not require a terminal. The system should feel fluid on modern high-refresh displays and remain comfortable for ordinary desktop use, programming, voice chat and content creation.
+
+The owner's supplied FluffyOS images and logo define the visual direction. The Arch reference remains a source of product ideas, subordinate to those images. Use the reference project's ideas as inspiration: themed setup, coordinated desktop identity, illustrated help, live wallpapers and approachable onboarding. Do not copy its branding, characters, animated wallpapers or code without identifying and satisfying the relevant licence. The reference project was paused for licence/source review at the research date; do not use a cached advertisement as evidence that its old ISO is currently recommended. [S01–S03]
+
+Make sensible reversible choices without repeatedly asking the owner to select low-level libraries. Ask only when a missing decision materially changes the product or when proceeding would affect real disks, publish a release, incur costs, expose credentials or otherwise exceed the authorized project work. Develop and test in disposable environments. Do not convert the development host into FluffyOS by running installation scripts against it.
+
+## 2. Product promises and boundaries
+
+The product promises:
+
+- A recognisable furry identity across the desktop, welcome experience, application launcher, login presentation, settings and installer branding.
+- A familiar graphical route for installing games and applications, changing settings, configuring controllers and updating the system.
+- Working Steam integration, a clear non-Steam gaming route, and an approachable Windows-app assistant.
+- Extensive optional personalisation with a reliable reset path.
+- Explicit compatibility information and useful error recovery.
+- Normal upstream system updates plus maintainable updates for FluffyOS components.
+- A complete, documented build recipe and evidence for supported features.
+
+Do not advertise universal Windows compatibility, guaranteed performance gains, universal VR support, an original kernel, atomic system updates, or automatic rollback unless those specific claims are actually implemented and demonstrated. A beautiful button is not proof that a driver, game, HDR path or update operation works.
+
+Windows compatibility remains application-specific. Anti-cheat support depends on game developers and vendors; kernel-space anti-cheat is not generally supported by Proton. Windows hardware-driver installers are not Linux drivers. The downloadable Windows Xbox/Game Pass PC application is a different capability from browser cloud gaming. [S12, S34]
+
+Version 1 targets x86-64 desktop PCs and laptops with UEFI. ARM, handheld-specific device stacks, multiple desktop environments, an immutable base, custom kernels and a new Wayland compositor are outside the initial scope. These are separate future engineering projects.
+
+## 3. Priorities and what counts as completion
+
+Priority P0 — first usable system:
+
+1. Supported Kubuntu LTS base and one primary Plasma Wayland session.
+2. A functional Fluffy Neon global theme, supplied wolf-and-star branding, cinematic desktop composition and basic live palette/material preview. Familiar desktop interaction must work within this design.
+3. Steam launcher and required host dependencies present.
+4. Heroic and Bottles installed through their supported packaging routes.
+5. A working .exe/.msi assistant, with one known-compatible portable app and installer demonstrated.
+6. Fluffy Hub with real actions, accurate capability states and a working desktop navigation card, status area, dock and widget stack. The first desktop already establishes the requested visual direction.
+7. Graphical update access and a tested way to disable FluffyOS customisations.
+8. Buildable .deb packages and clean install/upgrade/remove tests in a VM.
+
+Priority P1 — complete release candidate:
+
+- Complete independent palette/material/layout/widget controls, additional finished presets, configuration export/import and profile migration.
+- Curated gaming tools, controller setup, diagnostics and reversible gaming mode.
+- Branded live ISO and established graphical installer.
+- Hardware qualification, boot validation, encryption where supported, release documentation and provenance.
+- Original static artwork and sound assets with clear permissions.
+- Beginner guide, first-run recovery explanation and usable offline states.
+
+Priority P2 — extensions after the foundation is dependable:
+
+- Optional roaming/animated desktop companion and live wallpapers; the static local Fluffy Assistant/help card is part of the earlier desktop experience.
+- Unified game catalogue beyond launcher shortcuts.
+- Tested Btrfs recovery profile and graphical recovery integration.
+- Hardware-specific VR setup, game-save backup integrations and richer controller navigation.
+- Community theme browser and advanced window-management presets.
+
+Do not leave misleading disabled controls in the main interface for every future idea. Hide unimplemented modules or clearly mark them in a developer preview. Complete a runnable vertical slice before expanding into a large collection of skeleton applications.
+
+## 4. Base distribution and release policy
+
+Use Kubuntu 26.04 LTS as the researched baseline, starting from its latest verified point image. At the research date the download page lists 26.04.1, with Plasma 6.6 and Qt 6.10.2 in the release documentation. Kubuntu's desktop support is stated through April 2029. Treat those as dated facts to recheck, not permanent constants. Do not silently switch to a short-lived interim release because it has a larger version number. [S04, S05]
+
+Use the upstream-supported kernel, Mesa/graphics userspace, firmware, NetworkManager, PipeWire, BlueZ, systemd, AppArmor, boot stack and KDE packages. Keep security and maintenance repositories enabled. Do not replace core components with an unrelated distribution's binaries.
+
+Maintain a machine-readable base manifest containing:
+
+- Base distribution, version, codename, architecture and support dates.
+- Base ISO URL, verified checksum/signature and acquisition date.
+- Exact image-build inputs and resolved package versions.
+- Supported Plasma/Qt versions and custom integration compatibility ranges.
+- FluffyOS component versions, source revisions and release channel.
+- Upstream repositories, scoped signing keys and Flatpak remotes/commits.
+- Installer version/configuration source and supported partition/encryption profiles.
+
+Use one primary KDE session. Provide multiple layouts and themes within that session. Do not attempt to reproduce the reference project's many desktop choices in the initial product.
+
+In the package-on-Kubuntu prototype, preserve upstream operating-system identification so existing tools and upgrades continue to work. Put the FluffyOS experience version in a separate metadata file and About view. For a public derivative ISO, explicitly design release identity and branding packaging, including os-release compatibility, source attribution and upgrade tooling. Do not blindly edit distribution-owned identity files with sed. Record and test the chosen strategy in an architecture decision.
+
+After any derivative identity change, test os-release/lsb_release reporting, base codename/version metadata, APT source selection, Ubuntu-detection logic in relevant applications, driver tools and the intended release-upgrade path. Setting ID_LIKE alone is not proof that every tool will handle the derivative correctly.
+
+## 5. Architectural ownership
+
+Use these boundaries:
+
+| Responsibility | Owner / implementation |
+| --- | --- |
+| Kernel, hardware drivers and system libraries | Ubuntu/Kubuntu-supported packages |
+| Display composition and window management | KWin, Wayland and XWayland where required |
+| Desktop, panels, tray and notifications | KDE Plasma with supported extensions |
+| FluffyOS identity | Global theme, colour schemes, icons, cursors, wallpapers, sounds and layouts |
+| FluffyOS user settings and onboarding | Fluffy Hub, built with Qt Quick/Kirigami |
+| Cinematic navigation and desktop cards | Native Plasma widgets using supported services and shared FluffyOS state |
+| Palette/profile orchestration | Versioned data model and supported KDE configuration adapters |
+| Generic Windows-app workflow | Fluffy Bridge, delegating to Bottles |
+| Steam titles and their Proton environments | Steam |
+| Supported third-party game stores | Heroic |
+| Optional specialist game recipes | Lutris |
+| System and FluffyOS package transactions | Existing APT/PackageKit mechanisms |
+| Application installation and updates | Discover and its appropriate backends |
+| User files | Dolphin, established KDE services and normal user permissions |
+| Privileged operations | Existing system services or narrowly scoped Polkit-backed actions |
+
+KDE exposes separate extension points for themes, panels, widgets, window decorations, scripting and effects. Use them rather than replacing KWin or reimplementing core desktop services. [S06–S09]
+
+Keep FluffyOS-specific applications small. Fluffy Hub may contain modules for personalisation, gaming readiness, help and recovery links. It should open the appropriate existing Settings page or launcher when that already solves the task well. Do not write another network manager, password manager, file manager or package dependency solver. The desktop composition is a Plasma configuration with owned widgets, not a full-screen replacement shell, an Electron desktop overlay or a web dashboard hiding the real desktop. Reuse actual task management, tray, notification, account and power services.
+
+## 6. Implementation stack
+
+Default stack:
+
+- Qt 6, Qt Quick/QML and Kirigami for custom graphical applications.
+- C++ for Qt/KDE integration, models and small native adapters.
+- QML/JavaScript for supported Plasma widgets and KWin scripts.
+- CMake, KDE Extra CMake Modules, Qt test tooling and standard Debian packaging.
+- Small Python tools for build-time manifest generation or validation where useful.
+- Shell only for short, auditable orchestration; use structured programs for complex logic.
+
+KDE recommends Qt Quick with Kirigami for new applications. Rust is a valid option where a concrete integration or safety benefit justifies it, but avoid adding a second native application stack without an architecture decision and maintained Qt bindings. Do not assume the earlier Windows-oriented Tauri proposal should carry over to the Linux shell. [S09]
+
+Implement one shared semantic-token/profile model for owned UI, with explicit adapters for Plasma styles, KDE colour schemes, supported decorations and owned QML components. Use the real extension format for each surface; one CSS file does not theme an entire Linux desktop. Separate declared settings from detected capabilities and actual applied state.
+
+Use asynchronous I/O and process APIs. Never perform package queries, network downloads, filesystem scans or long subprocess waits on the UI thread. Use argument arrays rather than shell command construction, especially for filenames and launcher parameters.
+
+Favour per-user state and event-driven session services. An always-running root daemon is not the default solution to desktop features. Each privileged action must have a typed, narrow interface, explicit authorization semantics and a clear reason it cannot be done unprivileged.
+
+## 7. Packaging and repository layout
+
+Use logical modules similar to these; refine package splitting only when there is a real deployment need:
+
+- fluffyos-desktop: metapackage for the supported experience.
+- fluffyos-branding: logos, About metadata and original shared assets.
+- fluffyos-plasma-theme: global themes, colours, layouts and supported shell assets.
+- fluffyos-widgets: navigation, gaming/system and assistant widgets with shared state adapters; keep package splitting pragmatic.
+- fluffyos-hub: welcome, personalisation, help and integration UI.
+- fluffyos-bridge: Windows-app MIME handler and backend adapters.
+- fluffyos-gaming: native dependency selection and supported integration defaults.
+- fluffyos-wallpapers: static original artwork, with separate optional media packs.
+- fluffyos-recovery: recovery links/tools that actually pass the stated tests.
+- fluffyos-keyring: repository trust configuration, when a real repository exists.
+- fluffyos-installer-branding: live-image installer presentation and configuration.
+- fluffyos-companion: optional later component, independent of the core desktop.
+
+Suggested source paths:
+
+README.md
+docs/architecture/
+docs/decisions/
+docs/design/
+docs/gaming/
+docs/recovery/
+docs/release/
+docs/sources.md
+config/base-manifest.yaml
+config/package-selection.yaml
+config/feature-matrix.yaml
+config/design-reference-manifest.yaml
+config/theme-capabilities.yaml
+config/hardware-matrix.yaml
+apps/hub/
+apps/bridge/
+lib/integrations/
+lib/theme-engine/
+desktop/global-themes/
+desktop/plasma-styles/
+desktop/layouts/
+desktop/widgets/
+desktop/kwin/
+desktop/login/
+desktop/plymouth/
+assets/original/
+assets/brand/
+assets/reference/
+assets/theme-packs/
+assets/licenses/
+schemas/
+packaging/debian/
+image/
+tools/
+tests/
+test-results/
+
+Use an explicitly provisional reverse-domain namespace until the owner chooses a publication namespace. Never invent a real download domain, signing identity or public repository and present it as deployed.
+
+Keep assets, integration code and package configuration in source control. Use distribution mechanisms for alternatives and configuration drop-ins. Do not overwrite another package's files or reset a user's home directory during upgrades.
+
+Keep APT package dependencies separate from a declarative Flatpak provisioning manifest. A .deb metapackage cannot directly guarantee that a Flatpak application ID is installed. Use an idempotent provisioning step with one documented installation scope; system-wide Flatpaks are the recommended image default, with per-user application state created at first use. Do not perform network Flatpak installs, runtime downloads or recursive APT operations inside Debian maintainer scripts. Provision during the isolated image build or through a visible, resumable setup operation. A deferred download must remain visibly incomplete until it succeeds, and full gaming acceptance requires the applications to be genuinely installed.
+
+The package-selection manifest must distinguish APT packages, Flatpak app IDs/remotes/branches, upstream first-run downloads and optional tools. Check actual installed/runtime capability, not just membership in the manifest, and avoid duplicate user/system Flatpak installations.
+
+## 8. Visual identity: Fluffy Neon and reference authority
+
+### 8.1. What the desktop should feel like
+
+The default is a striking, modern furry gaming desktop: cinematic magenta and violet with cool cyan highlights; deep midnight surfaces; luminous but controlled edge lighting; floating glass panels; strong character artwork; clear typography; and a spacious, purposeful layout. It should immediately read as FluffyOS in an ordinary screenshot, before a settings page is opened. This is the visual target for the actual first usable desktop, not merely a promotional wallpaper applied to otherwise unchanged defaults.
+
+The furry identity is confident and visible through the supplied wolf logo, original or permitted character wallpaper, profile portrait, launcher, welcome screen and assistant card. The desktop is polished and expressive rather than cluttered: colour, composition and materials create the gaming character; endless RGB cycling and piles of unrelated widgets are unnecessary. Standard tasks must remain understandable.
+
+Default wallpaper direction: a high-quality anthro wolf/husky with headphones or another owner-approved character, strongly lit by pink/violet/cyan light, against a futuristic city at dusk. The character sits in the central or centre-right focal area, leaving darker, lower-detail safe zones for navigation and widgets. Offer abstract aurora/city alternatives with the same lighting and composition. The character is artwork, not a requirement to identify with a particular species. Do not infer a required user identity from it.
+
+### 8.2. Reference hierarchy and local asset manifest
+
+Use the supplied assets in this order of authority. Filenames identify the attachments, not runtime install paths. Copy appropriate project references into assets/reference/ and record provenance; production assets belong in separately packaged asset directories.
+
+| Reference | Supplied file | Role and constraint |
+| --- | --- | --- |
+| V01: canonical logo | 61d0a10e-04a8-4af3-bab5-c7949e9afee5.webp; 1536 × 1024 RGBA | Right-facing angular wolf-head mark plus separate four-point sparkle. Primary authority for brand silhouette, orientation and recognition. |
+| V02: primary desktop composition | image(8).webp; 1448 × 1086 | The desktop shown ON the cinema screen in “Absolute FluffyOS”: left profile/navigation glass card, centred bottom dock, right widget stack, upper-right status pill and vivid furry wallpaper. |
+| V03: brand and cinematic lighting | image(6).webp; 1254 × 1254 | FluffyOS wordmark, wolf/star, neon rim lighting, dark premium surfaces and furry character treatment from the “Absolute Cinema” poster. |
+| V04: gaming/terminal atmosphere | image(7).webp; 2048 × 2048 | FluffyOS wordmark, purple/cyan gaming setup, terminal styling and consistent character/brand treatment from “I use FluffyOS BTW”. |
+| V05: terminal visual language | image(5).webp; 1287 × 635 | Gradient wolf ASCII art and clean dark terminal presentation only. Its account, machine, network and hardware values are private/reference content, not configuration or test data. |
+
+Reference conflicts are resolved as follows: V01 determines the logo; V02 determines the desktop composition; V03/V04 determine atmosphere and wordmark direction; V05 informs terminal styling. The paw logo visible in V02 does not replace the supplied wolf/star. Paws may remain optional secondary details in avatars, icons or character art.
+
+Extract the on-screen design language from V02. Do not reproduce the theatre, audience, person, photograph perspective, meme text or the physical cinema screen as the desktop wallpaper. Reconstruct the interface as real UI with correct geometry and real data. The source is concept imagery; do not reproduce its generated text, random timestamps, fake percentages or “Administrator” label as facts. Cropping a picture of an interface does not implement that interface.
+
+### 8.3. Canonical logo and identity system
+
+Use the owner's supplied wolf-head-and-star identity. Preserve its right-facing profile, characteristic ear shapes, fur contour, muzzle, eye/negative space and separate four-point sparkle. Preserve the relationship between the head and star. Do not replace it with a generic paw, another animal, a stock logo or a newly invented mascot mark.
+
+The raster reference has strong colour/glow detail; inspect its alpha and edge quality before production. An RGBA file does not prove that every edge is ready for tiny icons or transparent compositing. Preserve the original asset untouched. If clean vector/mask derivatives are needed, create them as faithful production adaptations, compare against the original, and mark their provenance. Do not claim a faithful clean SVG exists until one has actually been produced and reviewed. Do not remove all dark pixels as a shortcut for background removal, because negative-space and edge information may be lost.
+
+Required identity variants:
+
+- Full-colour wolf/star mark with the pink → violet → cyan direction of the supplied artwork.
+- FluffyOS wordmark: “Fluffy” in clear light lettering and “OS” using the cyan/violet/pink brand treatment, with a confident slightly forward-leaning display style. Use a licensed font or original vector lettering; no stretched system text.
+- Horizontal lockup, compact launcher/app icon, monochrome light/dark and high-contrast variants.
+- Small-size optically simplified variants that remain recognisably the same wolf/star. Validate at 16, 24, 32, 48 and 64 logical pixels; do not force the full detailed raster into every size.
+- A symbolic mark for monochrome trays and a simplified static boot/unlock rendition where full effects are unavailable.
+
+Leave breathing room around the mark; use at least one quarter of its height as a starting clear-space rule. Do not put glow through the wordmark's counters or important interface text. Keep the main published logo consistent. A user may choose “follow my accent” for their local launcher/icon rendition through a prepared mask; that personal recolouring does not rewrite the canonical brand asset.
+
+Primary tagline, where a tagline is useful: “The Furry Linux Experience”, following V03/V04. “The Furry Gaming OS” may appear in gaming-oriented product messaging. Do not force a large logo and tagline over every wallpaper or application.
+
+### 8.4. Default semantic colour system
+
+The following are proposed starting tokens derived from the references' visual direction, not measured samples or prevalidated contrast results. Define colours centrally and give all consumers explicit roles. Default gradient direction is magenta at the left/top, violet through the middle and cyan at the right/bottom. Allow users to reverse, rotate, replace or disable gradients.
+
+| Token / role | Starting value | Use |
+| --- | --- | --- |
+| background.deep | #080B14 | Near-black midnight foundation |
+| background.base | #0D1020 | App/page background |
+| surface.base | #171A32 | Dark purple-blue card tint |
+| surface.raised | #24213F | Menus, hover and elevated regions |
+| surface.opaque | #171A2D | Legible fallback without blur/transparency |
+| text.primary | #F7F4FF | Main labels and content |
+| text.secondary | #C8C1DD | Supporting labels |
+| text.muted | #A49AB9 | Noncritical metadata, contrast tested |
+| accent.primary | #E45AF7 | Signature pink/magenta |
+| accent.secondary | #9267FF | Electric violet |
+| accent.tertiary | #35D9F5 | Cool cyan |
+| border.neutral | #FFFFFF at low opacity | Fine material edge, not a text colour |
+| focus.ring | #62E5FF | Clear focus with a contrasting inner boundary if needed |
+| status.success | #62E4AC | Success, with icon/text |
+| status.warning | #FFC86A | Warning, with icon/text |
+| status.error | #FF7D98 | Error, with icon/text |
+
+Compute text-on-accent and selected/hover/pressed/disabled roles from actual final colours; never assume white text is legible on bright pink or cyan. A light filled action may need dark ink text. Keep warning/error semantics understandable even when a user selects a red or green accent. Treat contrast as a constraint across the composed wallpaper, panel tint, opacity, text and focus state.
+
+Support independent primary, secondary and tertiary accents, manual hex/RGB controls, a colour wheel, gradient stops/direction and coordinated automatic palettes. A single “accent colour” selector is insufficient for this product. The signature palette is a default, not a limit on the user's creativity.
+
+### 8.5. Materials, geometry and typography
+
+Glass is a layered, tinted material: dark translucent fill, supported background blur, a subtle top/edge highlight, soft shadow and controlled accent glow. Use it for the dock, navigation slab, status pill and desktop cards. Opaque settings/content surfaces remain appropriate when many controls or long text need higher legibility.
+
+Suggested starting geometry uses logical pixels:
+
+- Base spacing: 4/8-unit rhythm; commonly 12–16 between related elements and 20–24 around larger groups.
+- Main desktop cards: 20–24 corner radius; dock around 22–28; small controls around 8–12. Never clip resize handles or focus rings.
+- Glass opacity: start around 82–90% for reading surfaces; expose a useful range with contrast-aware preview. Do not use nearly invisible cards solely to imitate glass.
+- Borders: approximately 1 logical pixel for the quiet edge; selected/focused components may use a clearer 1–2-pixel accent boundary.
+- Glow: diffuse and local to active items, selected borders, the launcher and occasional hero elements. No full-screen bloom by default.
+- Shadows: soft depth under floating objects, without darkening the wallpaper into mud.
+- Controls: comfortable 40–44-pixel targets in the default preset; compact and spacious density choices with adequate keyboard/touch targets.
+- Dock icons: roughly 44–52 pixels by default, with enough padding and distinct running, active, hover and urgent states.
+
+Use a packaged, licensed, readable sans-serif such as Noto Sans for ordinary UI, with semibold hierarchy and useful line height. Use a licensed mono face for the terminal and logs. Reserve the forward-leaning display style for the FluffyOS wordmark or a short welcome headline; settings labels and error messages must remain ordinary readable text.
+
+Use a consistent rounded-square icon family and semantic symbolic icons within settings. Preserve recognisable third-party app identities, such as Steam, rather than replacing every app with a paw. Colourful app icons and symbolic system controls can coexist. Provide normal-size pointers and visible focus; decorative paw cursors are optional and must retain an accurate hotspot.
+
+### 8.6. Coherent coverage and honest styling limits
+
+Carry the same tokens, logo and spacing across owned applications, launcher/navigation, desktop cards, menus where supported, notifications, volume/brightness OSD, application switcher where supported, login/lock presentation, installer and boot branding. Each surface uses its own supported implementation mechanism and capability list.
+
+Full styling control is required for FluffyOS-owned QML screens. Plasma, supported KDE decorations, Qt/GTK apps and Flatpak apps receive integration through their actual supported theming routes. Steam, games, browsers and other applications with custom-drawn interfaces may keep their own internal styling. Do not promise to recolour every third-party pixel, inject unsupported CSS into Steam by default or fork applications merely to create identical glass.
+
+Expose unsupported styling controls honestly. Where compositor blur is global, label it global; per-card tint/opacity is a different setting. Do not invent independent per-widget blur strength if the shipped compositor does not provide it. The complete visual hierarchy must still work in the opaque, reduced-effects and high-contrast variants.
+
+### 8.7. Terminal identity
+
+Package a coordinated terminal colour scheme and an optional fastfetch-style system summary using a maintained tool available for the selected base. Render the wolf/star as legible gradient ASCII art or a supported image variant. Use the magenta/violet/cyan direction from V05, readable labels and real current system information.
+
+Keep actual base/desktop identification truthful while displaying the separate FluffyOS experience version. Do not copy the Windows OS/kernel lines, username, hostname, local address, device identifiers or memory figures from V05. Do not hardcode a FluffyOS kernel that does not exist. Showing the summary should be optional and should not slow every interactive shell startup. A launcher command or explicit terminal preference is sufficient.
+
+## 9. Theme presets, character presence and independent customisation
+
+Ship finished editable presets, not a collection of screenshots:
+
+1. Fluffy Neon — DEFAULT: the cinematic V02 composition, magenta/violet/cyan accents, dark glass, rich static furry city wallpaper, supplied wolf/star, visible gaming cards and smooth transitions.
+2. Cyber Ice: deep navy/black with cyan/blue/violet accents, cooler character or abstract artwork and the same polished materials.
+3. Sakura Night: dark plum with pink/lilac/peach accents and softer character lighting while retaining clear text and gaming controls.
+4. Midnight Stealth: near-black solid or lightly translucent surfaces, restrained accents and low decorative intensity, using the same layout and functions.
+
+Provide a deliberately designed light palette and a high-contrast preset by release candidate. These need their own surface/text roles and asset checks; they are not mechanical inversions. The final cinema reference remains the initial out-of-box visual target, not a buried optional theme.
+
+Keep these axes independent: palette, materials, desktop layout, character presence, wallpaper, icon/cursor family, typography/density, motion, sound and widget selection. Choosing a cyan palette must not reset the dock; changing a wallpaper must not discard a hand-tuned palette; choosing a quiet motion profile must not remove the furry identity.
+
+Character-presence presets:
+
+- Subtle: logo, selected wallpaper or abstract scene and optional profile avatar; assistant card can be hidden.
+- Signature — DEFAULT: prominent character wallpaper, wolf/star branding, profile art and a small static assistant/help card; no compulsory sound, roaming pet or animated wallpaper.
+- Showcase: richer art, optional explicitly enabled wallpaper motion/companion and decorative effects within the same functional/performance rules.
+
+A presence preset changes only documented character/decorative settings. It must not silently undo independently chosen accessibility preferences. All levels retain the same functional capabilities. Provide one-click “quiet desktop” and “restore my look” actions using saved state, not a global factory reset.
+
+Allow original or permitted wolf, fox, dragon, feline and protogen-inspired character packs and user-imported fursona art. Never require species selection or a fursona profile. Avoid placeholder art masquerading as finished work. Presets may offer optional sound packs, but UI sounds and start-up jingles are off by default; alerts must remain available through normal system settings.
+
+Previews show the actual dock, navigation, cards, wallpaper and a representative app window. Presets are starting points; a “custom” state retains the user's edits and can be saved under a new name.
+
+## 10. Desktop composition and ordinary interaction
+
+### 10.1. Fluffy Desktop — the default cinematic layout
+
+Implement the composition from V02 with real Plasma panels and widgets. Use the wallpaper as the visual centre. Surround it with purposeful floating controls rather than covering the whole desktop with a dashboard.
+
+The following dimensions are starting design targets at 1920 × 1080 logical pixels, not fixed coordinates for every display:
+
+| Region | Default composition | Real behaviour |
+| --- | --- | --- |
+| Upper-left identity | Removable wolf/star + FluffyOS horizontal lockup above the navigation card; optional tagline | Separate desktop branding element, not text baked into every wallpaper; hideable without changing functionality |
+| Left navigation | A floating 200–240-pixel-wide glass card, about 24 pixels from the left edge and centred in the usable height | Profile header and labelled Home, Games, Apps, Fluffy Tools, Settings and Power actions |
+| Bottom dock | Centred floating Plasma panel, approximately 68–80 pixels high with 16–24 pixels edge clearance | Pinned apps and actual running tasks, launch/minimise/restore, tooltips and context menus |
+| Upper-right status | Compact glass pill/panel above the cards, aligned with their outside edge | Actual network, volume, battery when present, controller shortcut, clock/calendar and supported tray items |
+| Right cards | Reorderable glass stack around 280–320 pixels wide, with 12–16-pixel gaps | System/Gaming, Game Library and a static local Fluffy Assistant/help card |
+| Centre | Large clear wallpaper focal area | Normal desktop/workspace; character art stays readable behind the surrounding composition |
+
+The left navigation is a desktop plasmoid/card, not a second mandatory task dock. The bottom panel owns the normal task experience. The left card and right widget stack sit on the desktop layer beneath ordinary application windows. They must not reserve permanent side margins or cover maximised applications. Provide normal Show Desktop/overview access. The dock and status panel follow supported panel visibility/auto-hide rules and yield to fullscreen gaming. Do not create an invisible full-screen overlay that intercepts clicks.
+
+Navigation mapping:
+
+- Home: open Fluffy Hub's Home page.
+- Games: open the gaming page/library or a user-selected supported game view.
+- Apps: open the real application launcher/search.
+- Fluffy Tools: open useful supported tools such as Windows Apps, controller setup, diagnostics and recovery links.
+- Settings: open personalisation with a clear route to KDE System Settings.
+- Power: open the established logout/sleep/restart/shutdown UI with its normal confirmations and session semantics.
+
+The upper-left identity uses V01's wolf/star and the FluffyOS wordmark instead of V02's paw. Keep it separate from wallpaper imagery to prevent duplicated branding after wallpaper changes. Users can hide, resize or reposition it. Collapse this decorative area before reducing essential controls on a small display.
+
+The profile header shows the user's selected display name/avatar. It is not a permanent “Administrator” badge and does not elevate privileges. The normal session runs as an ordinary user.
+
+Default dock pins should be concise and useful: launcher, Files, browser, Steam and Fluffy Hub; add installed supported game tools or the user's chosen communication/recording apps through first-run choices. The reference's Discord/OBS/editor/gallery icons are visual examples, not permission to draw launchable icons for apps that are absent. Do not pin a nonfunctional placeholder. Provide easy drag/reorder/unpin and ordinary task grouping/settings through supported interfaces.
+
+### 10.2. The right-hand cards
+
+System / Gaming card:
+
+- Show real CPU, GPU and RAM readings with clear labels and readable numeric values, using subtle ring charts as in V02.
+- State what a percentage measures: system-wide CPU utilisation over the stated sample window, selected GPU utilisation, and RAM usage relative to total usable physical RAM. Document the provider's definition of “used”; available/reclaimable memory may inform that definition but is not the percentage denominator. Distinguish GPU utilisation from VRAM use. Do not use a mysterious overall “system score”.
+- Discover available sensors, handle integrated/discrete GPUs, label the selected device and show “Unavailable” or omit an optional metric when unsupported. Missing or stale telemetry is never rendered as a believable zero.
+- Provide an effective Gaming Mode state and a concise route to policy settings. A switch must correspond to actual reversible actions, not an animation that claims optimisation happened.
+- Open the relevant system monitor/readiness page on deliberate activation. No root password is required merely to view a widget.
+
+Game Library card:
+
+- Show real pinned or discovered game/launcher tiles and actual supported launch routes.
+- In the initial milestone, shortcuts to actually installed Steam/Heroic launchers and valid user-created pins are sufficient. If launchers are not installed yet, show a labelled setup action rather than a phantom app pin. Display a useful empty state until real games exist.
+- Distinguish launcher tiles from installed-game tiles. Recent-play status appears only when known, not fabricated from promotional art.
+- Offer “Open library” and respect the owning launcher's authentication, content and artwork rules. Advanced cross-launcher aggregation remains a later capability.
+
+Fluffy Assistant card:
+
+- Use a static character portrait with concise local help, such as “Ready to play?” plus real actions for Steam, controllers or setup.
+- It is a help/onboarding surface in version 1, not an implied cloud AI agent, security monitor or automatic tuning engine.
+- Helpful state comes from actual setup/session information. Never promise “I made your PC faster” without a specific completed action.
+- Allow independent hide, compact size and character selection. No unsolicited speech or notification loops.
+
+Use either a small set of independently movable plasmoids or a stack plasmoid with reorderable modules; document the maintainable choice. In either case, expose module visibility, order, size and placement. Defaults should resemble V02, and user edits must survive updates.
+
+### 10.3. Responsive layout, alternate layouts and familiar controls
+
+Smaller laptop screens automatically use a compact variant: narrower cards or collapsed navigation, fewer visible modules and a smaller dock while keeping app content usable. Do not shrink all text until the layout fits. At 1280 × 720 logical pixels or with large text, secondary cards may collapse behind a clearly labelled Widgets button; prevent collisions between navigation, dock, status and cards.
+
+Support larger/ultrawide displays without stretching cards across the centre. On multi-monitor setups, choose a primary composition, allow user-selected duplication or placement of panels, and leave secondary desktops uncluttered by default. Monitor hotplug, rotation, fractional scaling and a changed primary display must not strand essential controls off-screen. Use stable display identity where feasible, with safe reassignment if it changes.
+
+Additional layout presets:
+
+- Classic: familiar bottom taskbar with launcher, tasks, tray and clock; desktop cards optional.
+- Studio: compact top information bar with a bottom dock and configurable workspace navigation.
+- Minimal: dock and status only, with the same theme and a clear way to restore cards.
+- Couch: a clear route to Steam Big Picture or a supported controller-oriented game view, readable focus and return-to-desktop access. Pairing/audio selection stays available before entry. Do not claim all desktop apps become controller-friendly.
+
+Keep double-click file opening as the familiar default, retaining user choice. Support ordinary window buttons, Alt+Tab, Meta launcher/search, keyboard activation, familiar shortcuts, multiple desktops and supported KWin snapping/tiling. The cinematic look does not remove standard desktop functionality.
+
+Changing layout previews the result, saves the prior layout and offers timed confirmation/revert where the supported mechanisms allow it. Use a safe fallback if preview cannot be non-destructive. Do not reapply default panels at every login, overwrite user-created panels or infer that an unplugged display authorises deleting its profile.
+
+## 11. Motion, glass effects and rendering policy
+
+Smoothness is a core part of the requested style. Use KWin and Qt Quick, with animations that remain interruptible and keep input responsive. Default motion should feel crisp and polished, with a little spatial depth rather than a slow cinematic intro on every click.
+
+Proposed durations and behaviours:
+
+| Interaction | Starting timing | Behaviour |
+| --- | --- | --- |
+| Hover/focus/press | 90–140 ms | Colour, subtle local highlight and small scale/position response where appropriate |
+| Dock activation | 120–180 ms | Clear focus/active feedback; optional gentle lift without shifting neighbouring hit targets |
+| Menus/popovers | 150–200 ms | Short fade plus small slide/scale, maintaining visible origin |
+| Launcher/navigation view | 180–240 ms | Smooth reveal, immediate keyboard focus, no delayed input |
+| Widget expansion/page changes | 180–260 ms | Geometry transition that preserves reading order and focus |
+| Workspace/overview | 220–300 ms | Supported compositor transition with no duplicate animation stack |
+
+Use easing that settles promptly. Avoid large overshoot, repeated bouncing, long unskippable effects, strobing, animated rainbow borders and permanent particle fields in the default preset. The primary brand gradient is static. Optional ambient gradients should be subtle, bounded and pausable. Do not make tiny idle changes re-render the entire desktop at full refresh rate.
+
+Expose separately: motion speed, reduced motion, window/workspace effects where supported, dock feedback, transparency, glass tint, compositor blur, shadows, accent glow and optional wallpaper/companion motion. Apply accessibility overrides last. Reduced motion should remove movement while preserving useful immediate state feedback; disabling blur should switch to an equally coherent opaque/tinted material.
+
+Use supported compositor blur/effects on the shipped Plasma version. Distinguish global compositor controls from local surface controls. Provide capability-driven settings and readable unavailable states rather than pretending every effect exists. Never require a custom KWin fork or unsupported private effect to make the basic theme work. KDE's current release has a reduced-motion preference; verify the selected version's integration rather than assuming an API. [S06–S10]
+
+Static high-quality wallpaper is the reliable default and should already deliver the desired cinematic look. Offer animated/video wallpapers later as explicit options with format/resolution constraints and preview. Pause decorative decoding, animation timers, companion logic and unnecessary sensor updates when hidden, locked, in gaming mode or under selected battery-saving rules. Stop the work itself, not just its opacity. Apply per-monitor visibility where actually supported. A hidden 4K video must not keep decoding behind an opaque fullscreen game.
+
+Keep sensor acquisition slow and shared; interpolate a displayed ring between real samples independently if useful. Do not poll system metrics at screen refresh rate. Hardware-dependent GPU effects, HDR, frame pacing and mixed-refresh behaviour need actual qualification. Measure the shipped visual default as well as the quiet/opaque mode; do not establish a performance claim only after disabling the features users receive.
+
+Support high-refresh displays without promising that every third-party app runs at their refresh rate. Test interruption, rapid repeated actions, frame pacing, fractional scaling, fullscreen transitions, sleep/resume and mixed-refresh monitor hotplug. Motion must not hide a failed action or lock a user out of a cancel/revert control.
+
+## 12. Accessibility, readable glass and language
+
+Use WCAG contrast guidance as a design target: at least 4.5:1 for ordinary text and 3:1 for large text, while testing the actual native UI and accessibility tree. Do not claim formal conformance solely from colour calculations. [S35]
+
+Validate the composed result over bright, dark and visually busy wallpapers, including the vivid default scene. Give important text an adequately opaque backing; blur alone does not guarantee contrast. Provide automatic readable foregrounds, a contrast indicator in the theme editor and an easy high-contrast/opaque rescue preset. Colour choices should remain expressive without making primary actions, focus or recovery invisible.
+
+Every owned screen/card needs meaningful accessible names, keyboard navigation, visible focus and a logical reading order. Decorative mascots and background shapes should not flood the accessibility tree. Sensor rings also expose plain text labels and values. Do not rely on a glow, ear shape, colour, mascot emotion or sound alone to communicate a critical state.
+
+Support enlarged text, compact/comfortable/spacious density, reduced motion and a designed high-contrast scheme. Icon-only dock controls need tooltips, accessible labels and keyboard access. Provide a clear path to essential settings if the current theme is hard to read. Do not hide recovery behind hover-only interactions or the companion.
+
+Provide English first and German translations for the release candidate. Make strings translatable from the beginning and test longer German labels in the narrow navigation/status/widget layouts. Include Swiss German keyboard/locale choices in tests without forcing that locale on every user. Language, keyboard, number/date format and timezone remain independent.
+
+Use friendly language with ordinary actions: Install, Play, Settings, Updates, Retry, Back, Restore. Optional greetings and character illustrations may add furry humour. Keep errors, authentication, encryption, backup, compatibility and disk operations precise. The owner may personalise display names without changing account/security identifiers.
+
+## 13. Fluffy Hub: welcome, personalisation and gaming control
+
+Fluffy Hub is the recognisable FluffyOS application. Use one coherent native Qt/Kirigami application with Home, Games, Personalise, Windows Apps, Updates, Help and About sections. The desktop navigation opens its relevant pages or appropriate upstream tools. Avoid creating a separate background app for every card.
+
+The window should carry the same visual language as the desktop: restrained glass in the sidebar/header where supported, dark readable content surfaces, bright but controlled accents, consistent cards, clear hierarchy and the wolf/star identity. Long settings pages must remain efficient to use. A decorative mascot should not dominate every settings screen.
+
+Home:
+
+- First-run tasks and completion states based on actual probes.
+- Continue setup, open Steam, configure the desktop or get help.
+- A compact recent/pinned gaming area only where data exists.
+- Dismissible guidance that stays dismissed; no fabricated health score or “boost” percentage.
+
+Personalise, with these independently editable groups:
+
+1. Presets: visual preview, named profiles, duplicate/save and category-specific application.
+2. Colours: primary/secondary/tertiary accents, gradients, backgrounds, surfaces, text roles and optional wallpaper extraction.
+3. Glass & shape: material, opacity/tint, supported blur scope, border, corner radius, shadow and glow.
+4. Desktop & dock: layout, panel position/visibility, icon size, spacing, pins and supported monitor placement.
+5. Widgets: add/remove, reorder, size, display assignment, content and sensor binding.
+6. Wallpaper & character: image, focal point, per-monitor selection, avatar and assistant character/presence.
+7. Icons, cursors & fonts: supported packs, scale, density, terminal appearance and accessible alternatives.
+8. Motion & sound: timings/presets, reduced motion, effects, notification/UI sounds and optional media pause rules.
+
+Each group has a meaningful preview, Apply, Undo and Reset this section. Full profiles can be saved/exported/imported. Risky placement/contrast changes receive a timed confirmation with automatic restoration where implementable. A preview thumbnail is not proof that settings apply to the actual desktop; demonstrate the live operation.
+
+Games:
+
+- Open supported launchers, inspect gaming readiness and manage real pinned/discovered titles.
+- Route per-game settings to the owning backend through supported capabilities.
+- Expose actual controller/audio/display configuration and an accurate Gaming Mode policy view.
+- Add a larger controller-oriented view only after keyboard/mouse functionality is dependable.
+
+Windows Apps:
+
+- Fluffy Bridge jobs, actual installed entries and clear ownership.
+- New standalone installer/portable application flow, open owning manager and accessible repair/log routes.
+
+Updates:
+
+- Base/FluffyOS versions, sources, restart requirements and opening of the established updater.
+- No fake atomic transaction across APT, Flatpak, Steam and other launchers.
+
+Help:
+
+- Searchable offline guide, diagnostics, support-bundle preview and recovery instructions.
+- The assistant card points here; a cloud account or generative AI service is not required.
+
+About:
+
+- FluffyOS experience version, real Ubuntu/Kubuntu base, desktop version, separate support dates, licences and contributors.
+- Attribution for underlying projects and user-provided/generated/commissioned artwork according to actual provenance.
+
+Open the appropriate KDE System Settings page or upstream manager when it already solves a task. Keep a single source of truth so that the system card, gaming page and settings page do not show contradictory toggle states.
+
+## 14. First-run experience
+
+Design a short, skippable graphical setup that enters a polished Fluffy Neon desktop even when the user accepts every default:
+
+1. Show the supplied wolf/star, FluffyOS name and concise welcome; confirm language and keyboard.
+2. Preview Fluffy Desktop + Fluffy Neon + Signature presence as the selected default. Offer Classic/Minimal and a simple accent choice without making the user configure every slider.
+3. Let the user keep the default wallpaper or choose an abstract/character variant; profile art is optional.
+4. Check network availability and explain which gaming components need downloads.
+5. Detect graphics hardware and show actual recommended driver actions/reboot requirements.
+6. Offer Steam launch/sign-in, Heroic setup and optional communication/recording/gaming tools with accurate install state.
+7. Explain opening an .exe/.msi through Fluffy Bridge using one concise example.
+8. Offer controller pairing and an audio/microphone test.
+9. Point to Updates, Personalise, reset/recovery and optional backup setup.
+10. Finish immediately; a small dismissible guide can point out the dock, cards and personalisation entry.
+
+Do not require a FluffyOS account, cloud connection, analytics enrolment, fursona profile or store login merely to use the desktop. Route store authentication to the actual upstream client. Never collect Steam/Epic/GOG passwords in an imitation FluffyOS form.
+
+Offline setup remains useful: desktop, file manager, static artwork/theme, logo, local help and settings work. Label deferred downloads, approximate size when known and retry access. Never call installation complete because a shortcut exists. The game card shows launcher/setup shortcuts and a truthful empty state until games are actually available. Don't show invented games, sensor readings or completed optimisation as decoration.
+
+No mandatory animated intro or setup soundtrack. Respect reduced motion, large text and keyboard navigation from the first screen. The normal user session retains ordinary privileges; a friendly profile name does not imply administrator/root operation.
+
+## 15. Gaming package strategy
+
+Install/configure as standard, subject to confirmed package availability and distribution rights:
+
+| Capability | Default strategy |
+| --- | --- |
+| Steam | Native Ubuntu/Valve launcher package; exactly one managed installation |
+| Steam device access | Maintained steam-devices rules |
+| Windows Steam games | Steam-managed Proton, current supported default |
+| Epic/GOG/Amazon games | Heroic through its supported Flatpak route |
+| Standalone Windows apps | Bottles supported Flatpak plus Fluffy Bridge |
+| Graphics | Correct host Vulkan/OpenGL and required 32-bit userspace |
+| Audio | Existing PipeWire stack and clear device-selection UI |
+| Controllers | Bluetooth/USB integration and tested supported input paths |
+| GameMode | Installed, with supported activation and conservative defaults |
+| Performance overlay | MangoHud available, off by default |
+| App installation | Discover with working repository/Flatpak backends |
+
+Offer optional Lutris, a maintained Proton runtime manager, Protontricks, Gamescope, OBS, SteamVR/ALVR and emulators from the appropriate sources. Do not install every overlapping runtime manager, multiple Steam packages or many global Wine builds by default.
+
+Verify the selected release's actual package names. Do not copy old dependency commands from a guide without checking current package metadata. Keep required i386 support for native Steam and compatible graphics libraries. For Flatpak tools, validate matching runtimes and graphics extensions separately from host packages. [S11, S13–S16]
+
+Heroic's defaults change over time. Use the current tested upstream runner for the installed version. Offer GE-Proton only as a supported per-game alternative. When using GE-Proton outside Steam, respect its supported UMU runtime path; never call an arbitrary Proton Wine binary as a replacement for a generic system Wine installation. [S13, S17]
+
+## 16. What 'Steam preinstalled' means
+
+The installed desktop must have a functional Steam entry, correct host dependencies and device permissions. Valve distributes a bootstrapper that contains enough client to download the remainder; first launch may still require internet, terms acceptance, login and runtime downloads. Explain that in setup. Do not promise a fully offline Steam service or games already installed. [S11]
+
+Choose either the validated Ubuntu package route or Valve's signed repository route, documenting ownership and avoiding duplicate/conflicting package installations. For public ISO release, check the precise redistribution terms of the chosen package and content. A supported installer that fetches from the upstream service is an acceptable solution when embedding proprietary client payloads is not permitted.
+
+Do not embed the developer's Steam profile, cached login, library, compatibility prefixes, hardware-specific configuration or credentials in the image. Proton versions and game content remain owned and updated by Steam.
+
+## 17. Fluffy Bridge: double-clicking Windows programs
+
+Fluffy Bridge is a thin, friendly application-opening assistant. Bottles remains the owner of generic Windows application environments. Steam, Heroic and Lutris keep ownership of their installations.
+
+Required flow:
+
+1. The user double-clicks an .exe or .msi in Dolphin or opens it from the application launcher.
+2. Inspect file type and basic metadata safely. A filename extension alone is not enough to establish what the file contains. Do not execute it during detection.
+3. Show a concise sheet with the file name, location, detected type and compatibility information if actually available. Otherwise show Compatibility unknown.
+4. Offer a trusted native version if there is a specific verified equivalent, while preserving the choice to use the Windows version.
+5. Route known store-owned games to their existing owner. For a standalone application, propose a new Bottles environment with an ordinary name such as Windows environment for Example App.
+6. Show first-use downloads and required file access before starting. Use the supported backend to create the environment and launch the installer.
+7. Run the application's installer as the user, showing progress and an accessible log view without flooding the main screen.
+8. After installation, find candidate application entries through the backend and let the user confirm the intended launcher when several exist.
+9. Create a normal desktop application entry and list it in Fluffy Hub. Future launches reuse the same environment and settings.
+10. Provide Repair, Open files, Open in Bottles and Uninstall actions with clear ownership.
+
+Portable applications need a supported persistent location or an explicit reference to the original file. Explain the consequence of deleting the original download. Never silently relocate a user's entire folder or execute every binary found nearby.
+
+For MSI files, use the backend's proper Windows Installer route. For a mod installer, allow the user to select the intended game and explain that it changes that game. Run it through that game's owning backend and a supported existing-environment operation. Never present Steam or Heroic prefixes as Bottles environments. If the owning backend lacks a supported operation, open its manager or explain the limitation. Never create an unrelated new environment when installation must target an existing game.
+
+A single-file installer can use a file portal. A multipart/offline installer may need its containing directory. Ask for the smallest practical access scope, and support multiple files without granting the entire home directory by default. Permissions for the Bottles Flatpak apply at that app's boundary and are not automatically isolated per bottle; do not describe one bottle as a complete security sandbox. [S14, S15, S18]
+
+Do not automatically run .bat, .cmd, .ps1, .lnk or arbitrary shell scripts in the initial implementation. Do not make every file executable or globally chmod downloaded content. A basic first-use explanation should say that Windows programs can access files made available to them; avoid repeating intimidating warnings on every normal launch.
+
+## 18. Windows-app backend contracts and failure handling
+
+Use documented interfaces and capability discovery. At implementation time, inspect the installed Bottles CLI help and test supported operations. Documentation examples can describe older versions. If an operation is unsupported, open the upstream manager at a useful screen instead of editing its private files. [S15]
+
+Never let two managers silently alter the same prefix. Specifically:
+
+- Do not edit Steam compatdata through Bottles.
+- Do not rewrite Heroic's internal databases to create the illusion of integration.
+- Do not modify a running application's environment or delete a runner it is using.
+- Do not change every application's runner when one game needs a workaround.
+- Do not install all Visual C++/.NET dependencies globally as a catch-all repair.
+
+Use a versioned adapter interface with operations such as capabilities, listEnvironments, createEnvironment, listPrograms, runProgram, openManager and describeFailure. Represent process arguments as arrays. Validate paths, ownership, identifiers and argument boundaries.
+
+Represent the job as a recoverable state machine: detected, awaiting choice, checking requirements, downloading, creating environment, installing, selecting entry, ready, cancelled, failed. Preserve useful state after interrupted downloads. Cancellation during a critical backend operation must follow that backend's supported semantics.
+
+Errors must separate missing drivers, missing permissions, unavailable network, failed runtime download, unsupported backend version, application crash and unknown compatibility. Show a useful next action plus optional logs. Never convert all failures into Try another random Proton version.
+
+Uninstall application, remove launcher and delete environment are separate operations where needed. Detect additional applications and likely save/document data before deleting an environment. Preserve user files by default and offer export when practical.
+
+## 19. Linux-native application opening
+
+Approachability applies to Linux applications too:
+
+- Open known application catalogue links through the graphical software centre.
+- Handle .deb files with an appropriate graphical installation flow that shows origin and resolves dependencies; do not imply a local file is repository-authenticated.
+- Open Flatpak references through a source-aware graphical flow.
+- Offer an explicit trust-and-integrate action for AppImages, with desktop entry/icon handling and an understandable compatibility error if their runtime requirements are missing.
+- Treat downloaded .desktop launchers and scripts as executable content, not passive documents.
+- Provide Archive Manager for common archive formats and an obvious Open containing folder action.
+
+Do not implement a second package manager. Explain differences only when they affect the user's choice, such as repository trust, updates, permissions or available disk space.
+
+## 20. Game library and launcher ownership
+
+Start with reliable launcher shortcuts and read-only installed-game discovery. The desktop Game Library card and Fluffy Hub share this data model; do not implement a second private library in a widget. Add a unified catalogue only after the adapters are tested. An empty library must still look finished and offer useful setup/launcher actions without invented game ownership, playtime or compatibility.
+
+A game entry should record a stable FluffyOS ID, provider, provider ID, launch route, backend ownership, installed state, optional art source/rights, last played timestamp, favourite flag and user-approved per-game options. Use SQLite only if the catalogue needs relational queries; keep small preferences in a versioned configuration file. Never scrape credentials or proprietary databases just to populate a pretty view.
+
+Provide search, favourites, recent games, installed filtering and an obvious Open in Steam/Heroic/Bottles/Lutris action. Keep cover art attribution and permitted retrieval methods. Use neutral fallback covers when art cannot be obtained legally or offline.
+
+Compatibility labels distinguish:
+
+- Native Linux application.
+- Locally tested successfully, with date/version/hardware.
+- Upstream or community report, with a link and date.
+- Compatibility unknown.
+- Known limitation on this configuration.
+
+Never invent a compatibility score. Community reports such as ProtonDB can inform a user, but are not a guarantee. Do not depend on undocumented scraping as a core system service.
+
+Support personal Linux-native game directories and removable drives. Prefer a native Linux filesystem for the default game library. Treat importing from an existing Windows/NTFS library as a guided, separately tested operation; do not silently reformat or promise a shared Windows/Linux library will work without constraints. [S33]
+
+## 21. Gaming mode and performance controls
+
+Gaming mode is a reversible session policy, distinct from the underlying Feral GameMode service. The system-card control and Fluffy Hub must reflect the same selected policy and effective state. Provide a clearly labelled On / Auto / Off selector, or an equivalent compact control with the policy visible; a decorative binary toggle must not conceal the following semantics:
+
+| Selected policy | Tracked active games | Effective FluffyOS policy |
+| --- | --- | --- |
+| Off | Any | Inactive; automatic FluffyOS actions are suppressed |
+| Auto | None | Inactive |
+| Auto | One or more | Active while at least one tracked game remains |
+| On | Any | Active as an explicit manual hold until the user changes policy |
+
+On is the manual hold. Switching On to Auto releases that hold but keeps the effective policy active if games remain. Switching to Off intentionally ends FluffyOS's temporary policy, while game-session tracking can continue. Show the active reason and preserve this choice across ordinary launcher changes. The default selection is Auto.
+
+The policy may:
+
+- Pause optional companion and animated wallpaper work.
+- Suppress nonessential notifications while preserving critical battery or system alerts.
+- Apply supported GameMode integration when selected.
+- Avoid disruptive update installation/restarts during the active session while keeping security update visibility.
+- Restore temporary settings when effective policy becomes inactive under the truth table, including after the final game exits/crashes in Auto or the user explicitly selects Off.
+
+Do not classify every fullscreen browser/video window as a game. Use known launch events and explicit user controls, with conservative fallback detection. Record enough prior state to restore the user's choices rather than blindly resetting defaults. Preserve a deliberate settings change made while gaming; do not blindly overwrite it with an older snapshot. Separate requested policy, applied actions, unavailable actions and any pending restoration. The UI must not claim every action succeeded merely because the main toggle is on.
+
+Track active game sessions, not just the launcher process. A launcher can close while its game continues, and more than one game can be active. Keep automatic gaming mode active until the final tracked session ends, and retain any explicit manual hold; handle launcher failure without incorrectly resuming decorative work or disruptive updates during a surviving game. The left card, desktop widget stack and status panel must respect fullscreen/desktop-layer behaviour. Decorative monitoring may pause, while essential battery/thermal or system safety monitoring remains owned by its normal service. Do not disable the compositor globally on a Wayland desktop to implement a gaming switch.
+
+GameMode requests temporary changes; it is not a universal speed guarantee. Release only Feral GameMode requests owned by FluffyOS. A game's independent GameMode request may remain active even with the FluffyOS policy set to Off; show that distinction rather than forcibly cancelling other owners' requests. Keep overclocking, disabling security mitigations, forced CPU affinity and unsupported GPU clock changes out of default profiles. [S19]
+
+MangoHud is available but invisible until enabled. Provide a simple overlay preset for FPS and frame time, with advanced metrics behind an option. When using Gamescope, use the supported mangoapp integration rather than assuming ordinary MangoHud injection is supported. [S20]
+
+Gamescope is optional per game. Verify its build, GPU and driver compatibility before offering relevant controls. Support frame caps and resolution/scaling where actually available. Do not label its FSR 1 scaling as FSR 2/3, frame generation or a universal graphics-quality upgrade. [S21]
+
+## 22. Graphics, displays, audio and input
+
+Hardware readiness must be based on real probes and clear unknown states. Reuse supported system-monitor/sensor facilities and share one bounded sampler/model across consumers. Inspect sensor availability on the installed platform; do not hardcode invented IDs. Use a configurable slow interval such as 1–2 seconds for visible desktop metrics, stop/reduce optional sampling when hidden and avoid waking a sleeping discrete GPU merely to decorate a ring. Distinguish actual zero, stale, unsupported and unavailable readings. FPS requires an actual supported game-telemetry source; it is not the desktop refresh rate.
+
+Aggregate sampling demand across visible widgets, Fluffy Hub and active diagnostics. Hiding one consumer stops its rendering without stopping samples needed by another visible consumer. When optional sampling is paused, mark retained readings as paused/stale rather than live; resume with a fresh sample. Essential system monitoring remains with its normal service.
+
+Readiness covers:
+
+- GPU model(s), active rendering device, driver and kernel versions.
+- Vulkan/OpenGL availability and required 32-bit path.
+- Monitor resolution, current/available refresh rates and scaling.
+- VRR/HDR availability for the actual driver/display/session path.
+- Controller presence, pairing state and supported input test.
+- Audio outputs, microphone input and default device.
+- Game-storage location, free space and filesystem limitations.
+
+Use the distro's recommended NVIDIA selection mechanism and supported signed drivers where possible. Do not bundle a hardcoded proprietary driver branch or NVIDIA .run installer. Explain required reboot and MOK enrollment states when applicable. Keep AMD/Intel firmware and Mesa within supported repositories unless a separately maintained hardware-enablement option is justified and tested. [S24, S25]
+
+Include Intel Arc in the qualification matrix alongside AMD and NVIDIA; do not infer support from a vendor logo alone. Test hybrid laptops, external monitors, mixed refresh rates, fractional scaling and suspend/resume where claimed.
+
+Controller support should include wired USB, Bluetooth pairing/reconnection for supported devices, button testing and Steam Input configuration. Reuse maintained device rules. Avoid granting all users broad raw-input access or installing conflicting controller drivers indiscriminately. [S16]
+
+HDR and VRR require a working end-to-end path. Label unavailable capabilities accurately. Keep a timed display-setting revert if the display becomes unusable. A VR module is optional and hardware-specific; SteamVR and ALVR support must be tested against the actual headset, GPU and streaming path. Do not assume every Windows VR runtime has a Linux equivalent. [S32]
+
+## 23. Fursona profiles, wallpapers and the Fluffy Assistant
+
+A personal profile is optional and local: display name, avatar, selected character, palette, wallpaper and sound/motion preferences. It must not unexpectedly change the Linux account name, authentication or store identity. The brand wolf/star is distinct from the user's fursona/avatar; choosing a different character should not replace the product's canonical logo.
+
+Allow user-owned PNG/WebP/SVG art through safe parsers and reasonable file/dimension limits. Treat imported SVG as potentially active/external-referencing content and sanitize or rasterize safely for the display path. Preserve author/source/licence metadata when supplied. Distinguish the source image from resized/derived caches and allow removal without touching the user's original file.
+
+Wallpaper requirements:
+
+- Ship a finished static default with the cinematic colour/character/city direction of V02 and alternative abstract/calm scenes; use only assets whose actual distribution rights are recorded.
+- Keep focal-point metadata and preview how crop changes at 16:9, 16:10, ultrawide, portrait and multi-monitor layouts.
+- Provide fill/fit/centre options, per-monitor choices where supported and safe fallback when an asset disappears.
+- Let users add a local readability scrim behind cards, choose a wallpaper dim level or select opaque cards without permanently altering their source image.
+- Wallpaper palette extraction is explicit opt-in, calculated on change with stable caching, not continuous analysis of the screen. Offer a preview and freeze controls; it must not override a hand-tuned palette unexpectedly or change in the middle of a game.
+- Separate full-resolution artwork from thumbnail caches and optional animation/video packs. A high-quality static scene is sufficient for the signature look.
+
+The version-1 Fluffy Assistant is a static, local desktop help card with a character portrait, short contextual guidance and a few useful actions. It can display actual setup/gaming state, be moved/hidden and follow the chosen character pack. It does not read private messages, keystrokes or game content. It requires no cloud inference and does not pretend to perform autonomous tuning. Assistant text must correspond to real capabilities.
+
+For a later animated companion, start with a supported Plasma widget or bounded session component and small sprite animations. Do not promise attachment to arbitrary Wayland windows without a verified KWin integration. Avoid private compositor hooks as a core desktop dependency.
+
+Companion settings: character pack, size, motion intensity, allowed monitor/area, visibility, pause rules, optional interaction and sound. It never steals keyboard focus, obstructs essential controls or forces audio. One visible control turns it off entirely. Distinguish the static help card, animated mascot portrait and roaming pet; each has different cost and behaviour.
+
+Pause animation/decoding/timers when locked, hidden, gaming, battery saving or reduced motion requests it. Making a pet transparent is insufficient. Asset packs need a documented sprite/animation manifest, previews, author/licence metadata and compatible versions. Do not silently install code with a character image pack.
+
+## 24. Deep customisation engine and configuration migration
+
+### 24.1. Product requirement
+
+“Extremely customisable” means independent, practical control over the visual system, with reliable preview, persistence and restoration. It does not mean hundreds of decorative toggles that do nothing. A user should be able to turn the reference's pink/violet desktop into cyan/black, warm red/orange, monochrome, pastel light or a personal fursona palette while retaining a coherent and usable interface.
+
+Use a versioned profile schema and a registry of supported capabilities. Do not encode all personalisation in a single opaque global-theme identifier. A preset supplies defaults, and user overrides remain separate. Keep persistent preference, detected capability and temporarily effective gaming/accessibility state distinct.
+
+### 24.2. Required profile groups
+
+| Group | Required data / controls |
+| --- | --- |
+| Identity | schemaVersion, profileId, displayName, originating FluffyOS/Plasma versions, presetId and overrides |
+| Palette | Independent primary/secondary/tertiary, surface/background/text/status roles, automatic/manual foregrounds, gradient stops/direction, wallpaper-derived palette opt-in and freeze |
+| Material | Solid/tinted/glass selection, tint/opacity, supported blur request and actual scope, border width/colour, radius, shadow and local glow |
+| Typography/density | Supported fonts, text scale, compact/comfortable/spacious control density, spacing; preserve accessibility preferences |
+| Layout | layoutId, dock edge/alignment/size, visibility policy, pins, task grouping, status-panel placement and supported display assignment |
+| Widgets | Module IDs, visibility, order, size/position, contents, selected sensor bindings and display/compact options |
+| Art/profile | Wallpaper pack/path reference, crop/focal point, avatar, character/presence preset, assistant and optional companion settings |
+| Icons/cursors | Pack identifiers, supported size and colour variants, pointer scale/hotspot-safe options |
+| Motion/sound | Speed/preset, reduced motion, supported window/workspace effects, dock feedback, sound pack/volume and decorative pause rules |
+| Terminal | Colour scheme and optional system-summary/logo preference |
+| Gaming visual policy | Temporary suspension of decorative work, optional dim/hide preferences and exact restoration policy |
+| Portability | Asset manifest, licence references, display fallbacks, missing dependency handling and explicit nonportable fields |
+
+A profile may refer to a per-component override, such as a more opaque system card, without requiring duplicated whole themes. Per-widget opacity/tint can be local; compositor blur settings remain shared if the platform only exposes shared control. Clearly label each control's scope in the UI.
+
+### 24.3. Apply, preview and persistence
+
+Use supported KDE configuration APIs/adapters. Validate input and capability compatibility before applying. Keep defaults, explicit user overrides and effective temporary policy in separate layers. Do not modify distribution-owned files or rewrite a user's entire Plasma configuration to change one colour.
+
+Apply semantic tokens across owned components from one versioned source; invalidate caches deliberately. Use debounced live previews so dragging a colour/opacity slider does not trigger repeated file writes, package work or expensive desktop restarts. Avoid requiring logout for ordinary accent changes; if a particular supported surface genuinely needs restart/relogin, explain that surface-specific limit.
+
+Stage profile application as a recoverable operation: validate assets and capabilities, snapshot the affected settings, preview/apply supported groups, observe success, commit on confirmation and restore on failure or timeout. This is a user-settings restore mechanism, not an atomic operating-system transaction. If a backend cannot safely preview a change, show a representative preview and make that boundary explicit.
+
+Provide Undo last change, Reset this section, Restore previous profile, Reset desktop layout and Reset all FluffyOS preferences as distinct actions. Preserve unrelated settings and user-added panels/widgets. A broken imported theme must not remove access to the rescue/opaque preset or plain Plasma. Keep a documented safe-session route.
+
+Configuration migrations must be versioned, idempotent and preserve explicit user changes. Record ownership and schema transformations. Test migration from a customised profile, not only from factory defaults. Keep old settings for restoration where promised and avoid treating an unknown future field as permission to wipe the profile. Renaming this unshipped specification does not itself require modifying a user's existing unrelated OS installation.
+
+### 24.4. Import, export and theme packs
+
+Start with data-only packs containing a manifest, preview, tokens, approved assets and supported layout/widget settings. Declare identifier, version, author, licence, compatible FluffyOS/Plasma ranges, required components and actual capabilities. Provide a preview and missing-component report before applying. Presets may be edited and duplicated; preserve the original preset for reset.
+
+Reject path traversal, symlink escapes, malformed manifests, unreasonable expanded archive sizes, oversized images and references outside approved locations. Do not execute scripts from a theme archive. Advanced Plasma widgets, KWin scripts and native effects are executable extensions and require their separate established installation/trust path; never disguise them as harmless wallpaper or colour packs.
+
+Export portable logical settings and permitted assets. Exclude passwords, store tokens, command history, private documents, hardware serials and absolute personal paths. Explain when a selected user artwork is included and retain its supplied attribution. Hardware-specific sensor/display bindings need fallback matching on import; a missing GPU or monitor must not break the profile. Never package private images merely because they appear somewhere in a home directory.
+
+The profile browser must work locally and offline. A later community catalogue is optional and should not make the desktop dependent on a central account service. Do not invent a public theme marketplace or claim unreviewed downloads are trusted.
+
+### 24.5. Required customisation demonstration
+
+Before calling personalisation complete, demonstrate on the implemented desktop: change all three accents and gradient direction; choose a solid material; change card opacity and radius; move/reorder/hide a widget; alter dock position/size; replace wallpaper and adjust focal point; enable reduced motion; save/export; import to a clean profile; and restore the prior profile. Verify retained values after a package upgrade, logout/login and monitor removal. Demonstrate both the bold default and a recognisably different user-created style.
+
+## 25. Update architecture
+
+The update system has multiple owners, presented coherently:
+
+1. Ubuntu/Kubuntu repositories: base OS and maintained platform packages.
+2. Small signed FluffyOS APT repository: only FluffyOS-owned packages.
+3. Flatpak remotes: selected desktop apps and runtimes.
+4. Steam: client, games and Steam-managed compatibility tools.
+5. Other launchers: their supported content/runtime management.
+6. Firmware mechanism: only where hardware and upstream support it.
+
+Use Discover and existing supported backends; an initial Fluffy Hub Updates page may open Discover directly. A later combined status view should coordinate actions without pretending they form one atomic transaction. [S22]
+
+Repository requirements:
+
+- Stable and testing channels with explicit opt-in to testing.
+- Scoped Signed-By trust, authenticated metadata and correct package hashes.
+- Documented signing-key rotation and expiry handling.
+- No global trust of an unrelated repository and no disabled signature verification.
+- No placeholder public repository in a released image.
+- Own namespace and dependency constraints; do not shadow core Ubuntu packages accidentally.
+- Normal upstream security updates remain available if the FluffyOS service is unavailable.
+
+APT authenticates repository metadata and package hashes; installing an arbitrary downloaded .deb does not create that same trust chain. [S23]
+
+User experience: display source, download size where known, meaningful changes, restart requirements, progress and actionable errors. Respect package-manager locks. Do not start competing transactions. Do not kill a package operation because a game begins; schedule disruptive work before it starts and provide a safe defer option.
+
+FluffyOS updates must preserve themes, explicit token/material overrides, dock placement, widget configuration and sensor bindings, personal artwork, custom layouts, game environments, selected runners and shortcuts. Perform versioned migrations only when required. Document ownership of each configuration file.
+
+## 26. Lifecycle and major upgrades
+
+Maintain FluffyOS versioning independently from the Ubuntu base version. Display both, for example FluffyOS experience 0.x on Kubuntu 26.04 LTS, without implying that FluffyOS is an official Ubuntu flavour.
+
+Record separate support dates for the Ubuntu base, Kubuntu desktop and FluffyOS components. Do not turn Ubuntu's longer base lifecycle into a claim that every bundled desktop component or custom app has the same support commitment. Plan the next base migration before the supported desktop lifecycle ends. [S04, S05]
+
+Use upstream-supported base upgrade paths. Before a major upgrade, verify custom package compatibility, available disk space, recovery prerequisites and relevant backups. Do not silently execute a release upgrade from a theme updater. Preserve a documented path back to standard supported Kubuntu if FluffyOS development ends.
+
+Keep custom package source/build recipes and user-data export formats available so the project is maintainable by someone other than the original author. The project must not require a live central account service to continue using the installed desktop.
+
+## 27. Recovery and backup
+
+For the first milestone, use a standard tested installer/filesystem profile, with ext4 as the conservative default. Provide a functioning recovery path before promising snapshot-based rollback.
+
+Recovery tiers:
+
+1. Restore a readable opaque preset or reset a single colour/material/widget/layout module without touching personal files.
+2. Disable custom widgets, effects, companions and Fluffy Hub autostart to reach a plain supported Plasma session.
+3. Boot a previous retained kernel when appropriate.
+4. Use the live image to inspect logs, copy files and perform supported repair.
+5. Restore a validated system snapshot when the installation profile actually supports it.
+
+Btrfs/Timeshift integration is a separately qualified profile. Timeshift has specific layout and boot considerations; its existence does not make the OS transactional. Test the root filesystem, package database, kernel/modules, initramfs and separate boot/EFI content together. Handle encryption, free-space pressure and snapshot retention explicitly. [S26]
+
+Separate system restoration from user-data backup. Game saves, documents, artwork and launcher data can live outside system rollback scope. Do not market a same-disk snapshot as protection against disk failure. Provide a distinct backup route and explain what it includes.
+
+Before destructive environment deletion or a risky configuration migration, preserve the necessary local state and present a concrete restore action. Do not repeatedly snapshot huge game libraries without informing the user of the storage cost.
+
+## 28. ISO, installer and boot experience
+
+Develop packages first, then integrate them into a scripted image build. For the initial ISO, a repeatable remix of a verified official Kubuntu image is acceptable if the build preserves and tests the actual live/installed boot paths. Evaluate the current tooling before selecting it; ubuntu-image is not automatically a complete Kubuntu live-installer recipe. [S27]
+
+Build in a disposable VM or properly isolated builder. Record all downloads, package resolutions, hooks and tool versions. The output should be reproducible from source in the practical sense of a complete repeatable recipe; claim byte-for-byte reproducibility only after proving it.
+
+Build steps must correctly handle live filesystem changes, package manifests, installer package removal lists, boot configuration, initramfs where needed and final checksums. Do not ship a captured developer workstation.
+
+Use the current established installer and its partitioning/encryption logic, with original branding and tested configuration. Calamares provides theming and extension points; resolve the exact source/version used by the chosen base rather than taking an old repository branch on trust. Do not write custom disk-partitioning logic for visual novelty. [S28]
+
+Installation choices: try live desktop, guided install to a clearly selected target, supported manual partitioning and a documented dual-boot route when qualified. Show actual disk model/size and the exact destructive change summary. Protect an existing Windows installation, recognise BitLocker-related constraints, and never resize/delete a real user's partitions without their specific confirmation.
+
+Carry the supplied wolf/star identity, FluffyOS wordmark and coherent neon palette into Plymouth/boot, the actual shipped display manager, desktop lock screen and installer through each surface's supported theme mechanism. Use simplified static/opaque branding where glass, video or complex shaders are unavailable or would compromise responsiveness; the boot password prompt does not need to reproduce desktop cards. Keep password entry, keyboard layout, accessibility, session selection and power controls clear. Do not assume the bootloader, disk-unlock screen, display manager and desktop locker share one theme engine.
+
+Preserve supported Secure Boot components. Validate the final live ISO and installed system with Secure Boot, including required driver modules. Rebranding alone neither grants nor automatically breaks Secure Boot compatibility; the actual boot chain decides. [S25]
+
+Offer passphrase-based LUKS only for installer profiles that pass recovery tests. Do not claim Ubuntu Desktop's TPM-backed encryption automatically transfers to this derivative; that is a separate architecture and qualification project. [S29]
+
+## 29. Privacy, security and distribution rights
+
+Preserve normal upstream security protections and update mechanisms. Do not disable AppArmor, sandboxing, Secure Boot validation, CPU mitigations or authentication to obtain a gaming label. Keep network services closed unless a feature requires them, and expose any feature-specific firewall rule clearly.
+
+Keep diagnostics local by default. Before exporting a support bundle, preview its contents and remove credentials, tokens, unnecessary personal paths and private identifiers. Upload only on explicit user action. Store launcher credentials in their owning application and use established secret-storage facilities when FluffyOS legitimately needs a secret.
+
+Maintain per-file/per-asset licence and origin records. Original graphics, sounds, fonts and characters require their own distribution permissions. FurrOS's artwork policy has exclusions and different terms from its code licence; do not treat repository access as permission to redistribute every included image. [S03]
+
+For public distribution, review Canonical's current trademark/IP policy and all component licences. Use distinct original branding and no implication of endorsement. Honour source and notice obligations. Validate Steam/proprietary content redistribution separately; prefer upstream first-run downloads where appropriate. An internal prototype may proceed while public-release rights are resolved, but an unresolved asset must not quietly ship. [S30]
+
+FluffyOS is the chosen product name for this specification. Keep the external names FurrOS and FurryOS only when accurately referring to those independent projects. Before public distribution, document the ordinary name/branding review and rights for the supplied and derivative assets; this design revision does not assert trademark clearance. Do not register domains or publish a release without authorization. [S01, S31]
+
+The owner-provided images establish design intent and allow work on the requested local prototype; record their provenance rather than assuming that every depicted logo, character, font or application icon is automatically cleared for redistribution. Keep original references separate from production assets. Do not embed V05's private terminal details or the cinema photograph/person/meme framing in the default OS.
+
+## 30. Performance targets and measurement
+
+Measure the added cost of FluffyOS against the same supported Kubuntu base on the same hardware, drivers, power profile, resolution and refresh rate. Record the host, versions, selected theme, active modules and measurement procedure. Include overhead inside plasmashell, KWin, sensor services and shared processes, not only processes with “fluffyos” in their name.
+
+Test three explicit configurations: (a) the actual shipped Fluffy Neon desktop with static wallpaper, glass, normal motion and visible default cards; (b) an opaque/reduced-effects profile; and (c) the effective gaming state with decorative work paused. Qualify optional animated wallpaper/companion packs separately. A benchmark with all default visual features disabled does not establish the performance of the shipped product.
+
+Initial engineering targets, adjustable only with measured justification:
+
+- With optional animated wallpaper/companion disabled, the complete added persistent footprint, including attributable shared-process overhead, should remain around 200 MiB proportional memory or less on the declared reference machine. This is not a total-OS-RAM claim.
+- After settling, added idle work should average below 1% of one logical CPU over a defined 60-second window on that machine. Account for sensor polling and effect/rendering work rather than hiding it in system processes.
+- Report added GPU activity and power effects where measurable, particularly on laptops and hybrid systems; no arbitrary “zero cost” claim.
+- Fluffy Hub should become usable within approximately two seconds on a normal SSD reference machine, with long probes asynchronous.
+- Paused optional decorative components should approach idle resource use, with no continuing video decode, busy polling or unnecessary timers.
+- Palette/layout actions should provide prompt feedback and preserve a responsive cancel/revert route. Colour slider previews must not thrash configuration writes.
+
+These are product budgets, not guarantees about all hardware. Explain PSS/differential measurement and its limitations; avoid double-counting shared pages. Keep expensive media optional, but do not secretly remove the requested default visual style merely to produce a passing number. Identify the responsible effect/module and make a measured adjustment.
+
+For gaming, compare average frame rate, frame-time distributions and relevant low-percentile metrics over repeated identical workloads. Control shader-cache warmup and thermal state. Investigate a repeatable regression of roughly 3% or more in average performance and any obvious frame-time degradation, accounting for run-to-run variation. Confirm that the dock/cards/ambient effects are actually yielding or paused as intended. Publish improvements only with actual measurements.
+
+VMs validate packaging, settings and workflows. They do not establish native GPU performance, VRR, HDR, headset compatibility, laptop power cost or real controller reliability. Mark those tests hardware-unverified until qualified.
+
+## 31. Meaningful tests and release evidence
+
+Automate tests for logic where failure matters: path handling, adapters, configuration migration, package metadata, privilege boundaries, import validation and state transitions. Do not write superficial tests that only assert a mock returned its configured value.
+
+Required P0 acceptance tests:
+
+A01: Build all core packages in a clean supported environment.
+A02: Install them on clean Kubuntu and reach the actual Fluffy Neon desktop: supplied wolf/star identity, floating left navigation, centred bottom dock, upper-right status and right cards, with real actions or explicit unavailable/empty state.
+A03: Start Steam without manual terminal dependency repairs.
+A04: Demonstrate a selected native Linux test game and a selected Windows game through Steam-managed Proton; record game/build/hardware and permissions to use test content.
+A05: Open a known-compatible portable Windows executable from Dolphin and relaunch it from the normal app menu.
+A06: Install a known-compatible EXE/MSI, create a correct reusable shortcut, and leave a second application's environment intact.
+A07: Handle spaces, Unicode, quotes and leading hyphens in paths without command injection or corruption.
+A08: Recover from cancelled/failed runtime downloads without destroying existing environments.
+A09: Update FluffyOS packages while preserving user theme/layout and application data.
+A10: Disable customisations and reach a usable plain desktop.
+A11: Use the essential first-run and recovery UI with keyboard navigation and enlarged text.
+A12: Complete offline desktop setup with truthful deferred-download state.
+A13: Deny or cancel requested file/directory access: nothing launches and no broader permission is silently added. Reject malformed/renamed executables and invalid MSI files without executing them during inspection. Demonstrate a multipart installer with explicit access to its sidecar files. Distinguish permission/driver/runtime errors from evidence of application incompatibility.
+
+A14: Change the primary/secondary/tertiary palette and a supported material setting through Fluffy Hub; verify actual desktop propagation, Undo and persistence after logout/login.
+A15: Verify dock launch/task state, navigation destinations and real or honestly unavailable sensor/library data. No decorative control may falsely indicate a completed install, optimisation or measurement.
+
+Release-candidate tests:
+
+R01: Build and verify the live ISO, then install from it and boot the installed system.
+R02: Test every advertised filesystem/encryption/Secure Boot combination; unsupported combinations remain unadvertised.
+R03: Verify standard-user operation and denial/cancellation of each privileged action.
+R04: Exercise driver changes, required reboot, failed driver loading and the documented recovery route.
+R05: Validate 64-bit Vulkan and the needed 32-bit graphics path on each claimed GPU family.
+R06: Test USB controller, supported Bluetooth reconnect, hotplug, audio switching and microphone operation during a game.
+R07: Validate gaming-mode restore after normal exit and game crash; keep Auto active when a launcher crashes/exits but its game survives or another tracked game remains. Test every row/transition of the On/Auto/Off truth table, settings deliberately changed during play, and independent game-owned GameMode requests.
+R08: Verify multi-monitor mixed DPI/refresh, fullscreen transitions, Alt+Tab and display disconnection.
+R09: Check laptop suspend/resume and hybrid-GPU behaviour on supported models.
+R10: Test low disk space, package-manager lock, unavailable FluffyOS repository and interrupted update recovery.
+R11: Restore a snapshot on each advertised snapshot profile and verify system consistency and user-data handling.
+R12: Measure shared-process CPU/RAM, GPU activity where available and gaming performance against the base with the shipped default, opaque/reduced-effects and gaming-paused configurations.
+R13: Inspect all key screens in dark/light/high-contrast modes, fractional scaling, English/German and long-text states.
+R14: Verify image sanitization: no account tokens, SSH keys, build-host secrets, stale machine identity or user-specific game content.
+R15: Produce a package inventory, licence list, source/asset provenance and known-issues document.
+R16: Compare implemented desktop screenshots against V02 composition and V01 identity at ordinary widescreen, compact laptop and ultrawide sizes. The theatrical frame and fake mockup data must not appear as the implemented interface.
+R17: Test bright/busy/dark wallpapers behind glass, large text, long German labels, opaque rescue and reduced motion without clipping, illegible text or lost navigation.
+R18: Test missing/stale GPU telemetry, a sleeping discrete GPU, empty/offline game libraries and missing artwork. No fake zero values, game ownership or phantom app pins.
+R19: Exercise every customisation demonstration in section 24.5, including per-group reset, import/export, rollback and an update of a customised profile.
+R20: Test dock/status fullscreen behaviour and desktop-layer cards, keyboard access, panel/widget relocation, monitor removal and safe compact-layout fallback.
+R21: Verify logo silhouette/star/orientation across launcher, Hub, login, installer and terminal; inspect small icons and asset provenance. Do not mark a generated concept image as an implementation screenshot.
+
+Additional feature gates:
+
+- HDR, VRR, Gamescope, VR and controller-first navigation each need their own real end-to-end evidence.
+- Companion pause must stop unnecessary rendering/decoding work.
+- Theme import must fail safely for malformed and malicious archives.
+- Configuration migration must be repeatable and reversible where promised.
+
+Use pass/fail/blocked/not-tested states. Never count a skipped hardware test as passed. Record reproduction steps and actual output. Do not claim the release is complete if the build failed or only screenshots exist.
+
+## 32. Delivery milestones
+
+Milestone 0 — verified foundation:
+
+Inspect the existing repository and instructions, preserve local work, verify sources and base availability, and create the architecture decisions, package plan and test matrix. Resolve package/API uncertainty with small real probes. Do not spend the entire task producing documentation without starting a runnable slice.
+
+Milestone 1 — installable desktop experience:
+
+Build branding/theme/layout/widget packages and a real Fluffy Hub with Home and basic Personalise. In a clean VM, implement the Fluffy Neon composition: supplied wolf/star, static cinematic wallpaper, functional left card, native centred dock/status and right cards with honest data/empty states. Demonstrate live accent/material changes and reset. Deliver actual desktop screenshots, source, packages and results. This milestone must already resemble the selected design; do not defer all visual identity until after gaming integration.
+
+Milestone 2 — gaming and Windows-app flow:
+
+Add native Steam dependencies, supported Heroic/Bottles packaging, gaming readiness and Fluffy Bridge. Connect real launcher/game state to the existing library card and real session state to Gaming Mode; retain upstream ownership. Demonstrate the installer/portable-app workflows and normal relaunch. Use real backend operations; incomplete integrations must fall back transparently to their upstream application.
+
+Milestone 3 — personalisation and daily use:
+
+Complete the independent colour/material/layout/widget/motion controls, finished alternate presets, accessibility, translations, profile export/import, reversible game-mode policy and local guide. Demonstrate a strongly different custom style and return to the default. Validate responsive/multi-monitor behaviour and updates preserving user choices. Keep animated wallpaper and roaming companions optional later work.
+
+Milestone 4 — live image and recovery:
+
+Build the ISO with established installer branding, test installed systems, add the recovery UX, verify image sanitization and qualify supported hardware/boot profiles. Keep advanced snapshot/VR claims conditional on their separate gates.
+
+Milestone 5 — release candidate:
+
+Complete licence/provenance review, signing/repository release preparation, performance comparison, upgrade tests and documented limitations. Prepare a concrete release artifact for approval; do not publish it automatically unless authorized.
+
+Optional follow-on milestones add companion packs, live wallpaper, richer game aggregation, advanced recovery and community extensions. Do not let optional polish block the first functional desktop.
+
+## 33. Agent working method and handoff
+
+Before changing code, inspect the repository, existing build system, local instructions and work in progress. Reuse working components. Keep isolated changes and avoid destructive cleanup of unrelated files.
+
+Maintain a concise progress document with completed work, current blocker, exact next action and latest verification. Use architecture decision records for choices that affect maintenance: base release, toolkit, package sources, launcher ownership, identity files, image builder, installer, update policy and recovery semantics.
+
+At each milestone:
+
+1. Implement the smallest complete useful path.
+2. Build and run it in the correct environment.
+3. Exercise the meaningful acceptance tests.
+4. Fix the observed problems.
+5. Save evidence and document remaining limitations.
+6. Continue to the next authorized milestone.
+
+Do not end after scaffolding, a website mockup, a shell script full of TODOs or a claim that an ISO should boot. Do not fabricate screenshot results, package availability, compatible games, signing keys or test runs. If the environment cannot execute a required test, identify that exact limitation and complete the work that can be verified.
+
+When reporting progress, explain what now works, what evidence supports it and what remains unverified. Avoid treating a long list of installed packages as proof of a good user experience.
+
+The final engineering handoff must include:
+
+- Complete source and build instructions.
+- Package artifacts and the ISO when those stages are actually complete.
+- The exact base/package/source manifest.
+- Screenshots of implemented screens, marked as actual screenshots, including default Fluffy Neon, a distinct custom profile, opaque/high-contrast view and compact layout.
+- Reference/production asset manifest, canonical logo variants, token schema and capability/coverage matrix.
+- Acceptance-test results and hardware coverage.
+- Upgrade, rollback/reset and uninstall instructions.
+- Licence/asset attribution and source obligations.
+- Known issues, unsupported combinations and next work.
+
+## 34. Start implementation with this concrete sequence
+
+1. Inspect the workspace/instructions and preserve existing work. Read this brief and the supplied visual references; record V01 as logo authority and V02 as composition authority. Do not confuse concept imagery with a working desktop or copy private terminal values.
+2. Reverify the supported Kubuntu LTS image, package availability and required KDE APIs using the primary sources. Record any necessary dated technical changes in an architecture decision; retain the owner's FluffyOS visual direction.
+3. Create the source/package structure, base/package manifests, reference/provenance manifest, initial semantic token schema and theme-capability matrix. Preserve the source logo and define faithful production derivatives only as needed.
+4. Build/install one real Fluffy Neon theme/layout package on the supported Plasma session. Establish the static wallpaper, dark glass/opaque fallback, wolf/star, bottom dock, left navigation and right card composition. Use existing native panels/services.
+5. Build a real Qt/Kirigami Fluffy Hub window with Home and Personalise. It must show the current base, open actual Steam/System Settings/Discover routes when available, and apply/revert three accents plus one material choice through supported mechanisms.
+6. Run the slice in a clean VM. Exercise the native task manager/navigation, keyboard access, truthful widget states, smaller layout and reset. Save screenshots of what actually runs, with no mock readings or imaginary installed games.
+7. Add the installed gaming stack and Bottles-backed Fluffy Bridge. Test actual installer/portable launches and normal relaunch. Wire supported game/session data to the cards. Continue through the milestones with original backend/update/recovery ownership intact.
+8. Complete the deeper customisation, responsive/accessibility and update-persistence tests before claiming the personalised experience is ready. Qualify GPU/game performance on real hardware and build an ISO only through the staged process.
+
+Keep the visual identity bold, the common flows easy, the technical status honest and normal updates maintainable. The outcome should be a usable gaming desktop whose first screenshot recalls the owner's cinema-screen reference and whose style can be changed extensively without breaking the system.
+
+## 35. Source appendix and revalidation checklist
+
+The upstream sources below were recorded as checked on 3 December 2026 in the original brief. The 8 December 2026 revision updates product naming and visual requirements from the owner's supplied files; it does not claim a fresh verification of upstream versions or project status. Read current primary documentation before implementation. Branches, packaging and APIs can change. The FluffyOS architecture is a proposed design; a cited project's existence does not imply it provides every proposed integration automatically.
+
+Visual sources V01–V05 are the supplied local attachments mapped in section 8.2. They establish design intent, not technical capability, permission for unrelated third-party assets, benchmark results or factual terminal configuration. Keep their provenance separate from upstream technical sources.
+
+[S01] Arch-based FurrOS — current repository and status notice
+https://github.com/Vitlikxbox/FurrOS
+Supports identification of the reference project and its current pause/source-review status. The older README and screenshots describe aspirations/features, not independent reliability tests.
+
+[S02] FurrOS reference README and source tree
+https://github.com/Vitlikxbox/FurrOS/blob/main/README.en.md
+https://github.com/Vitlikxbox/FurrOS/tree/main/src
+https://github.com/Vitlikxbox/FurrOS/tree/main/docs
+Use for product inspiration and inspectable structure; distinguish current files from cached older descriptions.
+
+[S03] FurrOS artwork licence
+https://github.com/Vitlikxbox/FurrOS/blob/main/LICENSE-ART.md
+Artwork has separate terms and explicit exclusions; do not infer permission from the code licence.
+
+[S04] Kubuntu downloads
+https://kubuntu.org/download/
+Verify current LTS point image and flavour support dates.
+
+[S05] Kubuntu 26.04 release notes
+https://kubuntu.org/news/kubuntu-26-04-release-notes/
+Verify shipped Plasma/Qt baseline, supported Wayland session and support window.
+
+[S06] KDE Plasma extension catalogue
+https://develop.kde.org/docs/plasma/
+
+[S07] KDE Plasma desktop scripting
+https://develop.kde.org/docs/plasma/scripting/
+
+[S08] KDE KWin scripting
+https://develop.kde.org/docs/plasma/kwin/
+
+[S09] KDE application technology and Kirigami
+https://develop.kde.org/hig/kde_app_design/
+https://develop.kde.org/docs/getting-started/kirigami/
+
+[S10] KDE Plasma 6.6 announcement
+https://kde.org/announcements/plasma/6/6.6.0/
+Useful for current accessibility/motion features; do not assume later Plasma features are in this LTS.
+
+[S11] Valve Steam launcher/bootstrapper and Linux requirements
+https://repo.steampowered.com/steam/
+https://github.com/ValveSoftware/steam-for-linux/blob/master/README.md
+https://packages.ubuntu.com/en/resolute/steam-installer
+
+[S12] Valve Proton / anti-cheat guidance
+https://partner.steamgames.com/doc/steamhardware/proton
+https://github.com/ValveSoftware/Proton
+
+[S13] Heroic current Linux quick start
+https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/wiki/Linux-Quick-Start-Guide
+Verify supported stores, packaging and runner defaults for the installed release.
+
+[S14] Bottles supported installation
+https://docs.usebottles.com/getting-started/installation
+
+[S15] Bottles CLI
+https://docs.usebottles.com/advanced/cli
+Cross-check actual --help and behaviour against the selected version.
+
+[S16] Valve Steam device rules
+https://github.com/ValveSoftware/steam-devices
+
+[S17] GE-Proton and UMU requirement outside Steam
+https://github.com/GloriousEggroll/proton-ge-custom
+
+[S18] Bottles Flatpak directory access
+https://docs.usebottles.com/flatpak/expose-directories
+
+[S19] Feral GameMode
+https://github.com/FeralInteractive/gamemode
+
+[S20] MangoHud, including Gamescope/mangoapp integration
+https://github.com/flightlessmango/MangoHud/blob/master/README.md
+
+[S21] Valve Gamescope
+https://github.com/ValveSoftware/gamescope
+
+[S22] KDE Discover and backends
+https://apps.kde.org/discover/
+
+[S23] Ubuntu archive verification
+https://documentation.ubuntu.com/security/software-integrity/archive-verification/
+
+[S24] Ubuntu NVIDIA driver installation
+https://documentation.ubuntu.com/server/how-to/graphics/install-nvidia-drivers/
+
+[S25] Ubuntu Secure Boot
+https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/
+
+[S26] Timeshift supported layouts and recovery limitations
+https://github.com/linuxmint/timeshift
+
+[S27] Canonical ubuntu-image
+https://github.com/canonical/ubuntu-image
+Evaluate the actual artifact/build mode; do not assume a generic command builds this live desktop ISO.
+
+[S28] Calamares installer framework
+https://calamares.codeberg.page/
+https://github.com/lubuntu-team/calamares-settings-ubuntu
+Resolve the current Ubuntu source package/branch rather than assuming the linked default branch matches the base release.
+
+[S29] Ubuntu 26.04 release notes, including encryption architecture
+https://documentation.ubuntu.com/release-notes/26.04/changes-since-previous-interim/
+
+[S30] Canonical intellectual property policy
+https://canonical.com/legal/intellectual-property-policy
+Review current trademark and modified-distribution provisions alongside individual component licences.
+
+[S31] Separate Debian-based project using the FurryOS name
+https://github.com/anthroheart/FurryOS
+
+[S32] Linux VR sources
+https://help.steampowered.com/en/faqs/view/18A4-1E10-8A94-3DDA
+https://github.com/alvr-org/ALVR
+https://github.com/alvr-org/ALVR/wiki/Linux-Troubleshooting
+
+[S33] Proton wiki's community-contributed NTFS guidance
+https://github.com/ValveSoftware/Proton/wiki/Using-a-NTFS-disk-with-Linux-and-Windows
+This is community-contributed documentation hosted in the upstream wiki, not a guarantee of support.
+
+[S34] Xbox PC app and separate cloud gaming service
+https://www.xbox.com/en-us/xbox-on-pc/
+https://www.xbox.com/en-US/cloud-gaming
+
+[S35] W3C contrast guidance
+https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+
+END MASTER PROMPT

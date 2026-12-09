@@ -1,0 +1,42 @@
+{
+  "assets": [
+    {
+      "path": "assets/brand/FluffyOS.png",
+      "role": "Canonical logo reference",
+      "sha256": "2efa7f5860a62223efbbe9d360a0f6e9e07489027cff9e76bca3195cfb711a1d",
+      "referenceId": "V01"
+    },
+    {
+      "path": "assets/reference/desktop/reference.png",
+      "role": "Fluffy Neon desktop composition reference",
+      "sha256": "c2c70811d1120c1adda922ca67b06e63cfb6728a4415929c717445e42d7863a2",
+      "referenceId": "V02"
+    },
+    {
+      "path": "assets/reference/terminal/fluffyos-ascii.ansi",
+      "role": "ANSI terminal artwork",
+      "sha256": "b4f04ce353224d6ce5bb1e64d2bf806c09addb29d435e8482e51e3b0b53ba508"
+    },
+    {
+      "path": "assets/reference/memes/meme_1.png",
+      "role": "Meme reference",
+      "sha256": "4f3d6c11d3ffd944e6649f2230e708fc15bacd645468e4a6bb11223e95762c3a",
+      "referenceId": "V03"
+    },
+    {
+      "path": "assets/reference/memes/meme_2.png",
+      "role": "Meme and terminal composition reference",
+      "sha256": "8d32fca96e4de8637f8a19a131588ac7a6c03dc01566bfc93974ee221243131d",
+      "referenceId": "V04"
+    }
+  ],
+  "source": "Project owner",
+  "redistributionReview": "Pending before inclusion in release packages",
+  "missingReferences": [
+    {
+      "role": "Standalone terminal concept",
+      "referenceId": "V05",
+      "specificationFilename": "image(5).webp"
+    }
+  ]
+}
