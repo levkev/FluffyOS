@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "presetId": "fluffy-high-contrast",
+  "minimumTextContrast": 7.0,
+  "background": {
+    "deep": "#070707",
+    "base": "#0E0E0E"
+  },
+  "surface": {
+    "base": "#161616",
+    "raised": "#202020",
+    "opaque": "#0E0E0E"
+  },
+  "text": {
+    "primary": "#FFFFFF",
+    "secondary": "#E9E9E9",
+    "muted": "#C4C4C4"
+  },
+  "accent": {
+    "primary": "#FFDD73",
+    "secondary": "#DBC6FF",
+    "tertiary": "#83F5EE"
+  },
+  "focus": {
+    "ring": "#83F5EE"
+  },
+  "status": {
+    "success": "#A5F5BB",
+    "warning": "#FFDD73",
+    "error": "#FFA9B1"
+  }
+}

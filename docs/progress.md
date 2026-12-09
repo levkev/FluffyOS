@@ -32,6 +32,8 @@ The packaged FluffyOS Focal Image wallpaper type gives each Plasma desktop a loc
 
 Navigation and desktop cards scroll within their Plasma widget bounds when the display shrinks. A fresh layout shows all three cards at 1280 × 800. At 800 × 600 the lower actions remained reachable, including the native Power prompt and Desktop Help. The primary desktop kept the geometry of a moved Navigation widget, the custom Assistant-first order and the hidden Game Library while a secondary virtual display was added, removed and reconnected.
 
+Fluffy High Contrast is available in Plasma Colours and switches FluffyOS cards to opaque surfaces while it is active. The generated KDE scheme passed the checks for 7:1 text and 3:1 focus and selection contrast. In the Plasma VM, both the Hub and the desktop changed live, and returning to Fluffy Neon restored the Ocean preferences with an identical appearance file. At 125% display scale, Personalise brought newly focused off-screen controls into view, and the dock settings opened by keyboard.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

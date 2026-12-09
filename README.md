@@ -44,6 +44,8 @@ Under **Personalise → Motion settings**, preview animation speed, apply Reduce
 
 To change the wallpaper crop, right-click the desktop on the display you want to change, open **Desktop and Wallpaper**, and select **FluffyOS Focal Image**. Choose a local image or the bundled Fluffy Neon City, adjust the focus sliders using the preview, and select **OK**. Use **Center focal point** to reset the crop.
 
+For high contrast, open **Plasma colour schemes** from Personalise and select **Fluffy High Contrast**. The Hub and desktop cards use opaque surfaces and the high-contrast accents while the scheme is active. Select your previous colour scheme to bring back your saved palette and material.
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

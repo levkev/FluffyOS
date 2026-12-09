@@ -77,8 +77,8 @@ PlasmoidItem {
 
             CardSurface {
                 anchors.fill: parent
-                accent: appearance.current.primary
-                choice: appearance.current
+                accent: appearance.effective.primary
+                choice: appearance.effective
             }
 
             ColumnLayout {
@@ -94,7 +94,7 @@ PlasmoidItem {
                     Metric {
                         Layout.fillWidth: true
                         title: qsTr("CPU")
-                        accent: appearance.current.primary
+                        accent: appearance.effective.primary
                         percent: cpu.reading
                     }
                     Metric {
@@ -104,7 +104,7 @@ PlasmoidItem {
                     Metric {
                         Layout.fillWidth: true
                         title: qsTr("RAM")
-                        accent: appearance.current.secondary
+                        accent: appearance.effective.secondary
                         percent: ram.reading
                     }
                 }
@@ -134,8 +134,8 @@ PlasmoidItem {
 
             CardSurface {
                 anchors.fill: parent
-                accent: appearance.current.secondary
-                choice: appearance.current
+                accent: appearance.effective.secondary
+                choice: appearance.effective
             }
 
             ColumnLayout {
@@ -165,8 +165,8 @@ PlasmoidItem {
 
             CardSurface {
                 anchors.fill: parent
-                accent: appearance.current.tertiary
-                choice: appearance.current
+                accent: appearance.effective.tertiary
+                choice: appearance.effective
             }
 
             ColumnLayout {

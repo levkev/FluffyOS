@@ -111,8 +111,8 @@ Kirigami.ApplicationWindow {
             Controls.TabBar {
                 id: tabs
                 background: CardSurface {
-                    accent: window.appearance.current.primary
-                    choice: window.appearance.current
+                    accent: window.appearance.effective.primary
+                    choice: window.appearance.effective
                 }
                 Layout.fillWidth: true
                 currentIndex: ["home", "games", "tools", "settings", "help"].indexOf(window.initialSection)
@@ -129,7 +129,7 @@ Kirigami.ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 4
                 radius: 1
-                choice: window.appearance.current
+                choice: window.appearance.effective
             }
             Loader {
                 Layout.fillWidth: true

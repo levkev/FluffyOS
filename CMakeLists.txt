@@ -10,19 +10,24 @@ add_subdirectory(apps/bridge)
 add_subdirectory(desktop/services)
 add_subdirectory(desktop/gaming)
 
-set(palette "${PROJECT_SOURCE_DIR}/config/theme/fluffy-neon-palette.json")
-set(colors "${PROJECT_BINARY_DIR}/FluffyNeon.colors")
-add_custom_command(
-    OUTPUT "${colors}"
-    COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/render-plasma-colors.py"
-            --palette "${palette}" --output "${colors}"
-    DEPENDS "${palette}"
-            "${PROJECT_SOURCE_DIR}/tools/render-plasma-colors.py"
-            "${PROJECT_SOURCE_DIR}/tools/palette.py"
-    VERBATIM
-)
-add_custom_target(fluffy-neon-colors ALL DEPENDS "${colors}")
-install(FILES "${colors}" DESTINATION "${CMAKE_INSTALL_DATADIR}/color-schemes")
+function(add_fluffy_colorscheme preset scheme name)
+    set(palette "${CMAKE_CURRENT_SOURCE_DIR}/config/theme/${preset}-palette.json")
+    set(colors "${CMAKE_CURRENT_BINARY_DIR}/${scheme}.colors")
+    add_custom_command(
+        OUTPUT "${colors}"
+        COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/tools/render-plasma-colors.py"
+                --palette "${palette}" --scheme "${scheme}" --name "${name}" --output "${colors}"
+        DEPENDS "${palette}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/render-plasma-colors.py"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/palette.py"
+        VERBATIM
+    )
+    add_custom_target(${preset}-colors ALL DEPENDS "${colors}")
+    install(FILES "${colors}" DESTINATION "${CMAKE_INSTALL_DATADIR}/color-schemes")
+endfunction()
+
+add_fluffy_colorscheme(fluffy-neon FluffyNeon "Fluffy Neon")
+add_fluffy_colorscheme(fluffy-high-contrast FluffyHighContrast "Fluffy High Contrast")
 
 if(BUILD_TESTING)
     find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml Quick)
@@ -88,6 +93,8 @@ if(BUILD_TESTING)
     add_test(NAME gaming-policy COMMAND gaming-policy-test)
     add_test(NAME palette-contrast COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tools/check-palette.py")
+    add_test(NAME kde-high-contrast COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tools/check-kde-contrast.py" "${PROJECT_BINARY_DIR}/FluffyHighContrast.colors")
 endif()
 
 install(DIRECTORY desktop/global-themes/org.fluffyos.neon

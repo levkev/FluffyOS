@@ -1,5 +1,6 @@
 #include "appearance.h"
 
+#include <KConfigGroup>
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
@@ -43,6 +44,35 @@ private slots:
         QTRY_COMPARE(first.current(), defaults);
         QTRY_COMPARE(observer.current(), defaults);
         QVERIFY(!reopened.canUndo());
+    }
+
+    void highContrastOverridesEffectiveAppearanceOnly()
+    {
+        QTemporaryDir config;
+        QVERIFY(config.isValid());
+        const auto schemePath = QDir(config.path()).filePath(QStringLiteral("kdeglobals"));
+        KConfig native(schemePath, KConfig::SimpleConfig);
+        native.group("General").writeEntry("ColorScheme", QStringLiteral("FluffyHighContrast"));
+        QVERIFY(native.sync());
+
+        AppearanceSettings selected(config.path(), schemePath);
+        QVERIFY(selected.highContrast());
+        QCOMPARE(selected.effective().value(QStringLiteral("material")).toString(), QStringLiteral("solid"));
+        QCOMPARE(selected.effective().value(QStringLiteral("gradient")).toString(), QStringLiteral("off"));
+        QCOMPARE(selected.effective().value(QStringLiteral("primary")).toString(), QStringLiteral("#FFDD73"));
+
+        auto normal = selected.current();
+        normal[QStringLiteral("primary")] = QStringLiteral("#DCDCFF");
+        normal[QStringLiteral("cardOpacity")] = 83;
+        QVERIFY(selected.apply(selected.revision(), normal));
+        QCOMPARE(selected.current(), normal);
+        QCOMPARE(selected.effective().value(QStringLiteral("primary")).toString(), QStringLiteral("#FFDD73"));
+
+        native.group("General").writeEntry("ColorScheme", QStringLiteral("FluffyNeon"));
+        QVERIFY(native.sync());
+        AppearanceSettings restored(config.path(), schemePath);
+        QVERIFY(!restored.highContrast());
+        QCOMPARE(restored.effective(), normal);
     }
 
     void rejectsInvalidAndConflictingEdits()

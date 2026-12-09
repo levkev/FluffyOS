@@ -1,4 +1,4 @@
-find_package(Qt6 6.6 REQUIRED COMPONENTS Qml DBus)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Qml DBus Gui)
 
 add_library(fluffyosdesktopplugin MODULE desktopplugin.cpp desktopservices.cpp desktopservices.h gamingclient.cpp gamingclient.h libraryclient.cpp libraryclient.h)
 set_target_properties(fluffyosdesktopplugin PROPERTIES AUTOMOC ON)

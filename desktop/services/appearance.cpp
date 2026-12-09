@@ -1,7 +1,9 @@
 #include "appearance.h"
 
+#include <KConfigGroup>
 #include <QDir>
 #include <QFile>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QLockFile>
 #include <QRegularExpression>
@@ -59,13 +61,23 @@ bool validOverrides(const QJsonObject &overrides)
     return true;
 }
 
+QJsonObject readAccent(const QString &resource)
+{
+    QFile preset(resource);
+    if (!preset.open(QIODevice::ReadOnly)) {
+        qFatal("A built-in FluffyOS palette is missing.");
+    }
+    const auto values = QJsonDocument::fromJson(preset.readAll()).object().value(QStringLiteral("accent")).toObject();
+    if (values.size() != 3 || !values.contains(primary) || !values.contains(secondary) || !values.contains(tertiary)
+        || !validOverrides(values)) {
+        qFatal("A built-in FluffyOS accent palette is invalid.");
+    }
+    return values;
+}
+
 QJsonObject presetDefaults()
 {
-    QFile preset(QStringLiteral(":/fluffyos/fluffy-neon-palette.json"));
-    if (!preset.open(QIODevice::ReadOnly)) {
-        qFatal("The built-in Fluffy Neon palette is missing.");
-    }
-    auto values = QJsonDocument::fromJson(preset.readAll()).object().value(QStringLiteral("accent")).toObject();
+    auto values = readAccent(QStringLiteral(":/fluffyos/fluffy-neon-palette.json"));
     values.insert(material, tinted);
     values.insert(gradient, QStringLiteral("right"));
     values.insert(opacity, 89);
@@ -84,11 +96,28 @@ AppearanceSettings::AppearanceSettings(QObject *parent)
 }
 
 AppearanceSettings::AppearanceSettings(const QString &directory, QObject *parent)
+    : AppearanceSettings(directory, QStringLiteral("kdeglobals"), parent)
+{
+}
+
+AppearanceSettings::AppearanceSettings(const QString &directory, const QString &schemeConfig, QObject *parent)
     : QObject(parent)
     , m_directory(directory)
     , m_file(QDir(directory).filePath(QStringLiteral("appearance.json")))
     , m_defaults(presetDefaults())
+    , m_contrastAccent(readAccent(QStringLiteral(":/fluffyos/fluffy-high-contrast-palette.json")))
+    , m_schemeWatcher(KConfigWatcher::create(KSharedConfig::openConfig(schemeConfig)))
 {
+    connect(m_schemeWatcher.get(), &KConfigWatcher::configChanged, this,
+            [this](const KConfigGroup &group, const QByteArrayList &keys) {
+        if (group.name() == QStringLiteral("General") && keys.contains("ColorScheme")) {
+            reloadScheme();
+        }
+    });
+    if (auto *app = qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
+        connect(app, &QGuiApplication::paletteChanged, this, &AppearanceSettings::reloadScheme);
+    }
+    reloadScheme();
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &AppearanceSettings::reload);
     if (QDir().mkpath(m_directory)) {
         m_watcher.addPath(m_directory);
@@ -103,6 +132,37 @@ QVariantMap AppearanceSettings::current() const
         effective.insert(entry.key(), entry.value());
     }
     return effective.toVariantMap();
+}
+
+QVariantMap AppearanceSettings::effective() const
+{
+    auto values = current();
+    if (m_highContrast) {
+        const auto accents = m_contrastAccent.toVariantMap();
+        for (auto entry = accents.constBegin(); entry != accents.constEnd(); ++entry) {
+            values.insert(entry.key(), entry.value());
+        }
+        values.insert(material, solid);
+        values.insert(gradient, QStringLiteral("off"));
+    }
+    return values;
+}
+
+bool AppearanceSettings::highContrast() const
+{
+    return m_highContrast;
+}
+
+void AppearanceSettings::reloadScheme()
+{
+    const auto config = m_schemeWatcher->config();
+    config->reparseConfiguration();
+    const KConfigGroup general(config, QStringLiteral("General"));
+    const bool enabled = general.readEntry("ColorScheme", QString()) == QStringLiteral("FluffyHighContrast");
+    if (m_highContrast != enabled) {
+        m_highContrast = enabled;
+        emit changed();
+    }
 }
 
 QVariantMap AppearanceSettings::defaults() const

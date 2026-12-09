@@ -1,5 +1,6 @@
 #pragma once
 
+#include <KConfigWatcher>
 #include <QFileSystemWatcher>
 #include <QJsonObject>
 #include <QObject>
@@ -10,6 +11,8 @@ class AppearanceSettings : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantMap current READ current NOTIFY changed)
+    Q_PROPERTY(QVariantMap effective READ effective NOTIFY changed)
+    Q_PROPERTY(bool highContrast READ highContrast NOTIFY changed)
     Q_PROPERTY(QVariantMap defaults READ defaults CONSTANT)
     Q_PROPERTY(QString revision READ revision NOTIFY changed)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY changed)
@@ -19,7 +22,11 @@ public:
     explicit AppearanceSettings(QObject *parent = nullptr);
     explicit AppearanceSettings(const QString &directory, QObject *parent = nullptr);
 
+    AppearanceSettings(const QString &directory, const QString &schemeConfig, QObject *parent = nullptr);
+
     QVariantMap current() const;
+    QVariantMap effective() const;
+    bool highContrast() const;
     QVariantMap defaults() const;
     QString revision() const;
     bool canUndo() const;
@@ -43,12 +50,16 @@ private:
     std::optional<State> read() const;
     bool change(const QString &expectedRevision, const std::optional<QJsonObject> &choice);
     void reload();
+    void reloadScheme();
     void accept(const State &state);
     void setError(const QString &message);
 
     QString m_directory;
     QString m_file;
     QJsonObject m_defaults;
+    QJsonObject m_contrastAccent;
+    KConfigWatcher::Ptr m_schemeWatcher;
+    bool m_highContrast = false;
     State m_state;
     QFileSystemWatcher m_watcher;
     QString m_error;

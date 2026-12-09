@@ -10,11 +10,13 @@ qt_add_resources(fluffy-hub dock_layout PREFIX "/fluffyos" FILES dock-layout.js)
 include(../../desktop/services/Appearance.cmake)
 target_fluffyos_appearance(fluffy-hub)
 set_source_files_properties(../../desktop/services/CardSurface.qml PROPERTIES QT_RESOURCE_ALIAS CardSurface.qml)
+set_source_files_properties(../../desktop/services/WidgetViewport.qml PROPERTIES QT_RESOURCE_ALIAS WidgetViewport.qml)
 set_source_files_properties(../../desktop/services/GamingModeControl.qml PROPERTIES QT_RESOURCE_ALIAS GamingModeControl.qml)
 set_source_files_properties(../../desktop/services/GameLibraryView.qml PROPERTIES QT_RESOURCE_ALIAS GameLibraryView.qml)
 qt_add_qml_module(fluffy-hub
     URI FluffyOS.Hub
     QML_FILES Main.qml Personalise.qml AccentGradient.qml DockEditor.qml MotionEditor.qml ../../desktop/services/CardSurface.qml
+        ../../desktop/services/WidgetViewport.qml
         ../../desktop/services/GamingModeControl.qml
         ../../desktop/services/GameLibraryView.qml
 )

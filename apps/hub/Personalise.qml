@@ -19,7 +19,7 @@ ColumnLayout {
     readonly property var paletteRoles: ["primary", "secondary", "tertiary", "gradient"]
     readonly property var cardRoles: ["material", "cardOpacity", "cardRadius"]
     readonly property var directions: ["right", "left", "down", "up", "off"]
-    readonly property var previewChoice: Object.assign({}, appearance.defaults, draft, {
+    readonly property var previewChoice: appearance.highContrast ? appearance.effective : Object.assign({}, appearance.defaults, draft, {
         primary: swatch("primary"), secondary: swatch("secondary"), tertiary: swatch("tertiary")
     })
     readonly property bool editing: paletteRoles.concat(cardRoles)
@@ -83,14 +83,15 @@ ColumnLayout {
         onAccepted: editor.stage(editor.pickedRole, selectedColor.toString())
     }
 
-    Controls.ScrollView {
+    WidgetViewport {
         id: scroll
         Layout.fillWidth: true
         Layout.fillHeight: true
-        contentWidth: availableWidth
+        contentHeight: settingsContent.implicitHeight
 
         ColumnLayout {
-            width: scroll.availableWidth
+            id: settingsContent
+            width: scroll.viewportWidth
             spacing: Kirigami.Units.largeSpacing
 
 
@@ -103,7 +104,7 @@ ColumnLayout {
                 CardSurface {
                     anchors.fill: parent
                     anchors.margins: Kirigami.Units.largeSpacing
-                    accent: editor.swatch("primary")
+                    accent: editor.previewChoice.primary
                     choice: editor.previewChoice
 
                     Controls.Label {
@@ -111,6 +112,13 @@ ColumnLayout {
                         text: qsTr("Card preview")
                     }
                 }
+            }
+
+            Controls.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                visible: editor.appearance.highContrast
+                text: qsTr("High contrast uses opaque cards. Your palette and material choices return with another colour scheme.")
             }
 
             Flow {
@@ -251,6 +259,11 @@ ColumnLayout {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: qsTr("Applies to Fluffy Hub and the desktop cards.")
+            }
+
+            Controls.Button {
+                text: qsTr("Plasma colour schemes")
+                onClicked: editor.desktopActions.activate("kde-colours")
             }
 
             Controls.Button {

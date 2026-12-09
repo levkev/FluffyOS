@@ -17,8 +17,8 @@ PlasmoidItem {
 
     CardSurface {
         anchors.fill: parent
-        accent: appearance.current.primary
-        choice: appearance.current
+        accent: appearance.effective.primary
+        choice: appearance.effective
     }
 
     WidgetViewport {

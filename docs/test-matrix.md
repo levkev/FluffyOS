@@ -31,6 +31,7 @@
 | Multipart Windows installer | An MSI with an external cabinet installs in Bottles 67.11. The invocation receives only the two selected files, read-only. On successful registration, Bridge removes the staged copies and the original files remain. | Passed for the external CAB fixture |
 | Store-owned Windows programs | A manifest-backed Steam path is routed to Protontricks, Heroic and Lutris open through the user-selected handoff, and no Bottles job is created. Applying an actual mod to a store-owned game remains pending. | Handoffs verified in VM |
 | Updates and recovery | Package update preserves user data, removal and reset return to a usable desktop | Pending |
+| High contrast and enlarged keyboard navigation | Apply the packaged Fluffy High Contrast scheme live with Ocean saved, compare the appearance file and restore the saved look by switching back. At 125% scale, Tab to previously off-screen sliders and open Dock settings with Space. Check the generated KDE text, focus and selection colours. | Passed in VM |
 | Accessibility | Keyboard navigation, enlarged text, high contrast and English/German layouts are checked | Pending |
 | ISO | Verified live image boots, installs to a disposable disk and reboots from that disk | Pending |
 | Hardware | Actual GPU, display, controller and audio coverage is recorded for supported profiles | Pending |

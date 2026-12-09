@@ -5,9 +5,9 @@ from pathlib import Path
 from palette import PALETTE_PATH, contrast, rgb
 
 
-def readable(background, alternate, *preferred):
+def readable(background, alternate, *preferred, minimum):
     for candidate in preferred:
-        if min(contrast(background, candidate), contrast(alternate, candidate)) >= 4.5:
+        if min(contrast(background, candidate), contrast(alternate, candidate)) >= minimum:
             return candidate
     return max(("#FFFFFF", "#000000"), key=lambda color: min(contrast(background, color), contrast(alternate, color)))
 
@@ -34,13 +34,13 @@ def color_group(palette, background, alternate, selected=False):
         "DecorationFocus": focus,
         "DecorationHover": focus,
         **{
-            role: readable(background, alternate, color, fallback)
+            role: readable(background, alternate, color, fallback, minimum=palette.get("minimumTextContrast", 4.5))
             for role, color in foregrounds.items()
         },
     }
 
 
-def render(palette):
+def render(palette, scheme="FluffyNeon", name="Fluffy Neon"):
     background = palette["background"]
     surface = palette["surface"]
     accent = palette["accent"]
@@ -53,7 +53,7 @@ def render(palette):
         "View": color_group(palette, background["deep"], background["base"]),
         "Window": color_group(palette, background["base"], surface["base"]),
     }
-    lines = ["[General]", "ColorScheme=FluffyNeon", "Name=Fluffy Neon", ""]
+    lines = ["[General]", f"ColorScheme={scheme}", f"Name={name}", ""]
     for section, values in groups.items():
         lines.append(f"[Colors:{section}]")
         for role, value in values.items():
@@ -65,10 +65,12 @@ def render(palette):
 def main():
     parser = argparse.ArgumentParser(description="Render the Fluffy Neon palette for KDE.")
     parser.add_argument("--palette", type=Path, default=PALETTE_PATH)
+    parser.add_argument("--scheme", default="FluffyNeon")
+    parser.add_argument("--name", default="Fluffy Neon")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     palette = json.loads(args.palette.read_text(encoding="utf-8"))
-    colors = render(palette)
+    colors = render(palette, args.scheme, args.name)
     if args.output:
         args.output.write_text(colors, encoding="ascii")
     else:
