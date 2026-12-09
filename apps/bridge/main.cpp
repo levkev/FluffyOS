@@ -1,4 +1,5 @@
 #include "bottles.h"
+#include "jobs.h"
 #include "windowsfile.h"
 
 #include <QApplication>
@@ -8,6 +9,7 @@
 #include <QDesktopServices>
 #include <QDialog>
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFutureWatcher>
@@ -20,76 +22,18 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QRegularExpression>
-#include <QSaveFile>
-#include <QStandardPaths>
 #include <QUrl>
-#include <QUuid>
+#include <QLockFile>
 #include <QVBoxLayout>
 #include <QtConcurrentRun>
 
 #include <functional>
+#include <memory>
 
 using namespace Bridge;
 
 namespace
 {
-QString stableId()
-{
-    return QUuid::createUuid().toString(QUuid::WithoutBraces);
-}
-
-bool validId(const QString &id)
-{
-    static const QRegularExpression pattern(
-        QStringLiteral("^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$"));
-    return pattern.match(id).hasMatch();
-}
-
-QString jobDirectory(const QString &id)
-{
-    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
-        + QStringLiteral("/jobs/") + id;
-}
-
-QString bottleName(const QString &id)
-{
-    return QStringLiteral("FluffyBridge-") + id;
-}
-
-QJsonObject loadJob(const QString &id)
-{
-    if (!validId(id)) {
-        return {};
-    }
-    QFile file(jobDirectory(id) + QStringLiteral("/application.json"));
-    if (!file.open(QIODevice::ReadOnly)) {
-        return {};
-    }
-    const auto record = QJsonDocument::fromJson(file.read(65536)).object();
-    return record.value(QStringLiteral("version")).toInt() == Bottles::adapterVersion ? record : QJsonObject{};
-}
-
-bool saveJob(const QString &id, const QJsonObject &record)
-{
-    const auto directory = jobDirectory(id);
-    if (!QDir().mkpath(directory)) {
-        return false;
-    }
-    QSaveFile file(directory + QStringLiteral("/application.json"));
-    const auto bytes = QJsonDocument(record).toJson();
-    return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size() && file.commit();
-}
-
-QString ownedFile(const QString &id, const QJsonObject &record)
-{
-    const auto suffix = record.value(QStringLiteral("suffix")).toString();
-    if (suffix != QStringLiteral("exe") && suffix != QStringLiteral("msi")) {
-        return {};
-    }
-    return jobDirectory(id) + QStringLiteral("/source.") + suffix;
-}
-
 CommandResult runOwnedFile(const QString &id, const QString &path)
 {
     QString log;
@@ -103,22 +47,6 @@ CommandResult runOwnedFile(const QString &id, const QString &path)
         result.log += u'\n' + QObject::tr("Could not revoke document %1. %2").arg(grant.id, revoke.log);
     }
     return result;
-}
-
-bool writeLauncher(const QString &id, QString name)
-{
-    const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/applications");
-    if (!QDir().mkpath(applications)) {
-        return false;
-    }
-    name.remove(QRegularExpression(QStringLiteral("[\\x00-\\x1f\\x7f]")));
-    name.replace(u'\\', QStringLiteral("\\\\"));
-    QSaveFile launcher(applications + QStringLiteral("/org.fluffyos.Bridge.") + id + QStringLiteral(".desktop"));
-    const auto entry = QStringLiteral("[Desktop Entry]\nType=Application\nName=%1\n"
-        "Exec=fluffy-bridge --launch %2\nIcon=org.fluffyos.Hub\nCategories=Utility;\n")
-        .arg(name, id).toUtf8();
-    return launcher.open(QIODevice::WriteOnly) && launcher.write(entry) == entry.size() && launcher.commit();
 }
 
 class BridgeWindow : public QDialog
@@ -154,6 +82,9 @@ public:
         layout->addWidget(start);
         openManager = new QPushButton(tr("Open Bottles"), this);
         layout->addWidget(openManager);
+        savedApps = new QPushButton(tr("Manage Windows applications…"), this);
+        layout->addWidget(savedApps);
+        connect(savedApps, &QPushButton::clicked, this, [this] { manageApplications(); });
         auto *statusLog = new QPushButton(tr("Show log"), this);
         layout->addWidget(statusLog);
 
@@ -216,6 +147,10 @@ public:
 
     void relaunch(const QString &id)
     {
+        if (loadJob(id).isEmpty() || !lock(id)) {
+            progress->setText(tr("The application record is unavailable or already open."));
+            return;
+        }
         const auto record = loadJob(id);
         const QString programId = record.value(QStringLiteral("program")).toString();
         const QString path = ownedFile(id, record);
@@ -260,6 +195,196 @@ protected:
     }
 
 private:
+    bool lock(const QString &id)
+    {
+        if (lockedId == id && jobLock) {
+            return true;
+        }
+        if (!validId(id) || !QDir().mkpath(jobDirectory(id))) {
+            progress->setText(tr("The application record is unavailable."));
+            return false;
+        }
+        auto candidate = std::make_unique<QLockFile>(jobDirectory(id) + QStringLiteral("/operation.lock"));
+        candidate->setStaleLockTime(0);
+        if (!candidate->tryLock()) {
+            progress->setText(tr("This application is already open in another Fluffy Bridge window."));
+            return false;
+        }
+        jobLock = std::move(candidate);
+        lockedId = id;
+        return true;
+    }
+
+    void manageApplications()
+    {
+        QStringList labels;
+        QStringList ids;
+        for (const auto &id : jobIds()) {
+            const auto record = loadJob(id);
+            if (record.isEmpty()) {
+                continue;
+            }
+            const auto appName = record.value(QStringLiteral("name")).toString();
+            const bool ready = record.value(QStringLiteral("state")).toString() == QStringLiteral("ready");
+            labels.append(tr("%1 (%2) · %3").arg(appName, ready ? tr("Saved") : tr("Incomplete"), id.left(8)));
+            ids.append(id);
+        }
+        if (ids.isEmpty()) {
+            progress->setText(tr("There are no saved or interrupted Windows applications."));
+            return;
+        }
+        bool accepted = false;
+        const auto label = QInputDialog::getItem(this, tr("Windows applications"),
+            tr("Choose an application:"), labels, 0, false, &accepted);
+        if (accepted) {
+            manageJob(ids.at(labels.indexOf(label)));
+        }
+    }
+
+    void manageJob(const QString &id)
+    {
+        if (!lock(id)) {
+            return;
+        }
+        const auto record = loadJob(id);
+        const bool ready = record.value(QStringLiteral("state")).toString() == QStringLiteral("ready");
+        const bool installed = validId(record.value(QStringLiteral("program")).toString());
+        const QString open = tr("Open application");
+        const QString recover = tr("Resume interrupted setup");
+        const QString repair = tr("Restore application menu entry");
+        const QString remove = tr("Remove application menu entry");
+        const QString files = tr("Open application files");
+        const QString uninstall = tr("Open Windows uninstaller");
+        QStringList actions{ready ? open : recover, files};
+        if (ready) {
+            actions << repair << remove;
+        }
+        if (installed) {
+            actions << uninstall;
+        }
+        bool accepted = false;
+        const auto choice = QInputDialog::getItem(this, tr("Manage Windows application"),
+            tr("Choose an action:"), actions, 0, false, &accepted);
+        if (!accepted) {
+            jobLock.reset();
+            return;
+        }
+        if (choice == open) {
+            relaunch(id);
+        } else if (choice == recover) {
+            recoverJob(id, record);
+        } else if (choice == files) {
+            openFiles(id, installed);
+        } else if (choice == repair) {
+            progress->setText(writeLauncher(id, record.value(QStringLiteral("name")).toString())
+                ? tr("Application menu entry restored.") : tr("The application menu entry could not be restored."));
+        } else if (choice == remove) {
+            const auto path = launcherPath(id);
+            progress->setText(!QFileInfo::exists(path) || QFile::remove(path)
+                ? tr("Application menu entry removed. The Windows environment and files remain available.")
+                : tr("The application menu entry could not be removed."));
+        } else if (choice == uninstall) {
+            work(tr("Opening the Windows uninstaller. Choose the program in the Windows window."),
+                [id] { return Bottles::uninstall(bottleName(id)); }, [this](const auto &result) {
+                    progress->setText(result.ok ? tr("Windows uninstaller opened. Remove the menu entry separately if needed.")
+                        : tr("Could not open the Windows uninstaller. Open Bottles and use its uninstall tool."));
+                });
+        }
+        if (!busy) {
+            jobLock.reset();
+        }
+    }
+
+    void openFiles(const QString &id, bool installed)
+    {
+        if (!installed) {
+            QDesktopServices::openUrl(QUrl::fromLocalFile(jobDirectory(id)));
+            return;
+        }
+        work(tr("Locating application files through Bottles…"), [id] {
+            const auto programId = loadJob(id).value(QStringLiteral("program")).toString();
+            const auto result = Bottles::programs(bottleName(id));
+            const auto programs = QJsonDocument::fromJson(result.output.toUtf8()).array();
+            for (const auto &value : programs) {
+                const auto program = value.toObject();
+                if (program.value(QStringLiteral("id")).toString() == programId) {
+                    QFileInfo folder(program.value(QStringLiteral("folder")).toString());
+                    if (folder.isDir() && folder.isAbsolute()) {
+                        return CommandResult{true, folder.canonicalFilePath(), {}};
+                    }
+                }
+            }
+            return CommandResult{false, {}, result.log};
+        }, [this](const auto &result) {
+            if (!result.ok || !QDesktopServices::openUrl(QUrl::fromLocalFile(result.output))) {
+                progress->setText(tr("Could not open the installed program folder. Use Bottles to browse the environment."));
+            }
+        });
+    }
+
+    void recoverJob(const QString &id, const QJsonObject &record)
+    {
+        const auto phase = record.value(QStringLiteral("state")).toString();
+        bool installer = record.value(QStringLiteral("installer")).toBool(
+            record.value(QStringLiteral("suffix")).toString() == QStringLiteral("msi"));
+        if (!installer && !record.contains(QStringLiteral("installer"))) {
+            const QString portable = tr("Portable application");
+            const QString installed = tr("Installer");
+            bool accepted = false;
+            const auto originalMode = QInputDialog::getItem(this, tr("Resume Windows application"),
+                tr("What was the saved .exe used for?"), {portable, installed}, 0, false, &accepted);
+            if (!accepted) {
+                return;
+            }
+            installer = originalMode == installed;
+        }
+        if (phase == QStringLiteral("running") && !installer
+            && QMessageBox::question(this, tr("Resume portable application"),
+                tr("Close any earlier window from this program before running the saved copy again."),
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) {
+            return;
+        }
+        if (phase == QStringLiteral("running") && installer) {
+            const QString scan = tr("Find installed applications");
+            const QString retry = tr("Run installer again");
+            bool accepted = false;
+            const auto choice = QInputDialog::getItem(this, tr("Resume installer"),
+                tr("Close any earlier installer window before continuing."),
+                {scan, retry}, 0, false, &accepted);
+            if (!accepted) {
+                return;
+            }
+            if (choice == scan) {
+                findPrograms(id, record);
+                return;
+            }
+        }
+        const auto sourcePath = ownedFile(id, record);
+        if (inspectWindowsFile(sourcePath).type == FileType::Unknown) {
+            progress->setText(tr("The saved source is missing or invalid. Select the original file to begin again."));
+            return;
+        }
+        work(tr("Checking the saved environment. Bottles may need to finish setup…"), [id, phase] {
+            const auto available = Bottles::environments();
+            if (!available.ok) {
+                return available;
+            }
+            if (QJsonDocument::fromJson(available.output.toUtf8()).object().contains(bottleName(id))) {
+                return available;
+            }
+            if (phase != QStringLiteral("creating")) {
+                return CommandResult{false, {}, QObject::tr("The existing environment is missing. Check Bottles.")};
+            }
+            return Bottles::create(bottleName(id));
+        }, [this, id, record, installer](const auto &result) {
+            if (result.ok) {
+                launchNew(id, record, installer);
+            } else {
+                progress->setText(tr("The saved environment could not be recovered. Check the log or open Bottles."));
+            }
+        });
+    }
+
     void begin()
     {
         const auto appName = name->text().trimmed();
@@ -278,11 +403,15 @@ private:
             return;
         }
         const auto id = stableId();
+        if (!lock(id)) {
+            return;
+        }
         const auto selected = source;
         const QJsonObject record{
             {QStringLiteral("version"), Bottles::adapterVersion},
             {QStringLiteral("name"), appName},
             {QStringLiteral("suffix"), selected.type == FileType::Installer ? QStringLiteral("msi") : QStringLiteral("exe")},
+            {QStringLiteral("installer"), install},
             {QStringLiteral("state"), QStringLiteral("creating")}
         };
         work(tr("Checking Bottles and preparing the Windows environment. First-time downloads may take a few minutes…"),
@@ -376,22 +505,32 @@ private:
         work(tr("Registering the selected program with Bottles…"), [id, path] {
             const QString alias = QStringLiteral("Fluffy Bridge ") + id;
             const auto environment = bottleName(id);
+            const auto readRegisteredId = [&environment, &alias, &path] {
+                const auto result = Bottles::programs(environment);
+                const auto entries = QJsonDocument::fromJson(result.output.toUtf8()).array();
+                for (const auto &value : entries) {
+                    const auto program = value.toObject();
+                    const QString key = program.value(QStringLiteral("id")).toString();
+                    if (program.value(QStringLiteral("name")).toString() == alias && validId(key)
+                        && program.value(QStringLiteral("path")).toString().compare(path, Qt::CaseInsensitive) == 0
+                        && !program.value(QStringLiteral("auto_discovered")).toBool()) {
+                        return key;
+                    }
+                }
+                return QString();
+            };
+            if (const auto key = readRegisteredId(); !key.isEmpty()) {
+                return CommandResult{true, key, {}};
+            }
             auto result = Bottles::addProgram(environment, alias, path);
             if (!result.ok) {
                 return result;
             }
-            result = Bottles::programs(environment);
-            const auto entries = QJsonDocument::fromJson(result.output.toUtf8()).array();
-            for (const auto &value : entries) {
-                const auto program = value.toObject();
-                const QString key = program.value(QStringLiteral("id")).toString();
-                if (program.value(QStringLiteral("name")).toString() == alias && validId(key)
-                    && !program.value(QStringLiteral("auto_discovered")).toBool()) {
-                    result.output = key;
-                    return result;
-                }
+            result.output = readRegisteredId();
+            if (result.output.isEmpty()) {
+                return CommandResult{false, {}, QObject::tr("Bottles did not return a saved program identifier.")};
             }
-            return CommandResult{false, {}, QObject::tr("Bottles did not return a saved program identifier.")};
+            return result;
         }, [this, id, record](const auto &result) {
             if (result.ok) {
                 finish(id, record, result.output);
@@ -419,6 +558,7 @@ private:
               std::function<void(const CommandResult &)> complete)
     {
         busy = true;
+        savedApps->setEnabled(false);
         start->setEnabled(false);
         progress->setText(message);
         auto *watcher = new QFutureWatcher<CommandResult>(this);
@@ -427,8 +567,12 @@ private:
             watcher->deleteLater();
             log = (log + u'\n' + result.log).trimmed().right(32000);
             busy = false;
+            savedApps->setEnabled(true);
             start->setEnabled(source.type != FileType::Unknown);
             complete(result);
+            if (!busy) {
+                jobLock.reset();
+            }
         });
         watcher->setFuture(QtConcurrent::run(std::move(task)));
     }
@@ -439,6 +583,9 @@ private:
     QComboBox *mode;
     QPushButton *start;
     QPushButton *openManager;
+    QPushButton *savedApps;
+    QString lockedId;
+    std::unique_ptr<QLockFile> jobLock;
     WindowsFile source;
     QString log;
     bool busy = false;

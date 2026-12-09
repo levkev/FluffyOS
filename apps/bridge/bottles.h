@@ -31,6 +31,7 @@ public:
     static CommandResult runFile(const QString &environment, const Document &document);
     static CommandResult runProgram(const QString &environment, const QString &programId);
     static CommandResult manager();
+    static CommandResult uninstall(const QString &environment);
     static Document grant(const QString &file, QString *log);
     static CommandResult revoke(const QString &documentId);
 

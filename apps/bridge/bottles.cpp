@@ -97,6 +97,12 @@ CommandResult Bottles::manager()
     return {false, {}, QStringLiteral("Could not start Bottles.")};
 }
 
+CommandResult Bottles::uninstall(const QString &environment)
+{
+    return cli({QStringLiteral("tools"), QStringLiteral("--bottle"), environment,
+                QStringLiteral("uninstaller")}, -1);
+}
+
 Document Bottles::grant(const QString &file, QString *log)
 {
     const auto result = runFlatpak({QStringLiteral("document-export"), QStringLiteral("--unique"),

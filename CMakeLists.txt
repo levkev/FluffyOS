@@ -44,6 +44,12 @@ if(BUILD_TESTING)
     target_include_directories(windows-file-test PRIVATE apps/bridge)
     target_link_libraries(windows-file-test PRIVATE Qt6::Test)
     add_test(NAME bridge-file-types COMMAND windows-file-test)
+
+    add_executable(bridge-jobs-test tests/bridge-jobs-test.cpp apps/bridge/jobs.cpp)
+    set_target_properties(bridge-jobs-test PROPERTIES AUTOMOC ON)
+    target_include_directories(bridge-jobs-test PRIVATE apps/bridge)
+    target_link_libraries(bridge-jobs-test PRIVATE Qt6::Test)
+    add_test(NAME bridge-jobs COMMAND bridge-jobs-test)
     add_test(NAME palette-contrast COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tools/check-palette.py")
 endif()
