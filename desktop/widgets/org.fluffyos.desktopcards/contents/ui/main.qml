@@ -24,6 +24,7 @@ PlasmoidItem {
     implicitHeight: cards.implicitHeight
 
     DesktopServices { id: services }
+    AppearanceSettings { id: appearance }
 
     PercentSensor {
         id: cpu
@@ -70,7 +71,11 @@ PlasmoidItem {
             Layout.fillWidth: true
             implicitHeight: systemCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
 
-            CardSurface { anchors.fill: parent }
+            CardSurface {
+                anchors.fill: parent
+                accent: appearance.current.primary
+                translucent: appearance.current.material === "tinted"
+            }
 
             ColumnLayout {
                 id: systemCard
@@ -85,6 +90,7 @@ PlasmoidItem {
                     Metric {
                         Layout.fillWidth: true
                         title: qsTr("CPU")
+                        accent: appearance.current.primary
                         percent: cpu.reading
                     }
                     Metric {
@@ -94,6 +100,7 @@ PlasmoidItem {
                     Metric {
                         Layout.fillWidth: true
                         title: qsTr("RAM")
+                        accent: appearance.current.secondary
                         percent: ram.reading
                     }
                 }
@@ -117,7 +124,11 @@ PlasmoidItem {
             Layout.fillWidth: true
             implicitHeight: gamesCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
 
-            CardSurface { anchors.fill: parent }
+            CardSurface {
+                anchors.fill: parent
+                accent: appearance.current.secondary
+                translucent: appearance.current.material === "tinted"
+            }
 
             ColumnLayout {
                 id: gamesCard
@@ -144,7 +155,11 @@ PlasmoidItem {
             Layout.fillWidth: true
             implicitHeight: helpCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
 
-            CardSurface { anchors.fill: parent }
+            CardSurface {
+                anchors.fill: parent
+                accent: appearance.current.tertiary
+                translucent: appearance.current.material === "tinted"
+            }
 
             ColumnLayout {
                 id: helpCard

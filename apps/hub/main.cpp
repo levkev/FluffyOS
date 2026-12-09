@@ -1,3 +1,4 @@
+#include "appearance.h"
 #include "desktopservices.h"
 
 #include <QCommandLineParser>
@@ -34,6 +35,7 @@ int main(int argc, char *argv[])
     }
 
     DesktopServices desktopActions;
+    AppearanceSettings appearance;
     QQmlApplicationEngine engine;
     const QString platform = QGuiApplication::platformName();
     engine.setInitialProperties({
@@ -43,6 +45,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("displayPlatform"), platform},
         {QStringLiteral("initialSection"), page},
         {QStringLiteral("desktopActions"), QVariant::fromValue(&desktopActions)},
+        {QStringLiteral("appearance"), QVariant::fromValue(&appearance)},
     });
     engine.loadFromModule("FluffyOS.Hub", "Main");
     if (engine.rootObjects().isEmpty()) {

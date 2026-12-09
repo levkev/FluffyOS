@@ -1,3 +1,4 @@
+#include "appearance.h"
 #include "desktopservices.h"
 
 #include <QQmlExtensionPlugin>
@@ -11,6 +12,7 @@ class DesktopPlugin : public QQmlExtensionPlugin
 public:
     void registerTypes(const char *uri) override
     {
+        qmlRegisterType<AppearanceSettings>(uri, 1, 0, "AppearanceSettings");
         qmlRegisterType<DesktopServices>(uri, 1, 0, "DesktopServices");
     }
 };

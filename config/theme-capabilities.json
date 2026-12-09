@@ -6,20 +6,19 @@
       "surface": "Fluffy Hub",
       "adapter": "Qt Quick/Kirigami",
       "controls": [
-        "palette",
-        "material"
+        "three accent colours",
+        "tinted or solid cards"
       ],
-      "status": "needs-runtime-verification"
+      "status": "preview-apply-undo-verified"
     },
     {
       "surface": "Owned Plasma widgets",
       "adapter": "Plasma QML with local component tokens",
       "controls": [
-        "palette",
-        "local opacity",
-        "local tint"
+        "three accent colours",
+        "tinted or solid cards"
       ],
-      "status": "planned"
+      "status": "live-apply-and-undo-verified"
     },
     {
       "surface": "Native Plasma and KDE apps",

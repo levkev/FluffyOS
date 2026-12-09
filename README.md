@@ -31,3 +31,5 @@ plasma-apply-lookandfeel -a org.fluffyos.neon --resetLayout
 ```
 
 The desktop widget context menu opens the native Plasma settings for card visibility and order. Use desktop Edit Mode to reposition the widget. In the test session, run `sh tools/smoke-desktop-widgets.sh` after applying the layout to check both containments and the five Hub routes.
+
+Use Fluffy Hub’s **Personalise** tab to preview the three accents and the card material. **Apply** updates the Hub and FluffyOS desktop cards, and **Undo last apply** restores the preceding choices. The underlying KDE appearance remains managed through System Settings.

@@ -13,7 +13,13 @@ PlasmoidItem {
 
     DesktopServices { id: services }
 
-    CardSurface { anchors.fill: parent }
+    AppearanceSettings { id: appearance }
+
+    CardSurface {
+        anchors.fill: parent
+        accent: appearance.current.primary
+        translucent: appearance.current.material === "tinted"
+    }
 
     ColumnLayout {
         id: content

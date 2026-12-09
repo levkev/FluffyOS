@@ -12,6 +12,7 @@ Kirigami.ApplicationWindow {
     required property string displayPlatform
     required property string initialSection
     required property var desktopActions
+    required property var appearance
 
     title: qsTr("Fluffy Hub")
     width: 700
@@ -26,16 +27,32 @@ Kirigami.ApplicationWindow {
 
             Controls.TabBar {
                 id: tabs
+                background: CardSurface {
+                    accent: window.appearance.current.primary
+                    translucent: window.appearance.current.material === "tinted"
+                }
                 Layout.fillWidth: true
                 currentIndex: ["home", "games", "tools", "settings", "help"].indexOf(window.initialSection)
 
                 Controls.TabButton { text: qsTr("Home") }
                 Controls.TabButton { text: qsTr("Games") }
                 Controls.TabButton { text: qsTr("Tools") }
-                Controls.TabButton { text: qsTr("Settings") }
+                Controls.TabButton { text: qsTr("Personalise") }
                 Controls.TabButton { text: qsTr("Help") }
             }
 
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 3
+                radius: 1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: window.appearance.current.primary }
+                    GradientStop { position: 0.5; color: window.appearance.current.secondary }
+                    GradientStop { position: 1; color: window.appearance.current.tertiary }
+                }
+            }
             Loader {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -113,13 +130,9 @@ Kirigami.ApplicationWindow {
 
     Component {
         id: settings
-        ColumnLayout {
-            Kirigami.Heading { text: qsTr("Desktop settings"); level: 2 }
-            Controls.Button {
-                text: qsTr("KDE System Settings")
-                onClicked: desktopActions.activate("kde-settings")
-            }
-            Item { Layout.fillHeight: true }
+        Personalise {
+            appearance: window.appearance
+            desktopActions: window.desktopActions
         }
     }
 

@@ -23,6 +23,13 @@ add_custom_target(fluffy-neon-colors ALL DEPENDS "${colors}")
 install(FILES "${colors}" DESTINATION "${CMAKE_INSTALL_DATADIR}/color-schemes")
 
 if(BUILD_TESTING)
+    find_package(Qt6 6.6 REQUIRED COMPONENTS Test)
+    add_executable(appearance-test tests/appearance-test.cpp)
+    set_target_properties(appearance-test PROPERTIES AUTOMOC ON)
+    include(desktop/services/Appearance.cmake)
+    target_fluffyos_appearance(appearance-test)
+    target_link_libraries(appearance-test PRIVATE Qt6::Test)
+    add_test(NAME appearance-settings COMMAND appearance-test)
     add_test(NAME palette-contrast COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tools/check-palette.py")
 endif()

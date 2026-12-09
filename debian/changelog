@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev5) UNRELEASED; urgency=medium
+
+  * Preview, apply and undo FluffyOS accents and card material.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Wed, 09 Dec 2026 22:38:06 +0100
+
 fluffyos (0.1.0~dev4) UNRELEASED; urgency=medium
 
   * Preserve desktop card visibility and order across package updates.

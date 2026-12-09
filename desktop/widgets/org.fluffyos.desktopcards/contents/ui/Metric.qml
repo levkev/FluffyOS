@@ -8,6 +8,7 @@ ColumnLayout {
     id: metric
     required property string title
     property var percent
+    property color accent: Kirigami.Theme.highlightColor
     readonly property bool available: typeof percent === "number"
 
     spacing: Kirigami.Units.smallSpacing
@@ -36,7 +37,7 @@ ColumnLayout {
             ShapePath {
                 fillColor: "transparent"
                 strokeWidth: 3
-                strokeColor: Kirigami.Theme.highlightColor
+                strokeColor: metric.accent
                 capStyle: ShapePath.RoundCap
                 PathAngleArc {
                     centerX: 28.5

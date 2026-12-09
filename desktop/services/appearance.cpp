@@ -1,0 +1,235 @@
+#include "appearance.h"
+
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QLockFile>
+#include <QRegularExpression>
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <QUuid>
+
+namespace
+{
+const QString primary = QStringLiteral("primary");
+const QString secondary = QStringLiteral("secondary");
+const QString tertiary = QStringLiteral("tertiary");
+const QString material = QStringLiteral("material");
+const QString tinted = QStringLiteral("tinted");
+const QString solid = QStringLiteral("solid");
+
+bool validValue(const QString &key, const QJsonValue &value)
+{
+    if (!value.isString()) {
+        return false;
+    }
+    const auto text = value.toString();
+    if (key == material) {
+        return text == tinted || text == solid;
+    }
+    static const QRegularExpression hex(QStringLiteral("^#[0-9a-fA-F]{6}$"));
+    return (key == primary || key == secondary || key == tertiary) && hex.match(text).hasMatch();
+}
+
+bool validOverrides(const QJsonObject &overrides)
+{
+    for (auto entry = overrides.constBegin(); entry != overrides.constEnd(); ++entry) {
+        if (!validValue(entry.key(), entry.value())) {
+            return false;
+        }
+    }
+    return true;
+}
+
+QJsonObject presetDefaults()
+{
+    QFile preset(QStringLiteral(":/fluffyos/fluffy-neon-palette.json"));
+    if (!preset.open(QIODevice::ReadOnly)) {
+        qFatal("The built-in Fluffy Neon palette is missing.");
+    }
+    auto values = QJsonDocument::fromJson(preset.readAll()).object().value(QStringLiteral("accent")).toObject();
+    values.insert(material, tinted);
+    if (values.size() != 4 || !validOverrides(values)) {
+        qFatal("The built-in Fluffy Neon palette is invalid.");
+    }
+    return values;
+}
+}
+
+AppearanceSettings::AppearanceSettings(QObject *parent)
+    : AppearanceSettings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                             + QStringLiteral("/fluffyos"), parent)
+{
+}
+
+AppearanceSettings::AppearanceSettings(const QString &directory, QObject *parent)
+    : QObject(parent)
+    , m_directory(directory)
+    , m_file(QDir(directory).filePath(QStringLiteral("appearance.json")))
+    , m_defaults(presetDefaults())
+{
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &AppearanceSettings::reload);
+    if (QDir().mkpath(m_directory)) {
+        m_watcher.addPath(m_directory);
+    }
+    reload();
+}
+
+QVariantMap AppearanceSettings::current() const
+{
+    auto effective = m_defaults;
+    for (auto entry = m_state.overrides.constBegin(); entry != m_state.overrides.constEnd(); ++entry) {
+        effective.insert(entry.key(), entry.value());
+    }
+    return effective.toVariantMap();
+}
+
+QVariantMap AppearanceSettings::defaults() const
+{
+    return m_defaults.toVariantMap();
+}
+
+QString AppearanceSettings::revision() const
+{
+    return m_state.revision;
+}
+
+bool AppearanceSettings::canUndo() const
+{
+    return m_state.previous.has_value();
+}
+
+QString AppearanceSettings::error() const
+{
+    return m_error;
+}
+
+std::optional<AppearanceSettings::State> AppearanceSettings::read() const
+{
+    QFile file(m_file);
+    if (!file.exists()) {
+        return State{};
+    }
+    if (!file.open(QIODevice::ReadOnly) || file.size() > 16384) {
+        return std::nullopt;
+    }
+    const auto settings = QJsonDocument::fromJson(file.readAll()).object();
+    const auto version = settings.value(QStringLiteral("schemaVersion"));
+    const auto preset = settings.value(QStringLiteral("presetId"));
+    const auto revision = settings.value(QStringLiteral("revision")).toString();
+    const auto overrides = settings.value(QStringLiteral("overrides"));
+    const auto previous = settings.value(QStringLiteral("previous"));
+    if (settings.size() != 5 || version != QJsonValue(1) || preset != QJsonValue(QStringLiteral("fluffy-neon"))
+        || QUuid::fromString(revision).isNull() || !overrides.isObject()
+        || !validOverrides(overrides.toObject()) || (!previous.isNull() && !previous.isObject())
+        || (previous.isObject() && !validOverrides(previous.toObject()))) {
+        return std::nullopt;
+    }
+    return State{revision, overrides.toObject(),
+                 previous.isObject() ? std::optional(previous.toObject()) : std::nullopt};
+}
+
+void AppearanceSettings::accept(const State &state)
+{
+    if (m_state.revision == state.revision && m_state.overrides == state.overrides
+        && m_state.previous == state.previous) {
+        return;
+    }
+    m_state = state;
+    emit changed();
+}
+
+void AppearanceSettings::setError(const QString &message)
+{
+    if (m_error != message) {
+        m_error = message;
+        emit errorChanged();
+    }
+}
+
+void AppearanceSettings::clearError()
+{
+    setError({});
+}
+
+void AppearanceSettings::reload()
+{
+    if (const auto state = read()) {
+        accept(*state);
+    } else {
+        setError(tr("The saved appearance is unreadable or from an unsupported version."));
+    }
+}
+
+bool AppearanceSettings::apply(const QString &expectedRevision, const QVariantMap &choice)
+{
+    auto overrides = QJsonObject::fromVariantMap(choice);
+    if (overrides.size() != m_defaults.size() || !validOverrides(overrides)) {
+        setError(tr("Enter three six-digit hex colours and select a card material."));
+        return false;
+    }
+    auto iterator = overrides.begin();
+    while (iterator != overrides.end()) {
+        const auto key = iterator.key();
+        const auto value = key == material ? iterator.value().toString() : iterator.value().toString().toUpper();
+        if (value == m_defaults.value(key).toString()) {
+            iterator = overrides.erase(iterator);
+        } else {
+            iterator.value() = value;
+            ++iterator;
+        }
+    }
+    return change(expectedRevision, overrides);
+}
+
+bool AppearanceSettings::undo(const QString &expectedRevision)
+{
+    return change(expectedRevision, std::nullopt);
+}
+
+bool AppearanceSettings::change(const QString &expectedRevision, const std::optional<QJsonObject> &choice)
+{
+    setError({});
+    if (!QDir().mkpath(m_directory)) {
+        setError(tr("The FluffyOS configuration folder is unavailable."));
+        return false;
+    }
+    if (!m_watcher.directories().contains(m_directory)) {
+        m_watcher.addPath(m_directory);
+    }
+    QLockFile lock(m_file + QStringLiteral(".lock"));
+    if (!lock.tryLock()) {
+        setError(tr("Another window is saving appearance settings. Try again."));
+        return false;
+    }
+    const auto stored = read();
+    if (!stored) {
+        setError(tr("The saved appearance is unreadable or from an unsupported version."));
+        return false;
+    }
+    if (stored->revision != expectedRevision) {
+        accept(*stored);
+        setError(tr("Appearance settings changed in another window. Reload the preview before applying."));
+        return false;
+    }
+    if ((choice && *choice == stored->overrides) || (!choice && !stored->previous)) {
+        return true;
+    }
+
+    const State next{QUuid::createUuid().toString(QUuid::WithoutBraces),
+                     choice ? *choice : *stored->previous,
+                     choice ? std::optional(stored->overrides) : std::nullopt};
+    const QJsonObject data{{QStringLiteral("schemaVersion"), 1},
+                           {QStringLiteral("presetId"), QStringLiteral("fluffy-neon")},
+                           {QStringLiteral("revision"), next.revision},
+                           {QStringLiteral("overrides"), next.overrides},
+                           {QStringLiteral("previous"), next.previous ? QJsonValue(*next.previous) : QJsonValue(QJsonValue::Null)}};
+    const auto bytes = QJsonDocument(data).toJson();
+    QSaveFile file(m_file);
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
+        setError(tr("Appearance settings could not be saved."));
+        return false;
+    }
+    accept(next);
+    return true;
+}
