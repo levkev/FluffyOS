@@ -110,6 +110,10 @@ PlasmoidItem {
                     text: qsTr("System-wide CPU, updated about every 2 s. RAM is used out of total physical memory. GPU unavailable.")
                     wrapMode: Text.WordWrap
                 }
+                GamingModeControl {
+                    Layout.fillWidth: true
+                    gaming: GamingClient {}
+                }
                 Controls.Button {
                     text: qsTr("System Monitor")
                     onClicked: services.activate("monitor")

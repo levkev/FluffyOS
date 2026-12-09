@@ -1,5 +1,7 @@
 #include "appearance.h"
 #include "desktopservices.h"
+#include "gamingclient.h"
+#include "readiness.h"
 
 #include <QCommandLineParser>
 #include <QDebug>
@@ -35,6 +37,8 @@ int main(int argc, char *argv[])
     }
 
     DesktopServices desktopActions;
+    GamingClient gaming;
+    GamingReadiness readiness;
     AppearanceSettings appearance;
     QQmlApplicationEngine engine;
     const QString platform = QGuiApplication::platformName();
@@ -46,6 +50,8 @@ int main(int argc, char *argv[])
         {QStringLiteral("initialSection"), page},
         {QStringLiteral("desktopActions"), QVariant::fromValue(&desktopActions)},
         {QStringLiteral("appearance"), QVariant::fromValue(&appearance)},
+        {QStringLiteral("gaming"), QVariant::fromValue(&gaming)},
+        {QStringLiteral("readiness"), QVariant::fromValue(&readiness)},
     });
     engine.loadFromModule("FluffyOS.Hub", "Main");
     if (engine.rootObjects().isEmpty()) {

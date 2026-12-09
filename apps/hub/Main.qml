@@ -13,11 +13,59 @@ Kirigami.ApplicationWindow {
     required property string initialSection
     required property var desktopActions
     required property var appearance
+    required property var gaming
+    required property var readiness
 
     title: qsTr("Fluffy Hub")
     width: 700
     height: 460
     visible: true
+
+    Controls.Dialog {
+        id: readinessDialog
+        title: qsTr("Gaming readiness")
+        parent: Controls.Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(window.width - 32, 610)
+        height: Math.min(window.height - 32, 430)
+        modal: true
+        padding: 16
+        standardButtons: Controls.Dialog.Close
+        contentItem: Controls.ScrollView {
+            id: readinessScroll
+            contentWidth: availableWidth
+            clip: true
+            ColumnLayout {
+                width: readinessScroll.availableWidth
+                Controls.Label {
+                    visible: window.readiness.checking
+                    text: qsTr("Checking graphics and system information…")
+                }
+                Repeater {
+                    model: window.readiness.rows
+                    RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        Controls.Label {
+                            Layout.preferredWidth: Math.min(190, readinessScroll.availableWidth * 0.42)
+                            wrapMode: Text.WordWrap
+                            text: parent.modelData.name
+                        }
+                        Controls.Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: parent.modelData.value
+                        }
+                    }
+                }
+                Controls.Button {
+                    text: qsTr("Refresh")
+                    enabled: !window.readiness.checking
+                    onClicked: window.readiness.refresh()
+                }
+            }
+        }
+    }
 
     pageStack.initialPage: Kirigami.Page {
         title: qsTr("Fluffy Hub")
@@ -92,56 +140,79 @@ Kirigami.ApplicationWindow {
 
     Component {
         id: games
-        ColumnLayout {
-            Component.onCompleted: desktopActions.refreshLaunchers()
-            Kirigami.Heading { text: qsTr("Gaming and Windows apps"); level: 2 }
-
-            Repeater {
-                model: [
-                    { title: qsTr("Steam"), route: "steam" },
-                    { title: qsTr("Heroic"), route: "heroic" },
-                    { title: qsTr("Bottles"), route: "bottles" }
-                ]
-
+        Controls.ScrollView {
+            id: gameScroll
+            contentWidth: availableWidth
+            clip: true
+            ColumnLayout {
+                width: gameScroll.availableWidth
+                Component.onCompleted: desktopActions.refreshLaunchers()
                 RowLayout {
-                    required property var modelData
-                    readonly property bool nativeLauncher: modelData.route === "steam"
-                    readonly property bool checking: !nativeLauncher && desktopActions.inspectingLaunchers
-                    readonly property bool statusKnown: nativeLauncher || desktopActions.flatpakStatusKnown
-                    readonly property bool installed: nativeLauncher ? desktopActions.steamInstalled
-                        : statusKnown && desktopActions.flatpakLauncherInstalled(modelData.route)
                     Layout.fillWidth: true
-
-                    Controls.Label {
+                    Kirigami.Heading {
                         Layout.fillWidth: true
-                        text: parent.modelData.title
-                    }
-                    Controls.Label {
-                        text: parent.checking ? qsTr("Checking…")
-                            : !parent.statusKnown ? qsTr("Status unavailable")
-                            : parent.installed ? qsTr("Installed") : qsTr("Setup needed")
+                        text: qsTr("Gaming and Windows apps")
+                        level: 2
                     }
                     Controls.Button {
-                        text: qsTr("Open %1").arg(parent.modelData.title)
-                        enabled: parent.installed && !parent.checking
-                        onClicked: desktopActions.activate(parent.modelData.route)
+                        text: qsTr("Gaming readiness")
+                        onClicked: {
+                            window.readiness.refresh()
+                            readinessDialog.open()
+                        }
                     }
                 }
+                GamingModeControl {
+                    Layout.fillWidth: true
+                    gaming: window.gaming
+                }
+
+                Repeater {
+                    model: [
+                        { title: qsTr("Steam"), route: "steam" },
+                        { title: qsTr("Heroic"), route: "heroic" },
+                        { title: qsTr("Bottles"), route: "bottles" }
+                    ]
+
+                    RowLayout {
+                        required property var modelData
+                        readonly property bool nativeLauncher: modelData.route === "steam"
+                        readonly property bool checking: !nativeLauncher && desktopActions.inspectingLaunchers
+                        readonly property bool statusKnown: nativeLauncher || desktopActions.flatpakStatusKnown
+                        readonly property bool installed: nativeLauncher ? desktopActions.steamInstalled
+                            : statusKnown && desktopActions.flatpakLauncherInstalled(modelData.route)
+                        Layout.fillWidth: true
+
+                        Controls.Label {
+                            Layout.fillWidth: true
+                            text: parent.modelData.title
+                        }
+                        Controls.Label {
+                            text: parent.checking ? qsTr("Checking…")
+                                : !parent.statusKnown ? qsTr("Status unavailable")
+                                : parent.installed ? qsTr("Installed") : qsTr("Setup needed")
+                        }
+                        Controls.Button {
+                            text: qsTr("Open %1").arg(parent.modelData.title)
+                            enabled: parent.installed && !parent.checking
+                            onClicked: desktopActions.activate(parent.modelData.route)
+                        }
+                    }
+                }
+                Controls.Button {
+                    text: qsTr("Refresh launcher status")
+                    enabled: !desktopActions.inspectingLaunchers
+                    onClicked: desktopActions.refreshLaunchers()
+                }
+                Controls.Button {
+                    text: qsTr("Browse applications in Discover")
+                    onClicked: desktopActions.activate("discover")
+                }
+                Controls.Button {
+                    text: qsTr("Windows applications in Fluffy Bridge")
+                    onClicked: desktopActions.activate("bridge")
+                }
             }
-            Controls.Button {
-                text: qsTr("Refresh launcher status")
-                enabled: !desktopActions.inspectingLaunchers
-                onClicked: desktopActions.refreshLaunchers()
-            }
-            Controls.Button {
-                text: qsTr("Browse applications in Discover")
-                onClicked: desktopActions.activate("discover")
-            }
-            Controls.Button {
-                text: qsTr("Windows applications in Fluffy Bridge")
-                onClicked: desktopActions.activate("bridge")
-            }
-            Item { Layout.fillHeight: true }
         }
     }
 

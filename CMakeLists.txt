@@ -8,6 +8,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_subdirectory(apps/hub)
 add_subdirectory(apps/bridge)
 add_subdirectory(desktop/services)
+add_subdirectory(desktop/gaming)
 
 set(palette "${PROJECT_SOURCE_DIR}/config/theme/fluffy-neon-palette.json")
 set(colors "${PROJECT_BINARY_DIR}/FluffyNeon.colors")
@@ -51,6 +52,10 @@ if(BUILD_TESTING)
     target_include_directories(bridge-jobs-test PRIVATE apps/bridge)
     target_link_libraries(bridge-jobs-test PRIVATE Qt6::Test)
     add_test(NAME bridge-jobs COMMAND bridge-jobs-test)
+
+    add_executable(gaming-policy-test tests/gaming-policy-test.cpp)
+    target_include_directories(gaming-policy-test PRIVATE desktop/gaming)
+    add_test(NAME gaming-policy COMMAND gaming-policy-test)
     add_test(NAME palette-contrast COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tools/check-palette.py")
 endif()

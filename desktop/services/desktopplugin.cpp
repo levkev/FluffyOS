@@ -1,5 +1,6 @@
 #include "appearance.h"
 #include "desktopservices.h"
+#include "gamingclient.h"
 
 #include <QQmlExtensionPlugin>
 #include <qqml.h>
@@ -14,6 +15,7 @@ public:
     {
         qmlRegisterType<AppearanceSettings>(uri, 1, 0, "AppearanceSettings");
         qmlRegisterType<DesktopServices>(uri, 1, 0, "DesktopServices");
+        qmlRegisterType<GamingClient>(uri, 1, 0, "GamingClient");
     }
 };
 

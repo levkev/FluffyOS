@@ -15,7 +15,10 @@
 | Early appearance controls | Preview three accents and a solid material, apply to the Hub and desktop cards without restarting Plasma, relaunch the Hub and undo | Passed |
 | Full appearance controls | Palette, material, layout, artwork and profile controls are exercised on their supported surfaces | Pending |
 | Launcher setup | Native Steam bootstrap opens and downloads the client. Heroic 2.22.4 and Bottles 67.11 open from the packaged Hub in the Kubuntu test guest. Missing Flatpaks show Setup needed. | Passed |
-| Gaming | Native and Proton game launches, graphics readiness, real library entries and effective GameMode state are verified | Pending |
+| Native gaming | SuperTux 0.6.3 starts through the packaged game wrapper, reaches a playable level, and releases the FluffyOS request on exit in the Kubuntu VM. | Passed in VM |
+| Gaming policy | On holds a request, Auto follows overlapping scopes and surviving descendants, Off preserves independent GameMode clients, and policy is retained across daemon restart. Missing services are reported as unavailable. | Passed in VM |
+| Graphics readiness | Hub reports llvmpipe software Vulkan and GLX in the guest, the 32-bit loader presence, and current display and storage data. | Passed for reporting |
+| Gaming library and Proton | Discover real installed library entries and run a Proton game. Validate the real 32-bit graphics runtime and hardware-specific paths. | Pending |
 | Windows file opening | On Kubuntu 26.04.1 with Bottles 67.11, Dolphin opens the packaged Bridge for the test EXE and MSI. Both use temporary read-only file access, and both desktop entries relaunch in their existing bottles. The portable entry keeps working after the original download is moved. | Passed for both fixtures |
 | Windows application management | On Kubuntu 26.04.1 with Bottles 67.11, terminate Bridge at the installed-program selection prompt, recover the job in the same bottle, remove and restore the shortcut, and use the Windows uninstaller to remove only the chosen fixture. | Passed for the recovery fixture |
 | Multipart Windows installer | An MSI with an external cabinet installs in Bottles 67.11. The invocation receives only the two selected files, read-only. On successful registration, Bridge removes the staged copies and the original files remain. | Passed for the external CAB fixture |

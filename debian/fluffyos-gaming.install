@@ -1,0 +1,3 @@
+usr/bin/fluffy-gaming-service
+usr/bin/fluffy-track-game
+usr/share/dbus-1/services/org.fluffyos.Gaming.service

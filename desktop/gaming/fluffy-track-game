@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run a game in a dedicated user scope. Its descendants retain that scope.
+set -eu
+if [ "$#" -eq 0 ]; then
+    printf '%s\n' 'Usage: fluffy-track-game PROGRAM [ARGUMENTS...]' >&2
+    exit 2
+fi
+read -r id < /proc/sys/kernel/random/uuid
+busctl --user --timeout=3s call org.fluffyos.Gaming /org/fluffyos/Gaming \
+    org.fluffyos.Gaming GetState >/dev/null 2>&1 || :
+exec systemd-run --user --scope --quiet --expand-environment=no --unit="fluffyos-game-$id.scope" -- "$@"

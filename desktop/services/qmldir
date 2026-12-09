@@ -1,3 +1,4 @@
 module FluffyOS.Desktop
 plugin fluffyosdesktopplugin
 CardSurface 1.0 CardSurface.qml
+GamingModeControl 1.0 GamingModeControl.qml
