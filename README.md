@@ -37,3 +37,7 @@ plasma-apply-lookandfeel -a org.fluffyos.neon --resetLayout
 The desktop widget context menu opens the native Plasma settings for card visibility and order. Use desktop Edit Mode to reposition the widget. In the test session, run `sh tools/smoke-desktop-widgets.sh` after applying the layout to check the navigation, cards and five Hub routes. With the default layout and wallpaper still in place on a screen of at least 1200 × 700, add `--default-neon` to also check the wallpaper, identity widget and native panels.
 
 Use Fluffy Hub’s **Personalise** tab to preview the three accents and the card material. **Apply** updates the Hub and FluffyOS desktop cards, and **Undo last apply** restores the preceding choices. The underlying KDE appearance remains managed through System Settings.
+
+## Set up game launchers
+
+See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

@@ -16,7 +16,7 @@ The installable desktop gate passed on 2026-12-09. The first development package
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| 2 | Steam, Heroic, Bottles and Fluffy Bridge | Planned |
+| 2 | Steam, Heroic, Bottles and Fluffy Bridge | In progress. Launcher detection and open actions verified. |
 | 3 | Personalisation, accessibility and daily use | Planned |
 | 4 | Bootable live image, installer and recovery | Planned |
 | 5 | Release candidate, licensing, coverage and handoff | Planned |

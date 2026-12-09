@@ -93,16 +93,45 @@ Kirigami.ApplicationWindow {
     Component {
         id: games
         ColumnLayout {
-            Kirigami.Heading { text: qsTr("Game launchers"); level: 2 }
-            Controls.Button {
-                text: qsTr("Open Steam")
-                visible: desktopActions.hasExecutable("steam")
-                onClicked: desktopActions.activate("steam")
+            Component.onCompleted: desktopActions.refreshLaunchers()
+            Kirigami.Heading { text: qsTr("Gaming and Windows apps"); level: 2 }
+
+            Repeater {
+                model: [
+                    { title: qsTr("Steam"), route: "steam" },
+                    { title: qsTr("Heroic"), route: "heroic" },
+                    { title: qsTr("Bottles"), route: "bottles" }
+                ]
+
+                RowLayout {
+                    required property var modelData
+                    readonly property bool nativeLauncher: modelData.route === "steam"
+                    readonly property bool checking: !nativeLauncher && desktopActions.inspectingLaunchers
+                    readonly property bool statusKnown: nativeLauncher || desktopActions.flatpakStatusKnown
+                    readonly property bool installed: nativeLauncher ? desktopActions.steamInstalled
+                        : statusKnown && desktopActions.flatpakLauncherInstalled(modelData.route)
+                    Layout.fillWidth: true
+
+                    Controls.Label {
+                        Layout.fillWidth: true
+                        text: parent.modelData.title
+                    }
+                    Controls.Label {
+                        text: parent.checking ? qsTr("Checking…")
+                            : !parent.statusKnown ? qsTr("Status unavailable")
+                            : parent.installed ? qsTr("Installed") : qsTr("Setup needed")
+                    }
+                    Controls.Button {
+                        text: qsTr("Open %1").arg(parent.modelData.title)
+                        enabled: parent.installed && !parent.checking
+                        onClicked: desktopActions.activate(parent.modelData.route)
+                    }
+                }
             }
             Controls.Button {
-                text: qsTr("Open Heroic")
-                visible: desktopActions.hasExecutable("heroic")
-                onClicked: desktopActions.activate("heroic")
+                text: qsTr("Refresh launcher status")
+                enabled: !desktopActions.inspectingLaunchers
+                onClicked: desktopActions.refreshLaunchers()
             }
             Controls.Button {
                 text: qsTr("Browse applications in Discover")

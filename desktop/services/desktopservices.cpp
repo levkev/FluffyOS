@@ -8,9 +8,24 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include <pwd.h>
 #include <unistd.h>
+
+namespace
+{
+QString flatpakId(const QString &launcher)
+{
+    if (launcher == QStringLiteral("heroic")) {
+        return QStringLiteral("com.heroicgameslauncher.hgl");
+    }
+    if (launcher == QStringLiteral("bottles")) {
+        return QStringLiteral("com.usebottles.bottles");
+    }
+    return {};
+}
+}
 
 QString DesktopServices::profileName() const
 {
@@ -41,9 +56,66 @@ void DesktopServices::setError(const QString &error)
     }
 }
 
-bool DesktopServices::hasExecutable(const QString &name) const
+bool DesktopServices::steamInstalled() const
 {
-    return !QStandardPaths::findExecutable(name).isEmpty();
+    return m_steamInstalled;
+}
+
+bool DesktopServices::inspectingLaunchers() const
+{
+    return m_launcherProbe != nullptr;
+}
+
+bool DesktopServices::flatpakStatusKnown() const
+{
+    return m_flatpakStatusKnown;
+}
+
+bool DesktopServices::flatpakLauncherInstalled(const QString &launcher) const
+{
+    return m_flatpakApps.contains(flatpakId(launcher));
+}
+
+void DesktopServices::refreshLaunchers()
+{
+    if (m_launcherProbe) {
+        return;
+    }
+
+    m_steamInstalled = !QStandardPaths::findExecutable(QStringLiteral("steam")).isEmpty();
+    m_flatpakApps.clear();
+    const QString flatpak = QStandardPaths::findExecutable(QStringLiteral("flatpak"));
+    m_flatpakStatusKnown = flatpak.isEmpty();
+    if (flatpak.isEmpty()) {
+        emit launchersChanged();
+        return;
+    }
+
+    auto *probe = new QProcess(this);
+    m_launcherProbe = probe;
+    const auto complete = [this, probe](bool success) {
+        m_flatpakStatusKnown = success;
+        if (success) {
+            m_flatpakApps = QString::fromUtf8(probe->readAllStandardOutput())
+                .split(u'\n', Qt::SkipEmptyParts);
+        }
+        m_launcherProbe = nullptr;
+        probe->deleteLater();
+        emit launchersChanged();
+    };
+    connect(probe, &QProcess::finished, this,
+            [complete](int code, QProcess::ExitStatus status) {
+        complete(status == QProcess::NormalExit && code == 0);
+    });
+    connect(probe, &QProcess::errorOccurred, this, [complete](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            complete(false);
+        }
+    });
+    QTimer::singleShot(4000, probe, [probe] { probe->kill(); });
+    emit launchersChanged();
+    probe->start(flatpak, {QStringLiteral("list"), QStringLiteral("--app"),
+                          QStringLiteral("--columns=application")});
 }
 
 void DesktopServices::start(const QString &program, const QStringList &arguments)
@@ -88,7 +160,11 @@ void DesktopServices::activate(const QString &action)
         start(QStringLiteral("plasma-discover"));
     } else if (action == QStringLiteral("steam")) {
         start(QStringLiteral("steam"));
-    } else if (action == QStringLiteral("heroic")) {
-        start(QStringLiteral("heroic"));
+    } else if (const QString id = flatpakId(action); !id.isEmpty()) {
+        if (flatpakLauncherInstalled(action)) {
+            start(QStringLiteral("flatpak"), {QStringLiteral("run"), id});
+        } else {
+            setError(tr("This launcher is not available. Check its installation in Discover."));
+        }
     }
 }

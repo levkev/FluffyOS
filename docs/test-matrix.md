@@ -14,7 +14,8 @@
 | Desktop | All six 0.1.0~dev6 packages install on a new Kubuntu 26.04.1 VM overlay. Fluffy Neon renders the wallpaper, separate brand widget, navigation, cards and native panels at 1280 × 800. The default-layout smoke test checks all five Wayland Hub routes and rejects an invalid route. | Passed |
 | Early appearance controls | Preview three accents and a solid material, apply to the Hub and desktop cards without restarting Plasma, relaunch the Hub and undo | Passed |
 | Full appearance controls | Palette, material, layout, artwork and profile controls are exercised on their supported surfaces | Pending |
-| Gaming | Steam starts, native and Proton game tests are recorded, Heroic and Bottles are operational | Pending |
+| Launcher setup | Native Steam bootstrap opens and downloads the client. Heroic 2.22.4 and Bottles 67.11 open from the packaged Hub in the Kubuntu test guest. Missing Flatpaks show Setup needed. | Passed |
+| Gaming | Native and Proton game launches, graphics readiness, real library entries and effective GameMode state are verified | Pending |
 | Windows apps | Known supported portable and installed apps launch from Dolphin and relaunch, with narrow permissions and safe handling of filenames and errors | Pending |
 | Updates and recovery | Package update preserves user data, removal and reset return to a usable desktop | Pending |
 | Accessibility | Keyboard navigation, enlarged text, high contrast and English/German layouts are checked | Pending |
