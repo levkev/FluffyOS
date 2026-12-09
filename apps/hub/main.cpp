@@ -3,6 +3,7 @@
 #include "docklayout.h"
 #include "gamingclient.h"
 #include "libraryclient.h"
+#include "motionsettings.h"
 #include "readiness.h"
 
 #include <QCommandLineParser>
@@ -47,6 +48,7 @@ int main(int argc, char *argv[])
     GamingReadiness readiness;
     AppearanceSettings appearance;
     DockLayout dockLayout;
+    MotionSettings motion;
     QQmlApplicationEngine engine;
     const QString platform = QGuiApplication::platformName();
     engine.setInitialProperties({
@@ -57,6 +59,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("initialSection"), page},
         {QStringLiteral("desktopActions"), QVariant::fromValue(&desktopActions)},
         {QStringLiteral("appearance"), QVariant::fromValue(&appearance)},
+        {QStringLiteral("motion"), QVariant::fromValue(&motion)},
         {QStringLiteral("dockLayout"), QVariant::fromValue(&dockLayout)},
         {QStringLiteral("gaming"), QVariant::fromValue(&gaming)},
         {QStringLiteral("library"), QVariant::fromValue(&library)},

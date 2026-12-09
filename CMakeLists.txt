@@ -26,6 +26,15 @@ install(FILES "${colors}" DESTINATION "${CMAKE_INSTALL_DATADIR}/color-schemes")
 
 if(BUILD_TESTING)
     find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml)
+    find_package(KF6Config REQUIRED)
+
+    add_executable(motion-settings-test tests/motion-settings-test.cpp
+        apps/hub/motionsettings.cpp apps/hub/motionsettings.h)
+    set_target_properties(motion-settings-test PROPERTIES AUTOMOC ON)
+    target_include_directories(motion-settings-test PRIVATE apps/hub)
+    target_link_libraries(motion-settings-test PRIVATE Qt6::Test Qt6::DBus KF6::ConfigCore)
+    add_test(NAME motion-settings COMMAND motion-settings-test)
+
     add_executable(appearance-test tests/appearance-test.cpp)
     set_target_properties(appearance-test PROPERTIES AUTOMOC ON)
     include(desktop/services/Appearance.cmake)

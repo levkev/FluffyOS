@@ -26,6 +26,8 @@ Fluffy Hub previews four gradient directions or a flat accent, two alternate pal
 
 The Hub also previews and changes the native FluffyOS dock edge and thickness. In the Kubuntu VM, the 67 px right-edge dock reverted to the bottom at 54 px when the 15-second confirmation expired. A confirmed 73 px bottom dock survived a Plasma restart, and Undo restored the original thickness. The status panel kept its top edge, thickness and widgets.
 
+Fluffy Hub now uses Plasma’s session-wide animation preference. In Kubuntu with Plasma 6.6.6, previewing Reduced motion left the preference unset. Applying it moved the native Animations slider to Instant and published reduced motion through the desktop portal without a KWin restart. Undo removed the override and published the restored preference. The tests also cover the exact restoration of a custom speed and preserving concurrent changes from System Settings.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

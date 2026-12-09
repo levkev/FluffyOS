@@ -14,6 +14,7 @@ Kirigami.ApplicationWindow {
     required property var desktopActions
     required property var appearance
     required property var dockLayout
+    required property var motion
     required property var gaming
     required property var library
     required property bool openLibrary
@@ -270,6 +271,7 @@ Kirigami.ApplicationWindow {
         Personalise {
             appearance: window.appearance
             dockLayout: window.dockLayout
+            motion: window.motion
             desktopActions: window.desktopActions
         }
     }

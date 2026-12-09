@@ -156,6 +156,8 @@ void DesktopServices::activate(const QString &action)
         start(QStringLiteral("plasma-systemmonitor"));
     } else if (action == QStringLiteral("kde-settings")) {
         start(QStringLiteral("systemsettings"));
+    } else if (action == QStringLiteral("kde-animations")) {
+        start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_animations")});
     } else if (action == QStringLiteral("discover")) {
         start(QStringLiteral("plasma-discover"));
     } else if (action == QStringLiteral("library")) {

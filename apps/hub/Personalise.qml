@@ -9,6 +9,7 @@ ColumnLayout {
 
     required property var appearance
     required property var dockLayout
+    required property var motion
     required property var desktopActions
 
     property var appliedChoice: ({})
@@ -69,6 +70,12 @@ ColumnLayout {
     DockEditor {
         id: dockEditor
         layout: editor.dockLayout
+    }
+
+    MotionEditor {
+        id: motionEditor
+        motion: editor.motion
+        desktopActions: editor.desktopActions
     }
 
     property ColorDialog picker: ColorDialog {
@@ -249,6 +256,11 @@ ColumnLayout {
             Controls.Button {
                 text: qsTr("Dock settings")
                 onClicked: dockEditor.open()
+            }
+
+            Controls.Button {
+                text: qsTr("Motion settings")
+                onClicked: motionEditor.open()
             }
 
             Controls.Button {

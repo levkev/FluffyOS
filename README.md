@@ -10,7 +10,7 @@ Use a disposable Kubuntu 26.04 VM. Install the development packages in that gues
 
 ```sh
 sudo apt update
-sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qml6-module-org-kde-kirigami
+sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev libkf6config-dev qml6-module-org-kde-kirigami
 cmake -S apps/hub -B build/hub -G Ninja
 cmake --build build/hub
 QT_QPA_PLATFORM=wayland build/hub/fluffy-hub --smoke-test
@@ -39,6 +39,8 @@ The desktop widget context menu opens the native Plasma settings for card visibi
 In Fluffy Hub, open **Personalise** to preview three accents, gradient direction, card material, tinted opacity and corner radius. The Ocean and Ember palettes leave card settings in place. **Reset palette** and **Reset cards** restore their own defaults in the preview. **Apply** updates the Hub and FluffyOS desktop cards, and **Undo last apply** restores the preceding appearance. Use KDE System Settings for the rest of the desktop.
 
 Under **Personalise → Dock settings**, preview the dock edge and thickness. After applying, choose **Keep change** within 15 seconds or the dock reverts. **Undo last apply** restores the prior dock settings while the Hub is open. For pins and widget positioning, use Plasma Edit Mode.
+
+Under **Personalise → Motion settings**, preview animation speed, apply Reduced motion or a speed preset, and undo the previous change while the Hub is open. These controls use Plasma’s session-wide animation preference. The **Plasma Animations** button opens System Settings for individual effects.
 
 ## Set up game launchers
 
