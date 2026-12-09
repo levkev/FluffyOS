@@ -1,0 +1,10 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "org.fluffyos.desktopcards",
+    "Name": "Fluffy Desktop Cards",
+    "Description": "System readings, game library access and desktop help.",
+    "Category": "Utilities"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

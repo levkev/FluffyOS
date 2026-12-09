@@ -1,4 +1,6 @@
-#include <QCoreApplication>
+#include "desktopservices.h"
+
+#include <QCommandLineParser>
 #include <QDebug>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -13,6 +15,25 @@ int main(int argc, char *argv[])
     app.setApplicationName(QStringLiteral("Fluffy Hub"));
     app.setOrganizationName(QStringLiteral("FluffyOS"));
 
+    app.setDesktopFileName(QStringLiteral("org.fluffyos.Hub"));
+
+    QCommandLineParser parser;
+    parser.addHelpOption();
+    const QCommandLineOption pageOption(QStringLiteral("page"), QStringLiteral("Open a Hub section."),
+                                        QStringLiteral("section"), QStringLiteral("home"));
+    const QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Exit after rendering."));
+    parser.addOption(pageOption);
+    parser.addOption(smokeOption);
+    parser.process(app);
+    const QString page = parser.value(pageOption);
+    const QStringList sections{QStringLiteral("home"), QStringLiteral("games"), QStringLiteral("tools"),
+                               QStringLiteral("settings"), QStringLiteral("help")};
+    if (!sections.contains(page)) {
+        qCritical().noquote() << "Unknown Hub section:" << page;
+        return 1;
+    }
+
+    DesktopServices desktopActions;
     QQmlApplicationEngine engine;
     const QString platform = QGuiApplication::platformName();
     engine.setInitialProperties({
@@ -20,13 +41,15 @@ int main(int argc, char *argv[])
         {QStringLiteral("architecture"), QSysInfo::currentCpuArchitecture()},
         {QStringLiteral("qtVersion"), QString::fromLatin1(qVersion())},
         {QStringLiteral("displayPlatform"), platform},
+        {QStringLiteral("initialSection"), page},
+        {QStringLiteral("desktopActions"), QVariant::fromValue(&desktopActions)},
     });
     engine.loadFromModule("FluffyOS.Hub", "Main");
     if (engine.rootObjects().isEmpty()) {
         return 1;
     }
 
-    if (app.arguments().contains(QStringLiteral("--smoke-test"))) {
+    if (parser.isSet(smokeOption)) {
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         if (!window) {
             return 1;

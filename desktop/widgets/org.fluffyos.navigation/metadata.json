@@ -1,0 +1,10 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "org.fluffyos.navigation",
+    "Name": "Fluffy Navigation",
+    "Description": "Profile and shortcuts to the desktop, applications and session.",
+    "Category": "Utilities"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

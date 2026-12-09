@@ -1,0 +1,162 @@
+import QtQuick
+import QtQuick.Controls as Controls
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasmoid
+import FluffyOS.Desktop 1.0
+
+PlasmoidItem {
+    id: root
+    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+
+    readonly property bool showSystem: String(Plasmoid.configuration.showSystem) !== "false"
+    readonly property bool showGames: String(Plasmoid.configuration.showGames) !== "false"
+    readonly property bool showHelp: String(Plasmoid.configuration.showHelp) !== "false"
+    readonly property var cardOrder: {
+        const defaults = ["system", "games", "help"];
+        const stored = (Plasmoid.configuration.order || "").split(",");
+        return stored.length === defaults.length && defaults.every(key => stored.includes(key))
+            ? stored : defaults;
+    }
+
+    implicitWidth: 304
+    implicitHeight: cards.implicitHeight
+
+    DesktopServices { id: services }
+
+    PercentSensor {
+        id: cpu
+        enabled: root.visible && root.showSystem
+        sensorId: "cpu/all/usage"
+    }
+
+    PercentSensor {
+        id: ram
+        enabled: root.visible && root.showSystem
+        sensorId: "memory/physical/usedPercent"
+    }
+
+    ColumnLayout {
+        id: cards
+        anchors.fill: parent
+        spacing: Kirigami.Units.largeSpacing
+
+        Repeater {
+            model: root.cardOrder
+            delegate: Loader {
+                required property string modelData
+                Layout.fillWidth: true
+                active: ({system: root.showSystem, games: root.showGames, help: root.showHelp})[modelData]
+                visible: active
+                Layout.preferredHeight: item ? item.implicitHeight : 0
+                sourceComponent: ({system: systemComponent, games: gamesComponent, help: helpComponent})[modelData]
+            }
+        }
+
+        Controls.Label {
+            visible: services.error !== ""
+            text: services.error
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+
+    Component {
+        id: systemComponent
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: systemCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
+
+            CardSurface { anchors.fill: parent }
+
+            ColumnLayout {
+                id: systemCard
+                anchors.fill: parent
+                anchors.margins: Kirigami.Units.largeSpacing
+
+                Kirigami.Heading { text: qsTr("System"); level: 3 }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
+                    Metric {
+                        Layout.fillWidth: true
+                        title: qsTr("CPU")
+                        percent: cpu.reading
+                    }
+                    Metric {
+                        Layout.fillWidth: true
+                        title: qsTr("GPU")
+                    }
+                    Metric {
+                        Layout.fillWidth: true
+                        title: qsTr("RAM")
+                        percent: ram.reading
+                    }
+                }
+
+                Controls.Label {
+                    Layout.fillWidth: true
+                    text: qsTr("System-wide CPU, updated about every 2 s. RAM is used out of total physical memory. GPU unavailable.")
+                    wrapMode: Text.WordWrap
+                }
+                Controls.Button {
+                    text: qsTr("System Monitor")
+                    onClicked: services.activate("monitor")
+                }
+            }
+        }
+    }
+
+    Component {
+        id: gamesComponent
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: gamesCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
+
+            CardSurface { anchors.fill: parent }
+
+            ColumnLayout {
+                id: gamesCard
+                anchors.fill: parent
+                anchors.margins: Kirigami.Units.largeSpacing
+
+                Kirigami.Heading { text: qsTr("Game Library"); level: 3 }
+                Controls.Label {
+                    text: qsTr("Choose a launcher in Fluffy Hub.")
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+                Controls.Button {
+                    text: qsTr("Open library")
+                    onClicked: services.activate("games")
+                }
+            }
+        }
+    }
+
+    Component {
+        id: helpComponent
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: helpCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
+
+            CardSurface { anchors.fill: parent }
+
+            ColumnLayout {
+                id: helpCard
+                anchors.fill: parent
+                anchors.margins: Kirigami.Units.largeSpacing
+
+                Kirigami.Heading { text: qsTr("Fluffy Assistant"); level: 3 }
+                Controls.Button {
+                    text: qsTr("Desktop help")
+                    onClicked: services.activate("help")
+                }
+            }
+        }
+    }
+}

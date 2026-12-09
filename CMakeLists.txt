@@ -6,6 +6,7 @@ include(CTest)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 add_subdirectory(apps/hub)
+add_subdirectory(desktop/services)
 
 set(palette "${PROJECT_SOURCE_DIR}/config/theme/fluffy-neon-palette.json")
 set(colors "${PROJECT_BINARY_DIR}/FluffyNeon.colors")
@@ -28,3 +29,6 @@ endif()
 
 install(DIRECTORY desktop/global-themes/org.fluffyos.neon
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/look-and-feel")
+
+install(DIRECTORY desktop/widgets/org.fluffyos.navigation desktop/widgets/org.fluffyos.desktopcards
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids")

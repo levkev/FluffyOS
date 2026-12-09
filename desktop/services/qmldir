@@ -1,0 +1,3 @@
+module FluffyOS.Desktop
+plugin fluffyosdesktopplugin
+CardSurface 1.0 CardSurface.qml

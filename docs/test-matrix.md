@@ -8,6 +8,9 @@
 | Palette baseline | Palette schema and solid-background contrast checks pass. The generated KDE scheme applies successfully and Dolphin renders the result | Passed |
 | Initial packages | Hub and colour scheme build, install, run and remove on the dev guest | Passed |
 | Plasma panels | Global theme applies the centered dock and top-right floating tray and clock. Read back both containments from the running shell | Passed |
+| Desktop widget routes | Open Hub Games from Navigation, KRunner from Apps, and Plasma’s session prompt from Power | Passed |
+| Telemetry freshness | Pause the guest sensor daemon, observe expired CPU and RAM values, resume it and observe fresh values | Passed |
+| Desktop card settings | Hide the Game Library and move Assistant above System through the native settings, then retain both choices through a package upgrade | Passed |
 | Desktop | Debian packages install on a clean guest, render the Fluffy Neon layout and preserve working native controls | Pending |
 | Theme changes | Accent and material changes reach supported surfaces, persist and can be undone | Pending |
 | Gaming | Steam starts, native and Proton game tests are recorded, Heroic and Bottles are operational | Pending |

@@ -22,10 +22,12 @@ Check the proposed solid-background contrast with `python3 tools/check-palette.p
 
 ## Build local Debian packages
 
-In the Kubuntu development guest, install `debhelper` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the palette contrast check and writes the Hub and Plasma theme packages to the parent directory.
+In the Kubuntu development guest, install `debhelper` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the palette contrast check and writes the Hub, Plasma theme, and desktop widget packages to the parent directory.
 
-In a disposable Plasma session with those packages installed, apply the default dock and status panel with:
+In a disposable Plasma session with those packages installed, apply the default dock, status panel, and desktop widgets with:
 
 ```sh
 plasma-apply-lookandfeel -a org.fluffyos.neon --resetLayout
 ```
+
+The desktop widget context menu opens the native Plasma settings for card visibility and order. Use desktop Edit Mode to reposition the widget. In the test session, run `sh tools/smoke-desktop-widgets.sh` after applying the layout to check both containments and the five Hub routes.

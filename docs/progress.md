@@ -10,7 +10,7 @@ The Fluffy Hub probe built against Qt 6.10.2 and Kirigami 6.24 and rendered its 
 
 ## Milestone 1 · installable desktop
 
-In progress. The first development packages for Fluffy Hub and the Fluffy Neon colour scheme built on Kubuntu and passed install, Wayland launch, colour-scheme application and removal checks. The global theme now applies a centered floating dock and a top-right floating status panel built from native Plasma widgets. The left navigation, right-side cards, original desktop art, applied personalisation controls and the full desktop installation remain open.
+In progress. The first development packages for Fluffy Hub and the Fluffy Neon colour scheme built on Kubuntu and passed install, Wayland launch, colour-scheme application and removal checks. The global theme now applies a centered floating dock and a top-right floating status panel built from native Plasma widgets. The left navigation now opens the Hub, KRunner and Plasma session controls. The right widget contains reorderable System, Game Library and Assistant cards. CPU and RAM use KDE System Statistics and inactive readings expire. Original desktop art, GPU sensor selection, applied personalisation controls and full desktop installation remain open.
 
 ## Remaining milestones
 

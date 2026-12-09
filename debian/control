@@ -22,7 +22,14 @@ Description: native FluffyOS desktop hub
 
 Package: fluffyos-plasma-theme
 Architecture: all
-Depends: ${misc:Depends}
+Depends: ${misc:Depends}, fluffyos-desktop-widgets (= ${binary:Version})
 Description: Fluffy Neon global theme for KDE Plasma
  Native KDE colour scheme and a Plasma layout with a centered dock and
  a status panel.
+
+Package: fluffyos-desktop-widgets
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, fluffyos-hub (= ${binary:Version}),
+ qml6-module-qtquick-shapes, qml6-module-org-kde-ksysguard
+Description: native FluffyOS Plasma desktop widgets
+ Profile navigation, system readings, and routes to game launchers and help.
