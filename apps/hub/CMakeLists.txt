@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.22)
+project(FluffyHub VERSION 0.1.0 LANGUAGES CXX)
+
+find_package(Qt6 6.6 REQUIRED COMPONENTS Quick)
+qt_standard_project_setup(REQUIRES 6.6)
+
+qt_add_executable(fluffy-hub main.cpp)
+qt_add_qml_module(fluffy-hub
+    URI FluffyOS.Hub
+    QML_FILES Main.qml
+)
+target_link_libraries(fluffy-hub PRIVATE Qt6::Quick)
+install(TARGETS fluffy-hub RUNTIME DESTINATION bin)

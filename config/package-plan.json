@@ -1,0 +1,106 @@
+{
+  "status": "planned",
+  "developmentApt": [
+    "build-essential",
+    "cmake",
+    "ninja-build",
+    "qt6-base-dev",
+    "qt6-declarative-dev",
+    "qml6-module-org-kde-kirigami",
+    "extra-cmake-modules",
+    "debhelper"
+  ],
+  "gaming": {
+    "apt": [
+      {
+        "package": "steam-installer",
+        "component": "multiverse",
+        "architectures": [
+          "amd64",
+          "i386"
+        ],
+        "source": "https://packages.ubuntu.com/resolute/steam-installer"
+      },
+      {
+        "package": "flatpak",
+        "component": "universe"
+      }
+    ],
+    "flatpak": {
+      "remote": "flathub",
+      "scope": "system",
+      "applications": [
+        {
+          "id": "com.heroicgameslauncher.hgl",
+          "source": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/wiki/Linux-Quick-Start-Guide"
+        },
+        {
+          "id": "com.usebottles.bottles",
+          "source": "https://docs.usebottles.com/getting-started/installation"
+        }
+      ]
+    },
+    "firstRun": [
+      {
+        "owner": "Steam",
+        "download": "Steam client bootstrap and game-specific runtimes"
+      },
+      {
+        "owner": "Bottles",
+        "download": "Selected supported runner and bottle dependencies"
+      }
+    ]
+  },
+  "components": [
+    {
+      "package": "fluffyos-branding",
+      "scope": "Project experience metadata and reviewed brand derivatives",
+      "milestone": 1
+    },
+    {
+      "package": "fluffyos-plasma-theme",
+      "scope": "Global theme, colour schemes and native layout",
+      "milestone": 1
+    },
+    {
+      "package": "fluffyos-widgets",
+      "scope": "Owned Plasma widgets and shared state adapters",
+      "milestone": 1
+    },
+    {
+      "package": "fluffyos-hub",
+      "scope": "Kirigami setup and controls",
+      "milestone": 1
+    },
+    {
+      "package": "fluffyos-wallpapers",
+      "scope": "Reviewed static artwork and asset attribution",
+      "milestone": 1
+    },
+    {
+      "package": "fluffyos-desktop",
+      "scope": "Metapackage defining the supported desktop experience",
+      "milestone": 1
+    },
+    {
+      "package": "fluffyos-gaming",
+      "scope": "Native dependencies and integration defaults",
+      "milestone": 2
+    },
+    {
+      "package": "fluffyos-bridge",
+      "scope": "Windows-app MIME routing and Bottles adapter",
+      "milestone": 2
+    },
+    {
+      "package": "fluffyos-recovery",
+      "scope": "Reset, backup and tested recovery entry points",
+      "milestone": 4
+    },
+    {
+      "package": "fluffyos-installer-branding",
+      "scope": "Live-image and Calamares branding",
+      "milestone": 4
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# FluffyOS progress
+
+## Milestone 0 · verified foundation
+
+Complete on 2026-12-09. The verified Kubuntu 26.04.1 image booted through UEFI to its graphical live/install selector under QEMU 11.1.4 with WHPX. The image hash and signer are recorded in the base manifest. The original logo, desktop concept, terminal art and memes are inventoried.
+
+Kubuntu was installed to the virtual disk and cold-booted into Plasma Wayland. The clean backing image is preserved separately from the development overlay. The generated Fluffy Neon KDE colour scheme applied in that overlay and was visually checked in Dolphin.
+
+The Fluffy Hub probe built against Qt 6.10.2 and Kirigami 6.24 and rendered its first frame on Wayland. The virtual GPU emitted EGL warnings, so this run establishes session and rendering compatibility only.
+
+## Remaining milestones
+
+| Milestone | Scope | Status |
+| --- | --- | --- |
+| 1 | Installable Fluffy Neon desktop and Fluffy Hub | Planned |
+| 2 | Steam, Heroic, Bottles and Fluffy Bridge | Planned |
+| 3 | Personalisation, accessibility and daily use | Planned |
+| 4 | Bootable live image, installer and recovery | Planned |
+| 5 | Release candidate, licensing, coverage and handoff | Planned |

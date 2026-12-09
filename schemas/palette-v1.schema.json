@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FluffyOS semantic palette v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "presetId",
+    "background",
+    "surface",
+    "text",
+    "accent",
+    "focus",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "presetId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deep",
+        "base"
+      ],
+      "properties": {
+        "deep": {
+          "$ref": "#/$defs/rgb"
+        },
+        "base": {
+          "$ref": "#/$defs/rgb"
+        }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "raised",
+        "opaque"
+      ],
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/rgb"
+        },
+        "raised": {
+          "$ref": "#/$defs/rgb"
+        },
+        "opaque": {
+          "$ref": "#/$defs/rgb"
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "secondary",
+        "muted"
+      ],
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/rgb"
+        },
+        "secondary": {
+          "$ref": "#/$defs/rgb"
+        },
+        "muted": {
+          "$ref": "#/$defs/rgb"
+        }
+      }
+    },
+    "accent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "secondary",
+        "tertiary"
+      ],
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/rgb"
+        },
+        "secondary": {
+          "$ref": "#/$defs/rgb"
+        },
+        "tertiary": {
+          "$ref": "#/$defs/rgb"
+        }
+      }
+    },
+    "focus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ring"
+      ],
+      "properties": {
+        "ring": {
+          "$ref": "#/$defs/rgb"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "warning",
+        "error"
+      ],
+      "properties": {
+        "success": {
+          "$ref": "#/$defs/rgb"
+        },
+        "warning": {
+          "$ref": "#/$defs/rgb"
+        },
+        "error": {
+          "$ref": "#/$defs/rgb"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rgb": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    }
+  }
+}

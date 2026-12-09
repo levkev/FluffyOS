@@ -1,0 +1,33 @@
+{
+  "distribution": "Kubuntu",
+  "release": "26.04.1 LTS",
+  "codename": "resolute",
+  "architecture": "amd64",
+  "supportThrough": "2029-04",
+  "checkedOn": "2026-12-09",
+  "image": {
+    "url": "https://cdimage.ubuntu.com/kubuntu/releases/26.04.1/release/kubuntu-26.04.1-desktop-amd64.iso",
+    "sha256": "831e4d4bb85098339ba43d3502cd6619b27e76daf37246a084cd68a6413090b8",
+    "sha256sumsSigner": "843938DF228D22F7B3742BC0D94AA3F0EFE21092",
+    "packageManifest": "https://cdimage.ubuntu.com/kubuntu/releases/26.04.1/release/kubuntu-26.04.1-desktop-amd64.manifest"
+  },
+  "imagePackages": {
+    "plasma-workspace": "4:6.6.6-0ubuntu0.1",
+    "kwin-wayland": "4:6.6.6-0ubuntu0.1",
+    "libqt6core6t64": "6.10.2+dfsg-7",
+    "qml6-module-org-kde-kirigami": "6.24.0-0ubuntu1",
+    "calamares": "3.3.14-0ubuntu25"
+  },
+  "vmVerification": {
+    "date": "2026-12-09",
+    "firmware": "UEFI",
+    "installationDisk": "VirtIO qcow2",
+    "filesystem": "ext4",
+    "session": "Plasma Wayland",
+    "kernel": "7.0.0-30-generic",
+    "qemu": "11.1.4",
+    "accelerator": "WHPX",
+    "hub": "Qt/Kirigami first frame verified",
+    "graphicsQualification": "Not tested"
+  }
+}

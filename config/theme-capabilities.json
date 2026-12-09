@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "baseline": "Kubuntu 26.04.1 LTS / Plasma Wayland",
+  "surfaces": [
+    {
+      "surface": "Fluffy Hub",
+      "adapter": "Qt Quick/Kirigami",
+      "controls": [
+        "palette",
+        "material"
+      ],
+      "status": "needs-runtime-verification"
+    },
+    {
+      "surface": "Owned Plasma widgets",
+      "adapter": "Plasma QML with local component tokens",
+      "controls": [
+        "palette",
+        "local opacity",
+        "local tint"
+      ],
+      "status": "planned"
+    },
+    {
+      "surface": "Native Plasma and KDE apps",
+      "adapter": "KDE color scheme and Plasma style",
+      "controls": [
+        "supported color roles"
+      ],
+      "status": "color-scheme-verified-in-dolphin"
+    },
+    {
+      "surface": "KWin compositor",
+      "adapter": "Supported KWin effects settings",
+      "controls": [
+        "shared blur and motion settings"
+      ],
+      "status": "needs-runtime-verification"
+    },
+    {
+      "surface": "Third-party apps",
+      "adapter": "Upstream app preferences",
+      "controls": [],
+      "status": "app-managed"
+    }
+  ]
+}

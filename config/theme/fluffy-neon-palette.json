@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "presetId": "fluffy-neon",
+  "background": {
+    "deep": "#080B14",
+    "base": "#0D1020"
+  },
+  "surface": {
+    "base": "#171A32",
+    "raised": "#24213F",
+    "opaque": "#171A2D"
+  },
+  "text": {
+    "primary": "#F7F4FF",
+    "secondary": "#C8C1DD",
+    "muted": "#A49AB9"
+  },
+  "accent": {
+    "primary": "#E45AF7",
+    "secondary": "#9267FF",
+    "tertiary": "#35D9F5"
+  },
+  "focus": {
+    "ring": "#62E5FF"
+  },
+  "status": {
+    "success": "#62E4AC",
+    "warning": "#FFC86A",
+    "error": "#FF7D98"
+  }
+}

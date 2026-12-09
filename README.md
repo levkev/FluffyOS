@@ -1,0 +1,21 @@
+# FluffyOS
+
+FluffyOS is an in-development gaming desktop based on Kubuntu 26.04 LTS and KDE Plasma. Fluffy Neon is the default visual direction. The first target is an x86-64 UEFI PC running the Kubuntu Plasma Wayland session.
+
+See the [master specification](docs/FluffyOS_Master_Prompt.txt), [project progress](docs/progress.md), [baseline decisions](docs/decisions/0001-kubuntu-plasma.md), [acceptance checks](docs/test-matrix.md), and [supplied assets](assets/README.md).
+
+## Build the Fluffy Hub foundation probe
+
+Use a disposable Kubuntu 26.04 VM. Install the development packages in that guest and run these commands from the checkout.
+
+```sh
+sudo apt update
+sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qml6-module-org-kde-kirigami
+cmake -S apps/hub -B build/hub -G Ninja
+cmake --build build/hub
+QT_QPA_PLATFORM=wayland build/hub/fluffy-hub --smoke-test
+```
+
+Run `build/hub/fluffy-hub` in Plasma to open the probe window.
+
+Check the proposed solid-background contrast with `python3 tools/check-palette.py`. Render a native KDE colour scheme with `python3 tools/render-plasma-colors.py > FluffyNeon.colors`.
