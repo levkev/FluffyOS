@@ -38,31 +38,35 @@ PlasmoidItem {
         sensorId: "memory/physical/usedPercent"
     }
 
-    ColumnLayout {
-        id: cards
+    WidgetViewport {
+        id: viewport
         anchors.fill: parent
-        spacing: Kirigami.Units.largeSpacing
+        contentHeight: cards.implicitHeight
 
-        Repeater {
-            model: root.cardOrder
-            delegate: Loader {
-                required property string modelData
+        ColumnLayout {
+            id: cards
+            width: viewport.viewportWidth
+            spacing: Kirigami.Units.largeSpacing
+
+            Repeater {
+                model: root.cardOrder
+                delegate: Loader {
+                    required property string modelData
+                    Layout.fillWidth: true
+                    active: ({system: root.showSystem, games: root.showGames, help: root.showHelp})[modelData]
+                    visible: active
+                    Layout.preferredHeight: item ? item.implicitHeight : 0
+                    sourceComponent: ({system: systemComponent, games: gamesComponent, help: helpComponent})[modelData]
+                }
+            }
+
+            Controls.Label {
+                visible: services.error !== ""
+                text: services.error
+                wrapMode: Text.WordWrap
                 Layout.fillWidth: true
-                active: ({system: root.showSystem, games: root.showGames, help: root.showHelp})[modelData]
-                visible: active
-                Layout.preferredHeight: item ? item.implicitHeight : 0
-                sourceComponent: ({system: systemComponent, games: gamesComponent, help: helpComponent})[modelData]
             }
         }
-
-        Controls.Label {
-            visible: services.error !== ""
-            text: services.error
-            wrapMode: Text.WordWrap
-            Layout.fillWidth: true
-        }
-
-        Item { Layout.fillHeight: true }
     }
 
     Component {

@@ -25,7 +25,7 @@ add_custom_target(fluffy-neon-colors ALL DEPENDS "${colors}")
 install(FILES "${colors}" DESTINATION "${CMAKE_INSTALL_DATADIR}/color-schemes")
 
 if(BUILD_TESTING)
-    find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml)
+    find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml Quick)
     find_package(KF6Config REQUIRED)
 
     add_executable(motion-settings-test tests/motion-settings-test.cpp
@@ -41,6 +41,14 @@ if(BUILD_TESTING)
     target_fluffyos_appearance(appearance-test)
     target_link_libraries(appearance-test PRIVATE Qt6::Test)
     add_test(NAME appearance-settings COMMAND appearance-test)
+
+    add_executable(widget-viewport-test tests/widget-viewport-test.cpp)
+    set_target_properties(widget-viewport-test PROPERTIES AUTOMOC ON)
+    qt_add_resources(widget-viewport-test widget_viewport_test PREFIX "/" FILES desktop/services/WidgetViewport.qml)
+    target_link_libraries(widget-viewport-test PRIVATE Qt6::Test Qt6::Quick)
+    add_test(NAME desktop-widget-viewport COMMAND widget-viewport-test)
+    set_tests_properties(desktop-widget-viewport PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 
     add_executable(wallpaper-crop-test tests/wallpaper-crop-test.cpp)
     set_target_properties(wallpaper-crop-test PROPERTIES AUTOMOC ON)

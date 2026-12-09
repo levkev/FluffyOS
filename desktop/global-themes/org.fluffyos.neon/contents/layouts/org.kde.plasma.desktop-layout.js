@@ -45,7 +45,9 @@ if (desktop) {
 
     if (area.width >= 1000 && area.height >= 700) {
         const cardsWidth = compact ? 270 : 310;
+        const cardsTop = Math.round(gridUnit * 4.5);
+        const cardsHeight = Math.min(552, area.height - cardsTop - Math.round(gridUnit * 4.5));
         desktop.addWidget("org.fluffyos.desktopcards", area.width - cardsWidth - margin,
-            Math.round(gridUnit * 4.5), cardsWidth, 430);
+            cardsTop, cardsWidth, cardsHeight);
     }
 }

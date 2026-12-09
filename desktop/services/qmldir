@@ -3,3 +3,4 @@ plugin fluffyosdesktopplugin
 CardSurface 1.0 CardSurface.qml
 GamingModeControl 1.0 GamingModeControl.qml
 GameLibraryView 1.0 GameLibraryView.qml
+WidgetViewport 1.0 WidgetViewport.qml

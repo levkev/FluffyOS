@@ -21,54 +21,58 @@ PlasmoidItem {
         choice: appearance.current
     }
 
-    ColumnLayout {
-        id: content
+    WidgetViewport {
+        id: viewport
         anchors.fill: parent
         anchors.margins: Kirigami.Units.largeSpacing
-        spacing: Kirigami.Units.smallSpacing
+        contentHeight: content.implicitHeight
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.bottomMargin: Kirigami.Units.smallSpacing
+        ColumnLayout {
+            id: content
+            width: viewport.viewportWidth
+            spacing: Kirigami.Units.smallSpacing
 
-            Kirigami.Icon {
-                source: services.profileIcon
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 36
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.bottomMargin: Kirigami.Units.smallSpacing
+
+                Kirigami.Icon {
+                    source: services.profileIcon
+                    Layout.preferredWidth: 36
+                    Layout.preferredHeight: 36
+                }
+                Controls.Label {
+                    text: services.profileName
+                    font.bold: true
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
             }
+
+            Repeater {
+                model: [
+                    {label: qsTr("Home"), icon: "go-home", route: "home"},
+                    {label: qsTr("Games"), icon: "applications-games", route: "games"},
+                    {label: qsTr("Apps"), icon: "system-search", route: "apps"},
+                    {label: qsTr("Fluffy Tools"), icon: "applications-utilities", route: "tools"},
+                    {label: qsTr("Settings"), icon: "preferences-desktop", route: "settings"},
+                    {label: qsTr("Power"), icon: "system-shutdown", route: "power"}
+                ]
+                delegate: Controls.ItemDelegate {
+                    required property var modelData
+                    text: modelData.label
+                    icon.name: modelData.icon
+                    Layout.fillWidth: true
+                    onClicked: services.activate(modelData.route)
+                }
+            }
+
             Controls.Label {
-                text: services.profileName
-                font.bold: true
-                elide: Text.ElideRight
+                visible: services.error !== ""
+                text: services.error
+                wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
         }
-
-        Repeater {
-            model: [
-                {label: qsTr("Home"), icon: "go-home", route: "home"},
-                {label: qsTr("Games"), icon: "applications-games", route: "games"},
-                {label: qsTr("Apps"), icon: "system-search", route: "apps"},
-                {label: qsTr("Fluffy Tools"), icon: "applications-utilities", route: "tools"},
-                {label: qsTr("Settings"), icon: "preferences-desktop", route: "settings"},
-                {label: qsTr("Power"), icon: "system-shutdown", route: "power"}
-            ]
-            delegate: Controls.ItemDelegate {
-                required property var modelData
-                text: modelData.label
-                icon.name: modelData.icon
-                Layout.fillWidth: true
-                onClicked: services.activate(modelData.route)
-            }
-        }
-
-        Controls.Label {
-            visible: services.error !== ""
-            text: services.error
-            wrapMode: Text.WordWrap
-            Layout.fillWidth: true
-        }
-
-        Item { Layout.fillHeight: true }
     }
 }

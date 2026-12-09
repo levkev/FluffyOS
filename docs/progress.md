@@ -30,6 +30,8 @@ Fluffy Hub now uses Plasma’s session-wide animation preference. In Kubuntu wit
 
 The packaged FluffyOS Focal Image wallpaper type gives each Plasma desktop a local image and an independently adjustable crop. In the VM, a test panorama showed different regions at 1% and 99% horizontal focus. The latter choice survived a Plasma restart and reframed when the virtual output shrank from 1280 × 800 to 800 × 600. The source image hash stayed the same, and the native settings restored the centered Fluffy Neon City image. The smaller output revealed clipped desktop cards. Responsive widget placement and output removal remain separate checks.
 
+Navigation and desktop cards scroll within their Plasma widget bounds when the display shrinks. A fresh layout shows all three cards at 1280 × 800. At 800 × 600 the lower actions remained reachable, including the native Power prompt and Desktop Help. The primary desktop kept the geometry of a moved Navigation widget, the custom Assistant-first order and the hidden Game Library while a secondary virtual display was added, removed and reconnected.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
