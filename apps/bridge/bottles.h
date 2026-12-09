@@ -29,6 +29,7 @@ public:
     static CommandResult programs(const QString &environment);
     static CommandResult addProgram(const QString &environment, const QString &name, const QString &path);
     static CommandResult runFile(const QString &environment, const Document &document);
+    static CommandResult runMultipart(const QString &environment, const QString &path, const QString &directory);
     static CommandResult runProgram(const QString &environment, const QString &programId);
     static CommandResult manager();
     static CommandResult uninstall(const QString &environment);

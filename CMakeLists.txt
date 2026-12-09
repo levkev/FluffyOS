@@ -45,7 +45,8 @@ if(BUILD_TESTING)
     target_link_libraries(windows-file-test PRIVATE Qt6::Test)
     add_test(NAME bridge-file-types COMMAND windows-file-test)
 
-    add_executable(bridge-jobs-test tests/bridge-jobs-test.cpp apps/bridge/jobs.cpp)
+    add_executable(bridge-jobs-test tests/bridge-jobs-test.cpp
+        apps/bridge/jobs.cpp apps/bridge/payload.cpp apps/bridge/games.cpp)
     set_target_properties(bridge-jobs-test PROPERTIES AUTOMOC ON)
     target_include_directories(bridge-jobs-test PRIVATE apps/bridge)
     target_link_libraries(bridge-jobs-test PRIVATE Qt6::Test)

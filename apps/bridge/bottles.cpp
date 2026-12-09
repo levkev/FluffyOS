@@ -83,6 +83,13 @@ CommandResult Bottles::runFile(const QString &environment, const Document &docum
                 QStringLiteral("--executable"), document.path}, -1);
 }
 
+CommandResult Bottles::runMultipart(const QString &environment, const QString &path, const QString &directory)
+{
+    return runFlatpak({QStringLiteral("run"), QStringLiteral("--filesystem=") + directory + QStringLiteral(":ro"),
+        QStringLiteral("--command=bottles-cli"), appId, QStringLiteral("run"), QStringLiteral("--bottle"),
+        environment, QStringLiteral("--executable"), path}, -1);
+}
+
 CommandResult Bottles::runProgram(const QString &environment, const QString &programId)
 {
     return cli({QStringLiteral("run"), QStringLiteral("--bottle"), environment,

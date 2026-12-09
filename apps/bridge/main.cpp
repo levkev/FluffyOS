@@ -1,5 +1,7 @@
 #include "bottles.h"
+#include "games.h"
 #include "jobs.h"
+#include "payload.h"
 #include "windowsfile.h"
 
 #include <QApplication>
@@ -13,6 +15,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFutureWatcher>
+#include <QHBoxLayout>
 #include <QInputDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -34,8 +37,16 @@ using namespace Bridge;
 
 namespace
 {
-CommandResult runOwnedFile(const QString &id, const QString &path)
+CommandResult runOwnedFile(const QString &id, const QJsonObject &record)
 {
+    const auto path = ownedFile(id, record);
+    if (!record.value(QStringLiteral("payload")).toArray().isEmpty()) {
+        const auto directory = verifiedPayloadDirectory(id, record);
+        if (path.isEmpty() || directory.isEmpty()) {
+            return {false, {}, QObject::tr("The saved installer files no longer match the approved set.")};
+        }
+        return Bottles::runMultipart(bottleName(id), path, directory);
+    }
     QString log;
     const auto grant = Bottles::grant(path, &log);
     if (grant.path.isEmpty()) {
@@ -78,8 +89,22 @@ public:
 
         auto *choose = new QPushButton(tr("Choose Windows file…"), this);
         layout->addWidget(choose);
+        auto *companionActions = new QHBoxLayout;
+        pickCompanions = new QPushButton(this);
+        clearCompanions = new QPushButton(tr("Clear companion files"), this);
+        companionActions->addWidget(pickCompanions);
+        companionActions->addWidget(clearCompanions);
+        layout->addLayout(companionActions);
+        connect(pickCompanions, &QPushButton::clicked, this, [this] { chooseCompanions(); });
+        connect(clearCompanions, &QPushButton::clicked, this, [this] {
+            companions.clear();
+            allowCompanions();
+        });
         start = new QPushButton(tr("Create environment and run"), this);
         layout->addWidget(start);
+        gameLauncher = new QPushButton(tr("Choose game launcher…"), this);
+        layout->addWidget(gameLauncher);
+        connect(gameLauncher, &QPushButton::clicked, this, [this] { routeGame(); });
         openManager = new QPushButton(tr("Open Bottles"), this);
         layout->addWidget(openManager);
         savedApps = new QPushButton(tr("Manage Windows applications…"), this);
@@ -105,7 +130,13 @@ public:
                 select(path);
             }
         });
-        connect(start, &QPushButton::clicked, this, [this] { begin(); });
+        connect(start, &QPushButton::clicked, this, [this] {
+            if (detectedOwner == GameOwner::Unknown) {
+                begin();
+            } else {
+                routeGame();
+            }
+        });
         connect(openManager, &QPushButton::clicked, this, [this] {
             const auto result = Bottles::manager();
             if (!result.ok) {
@@ -128,7 +159,17 @@ public:
     void select(const QString &path)
     {
         source = inspectWindowsFile(path);
+        detectedOwner = source.type == FileType::Unknown ? GameOwner::Unknown : gameOwnerFor(source.path);
+        companions.clear();
+        allowCompanions();
+        const bool launcherOwned = detectedOwner != GameOwner::Unknown;
         start->setEnabled(source.type != FileType::Unknown);
+        start->setText(launcherOwned ? tr("Open owning game launcher…") : tr("Create environment and run"));
+        gameLauncher->setVisible(!launcherOwned && source.type != FileType::Unknown);
+        name->setVisible(!launcherOwned);
+        mode->setVisible(!launcherOwned);
+        pickCompanions->setVisible(!launcherOwned);
+        clearCompanions->setVisible(!launcherOwned);
         progress->clear();
         name->setText(QFileInfo(source.name).completeBaseName());
         mode->setCurrentIndex(source.type == FileType::Installer ? 1 : 0);
@@ -160,14 +201,14 @@ public:
         }
         details->setText(record.value(QStringLiteral("name")).toString());
         work(tr("Starting the application in its existing Bottles environment…"),
-            [id, path, programId] {
+            [id, record, path, programId] {
                 if (!programId.isEmpty()) {
                     return Bottles::runProgram(bottleName(id), programId);
                 }
                 if (inspectWindowsFile(path).type != FileType::Executable) {
                     return CommandResult{false, {}, QObject::tr("The saved portable application could not be read.")};
                 }
-                return runOwnedFile(id, path);
+                return runOwnedFile(id, record);
             }, [this](const auto &result) {
                 if (result.ok) {
                     accept();
@@ -385,6 +426,85 @@ private:
         });
     }
 
+    void routeGame()
+    {
+        const QStringList owners{tr("Steam"), tr("Heroic"), tr("Lutris")};
+        auto owner = detectedOwner;
+        if (owner == GameOwner::Unknown) {
+            bool accepted = false;
+            const auto selection = QInputDialog::getItem(this, tr("Game launcher"),
+                tr("Which launcher owns the game you want to modify?"), owners, 0, false, &accepted);
+            if (!accepted) {
+                return;
+            }
+            owner = static_cast<GameOwner>(owners.indexOf(selection) + 1);
+        }
+
+        const bool steamMod = owner == GameOwner::Steam && source.type == FileType::Executable
+            && hasSteamModLauncher();
+        QString directions;
+        switch (owner) {
+        case GameOwner::Steam:
+            directions = steamMod
+                ? tr("Protontricks will ask which existing Steam game should run this program.")
+                : tr("Use the game’s supported mod workflow. Protontricks can open a Windows executable in an existing Proton game environment when installed.");
+            break;
+        case GameOwner::Heroic:
+            directions = tr("Open the game’s settings, then use Wine → Run EXE in Prefix when the game supports it.");
+            break;
+        case GameOwner::Lutris:
+            directions = tr("Select the game and use its Wine menu to run the executable in that game’s prefix, when available.");
+            break;
+        case GameOwner::Unknown:
+            return;
+        }
+        const auto appName = owners.at(static_cast<int>(owner) - 1);
+        QMessageBox confirm(QMessageBox::Question, tr("Open game launcher"),
+            tr("This operation is for an existing game and may change its files.\n\n%1").arg(directions),
+            QMessageBox::Open | QMessageBox::Cancel, this);
+        confirm.setDefaultButton(QMessageBox::Cancel);
+        if (confirm.exec() != QMessageBox::Open) {
+            return;
+        }
+        const QString executable = steamMod ? source.path : QString();
+        work(tr("Opening %1…").arg(steamMod ? tr("Protontricks") : appName),
+            [owner, executable] { return openGameManager(owner, executable); },
+            [this, appName, directions, steamMod](const auto &result) {
+                if (steamMod) {
+                    progress->setText(result.ok ? tr("Protontricks finished.")
+                        : tr("Protontricks could not start the program. Check the log and verify the game is set up in Steam."));
+                } else {
+                    progress->setText(result.ok ? directions
+                        : tr("Could not open the game launcher for %1. Check its installation in Discover.").arg(appName));
+                }
+            });
+    }
+
+    void chooseCompanions()
+    {
+        const auto files = QFileDialog::getOpenFileNames(this, tr("Choose companion files"),
+            QFileInfo(source.path).absolutePath());
+        if (files.isEmpty()) {
+            return;
+        }
+        const auto names = payloadNames(source.path, files);
+        if (names.isEmpty()) {
+            progress->setText(tr("Choose readable files alongside the Windows program. Each filename must be unique."));
+            return;
+        }
+        companions = files;
+        allowCompanions();
+    }
+
+    void allowCompanions()
+    {
+        const bool available = !busy && source.type != FileType::Unknown && detectedOwner == GameOwner::Unknown;
+        pickCompanions->setEnabled(available);
+        clearCompanions->setEnabled(available && !companions.isEmpty());
+        pickCompanions->setText(companions.isEmpty() ? tr("Choose companion files…")
+            : tr("Change %n companion file(s)…", nullptr, companions.size()));
+    }
+
     void begin()
     {
         const auto appName = name->text().trimmed();
@@ -393,13 +513,27 @@ private:
             return;
         }
         const bool install = mode->currentIndex() == 1;
-        const QString question = tr("Create a Windows environment for %1?\n\n"
-            "Bottles may need to download a runner and other components. Fluffy Bridge will copy and share"
-            " this one file with Bottles for this run. Multi-file installers can be opened through Bottles.")
-            .arg(appName)
-            + (install ? QString() : tr("\n\nThe launcher will use this managed copy. You can move or delete the original file."));
-        if (QMessageBox::question(this, tr("Run standalone Windows application"), question,
-            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) {
+        const auto parts = companions;
+        const auto files = payloadNames(source.path, parts);
+        if (files.isEmpty()) {
+            progress->setText(tr("The selected files changed. Choose the Windows file and its companions again."));
+            return;
+        }
+        const auto scope = parts.isEmpty()
+            ? tr("Bottles will have temporary read access to a copy of this one file.")
+            : tr("Bottles will have temporary read access to the %n files you selected.", nullptr, files.size());
+        const auto retention = install ? QString()
+            : tr("\n\nThe launcher will use the saved copy. You can move or delete the original files.");
+        QMessageBox confirm(QMessageBox::Question, tr("Run standalone Windows application"),
+            tr("Create a Windows environment for %1?\n\n%2\nBottles may need to download a runner and other components.")
+                .arg(appName, scope) + retention,
+            QMessageBox::Yes | QMessageBox::Cancel, this);
+        confirm.setTextFormat(Qt::PlainText);
+        confirm.setDefaultButton(QMessageBox::Cancel);
+        if (!parts.isEmpty()) {
+            confirm.setDetailedText(files.join(u'\n'));
+        }
+        if (confirm.exec() != QMessageBox::Yes) {
             return;
         }
         const auto id = stableId();
@@ -407,15 +541,18 @@ private:
             return;
         }
         const auto selected = source;
-        const QJsonObject record{
+        QJsonObject record{
             {QStringLiteral("version"), Bottles::adapterVersion},
             {QStringLiteral("name"), appName},
             {QStringLiteral("suffix"), selected.type == FileType::Installer ? QStringLiteral("msi") : QStringLiteral("exe")},
             {QStringLiteral("installer"), install},
             {QStringLiteral("state"), QStringLiteral("creating")}
         };
+        if (!parts.isEmpty()) {
+            record.insert(QStringLiteral("payload"), QJsonArray::fromStringList(files));
+        }
         work(tr("Checking Bottles and preparing the Windows environment. First-time downloads may take a few minutes…"),
-            [id, selected, record] {
+            [id, selected, record, parts] {
                 const auto capability = Bottles::capabilities();
                 if (!capability.ok) {
                     return capability;
@@ -426,7 +563,7 @@ private:
                     || !capability.output.contains(QStringLiteral("run"))) {
                     return CommandResult{false, {}, QObject::tr("The installed Bottles CLI does not provide the required operations.")};
                 }
-                if (!saveJob(id, record) || !QFile::copy(selected.path, ownedFile(id, record))
+                if (!saveJob(id, record) || !stagePayload(id, record, selected.path, parts)
                     || inspectWindowsFile(ownedFile(id, record)).type != selected.type) {
                     return CommandResult{false, {}, QObject::tr("Could not prepare a valid copy of the selected file.")};
                 }
@@ -453,7 +590,7 @@ private:
         }
         work(install ? tr("Starting the installer. Follow its prompts in the Windows window…")
                      : tr("Opening the portable application. Close it when you are ready to save its launcher…"),
-            [id, record] { return runOwnedFile(id, ownedFile(id, record)); },
+            [id, record] { return runOwnedFile(id, record); },
             [this, id, record, install](const auto &result) {
                 if (!result.ok) {
                     progress->setText(tr("Bottles could not run the file. Check the log or continue in Bottles."));
@@ -549,7 +686,7 @@ private:
             return;
         }
         if (!programId.isEmpty()) {
-            QFile::remove(ownedFile(id, record));
+            discardInstallerPayload(id, record);
         }
         progress->setText(tr("Launcher added to the application menu."));
     }
@@ -558,7 +695,9 @@ private:
               std::function<void(const CommandResult &)> complete)
     {
         busy = true;
+        allowCompanions();
         savedApps->setEnabled(false);
+        gameLauncher->setEnabled(false);
         start->setEnabled(false);
         progress->setText(message);
         auto *watcher = new QFutureWatcher<CommandResult>(this);
@@ -567,7 +706,9 @@ private:
             watcher->deleteLater();
             log = (log + u'\n' + result.log).trimmed().right(32000);
             busy = false;
+            allowCompanions();
             savedApps->setEnabled(true);
+            gameLauncher->setEnabled(true);
             start->setEnabled(source.type != FileType::Unknown);
             complete(result);
             if (!busy) {
@@ -582,11 +723,16 @@ private:
     QLineEdit *name;
     QComboBox *mode;
     QPushButton *start;
+    QPushButton *pickCompanions;
+    QPushButton *clearCompanions;
     QPushButton *openManager;
+    QPushButton *gameLauncher;
     QPushButton *savedApps;
     QString lockedId;
     std::unique_ptr<QLockFile> jobLock;
     WindowsFile source;
+    GameOwner detectedOwner = GameOwner::Unknown;
+    QStringList companions;
     QString log;
     bool busy = false;
 };

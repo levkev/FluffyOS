@@ -18,7 +18,8 @@
 | Gaming | Native and Proton game launches, graphics readiness, real library entries and effective GameMode state are verified | Pending |
 | Windows file opening | On Kubuntu 26.04.1 with Bottles 67.11, Dolphin opens the packaged Bridge for the test EXE and MSI. Both use temporary read-only file access, and both desktop entries relaunch in their existing bottles. The portable entry keeps working after the original download is moved. | Passed for both fixtures |
 | Windows application management | On Kubuntu 26.04.1 with Bottles 67.11, terminate Bridge at the installed-program selection prompt, recover the job in the same bottle, remove and restore the shortcut, and use the Windows uninstaller to remove only the chosen fixture. | Passed for the recovery fixture |
-| Windows file access and ownership | Verify multi-file permissions and mod installer routing through the owning launcher | Pending |
+| Multipart Windows installer | An MSI with an external cabinet installs in Bottles 67.11. The invocation receives only the two selected files, read-only. On successful registration, Bridge removes the staged copies and the original files remain. | Passed for the external CAB fixture |
+| Store-owned Windows programs | A manifest-backed Steam path is routed to Protontricks, Heroic and Lutris open through the user-selected handoff, and no Bottles job is created. Applying an actual mod to a store-owned game remains pending. | Handoffs verified in VM |
 | Updates and recovery | Package update preserves user data, removal and reset return to a usable desktop | Pending |
 | Accessibility | Keyboard navigation, enlarged text, high contrast and English/German layouts are checked | Pending |
 | ISO | Verified live image boots, installs to a disposable disk and reboots from that disk | Pending |

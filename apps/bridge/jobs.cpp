@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -59,7 +60,8 @@ bool saveJob(const QString &id, const QJsonObject &record)
     }
     QSaveFile file(directory + QStringLiteral("/application.json"));
     const auto bytes = QJsonDocument(record).toJson();
-    return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size() && file.commit();
+    return bytes.size() <= 65536 && file.open(QIODevice::WriteOnly)
+        && file.write(bytes) == bytes.size() && file.commit();
 }
 
 QString ownedFile(const QString &id, const QJsonObject &record)
@@ -67,6 +69,15 @@ QString ownedFile(const QString &id, const QJsonObject &record)
     const auto suffix = record.value(QStringLiteral("suffix")).toString();
     if (!validId(id) || (suffix != QStringLiteral("exe") && suffix != QStringLiteral("msi"))) {
         return {};
+    }
+    const auto multipart = record.value(QStringLiteral("payload")).toArray();
+    if (!multipart.isEmpty()) {
+        const auto original = multipart.first().toString();
+        if (QFileInfo(original).fileName() != original || !original.endsWith(u'.' + suffix, Qt::CaseInsensitive)
+            || original.contains(u'\\')) {
+            return {};
+        }
+        return jobDirectory(id) + QStringLiteral("/payload/") + original;
     }
     return jobDirectory(id) + QStringLiteral("/source.") + suffix;
 }

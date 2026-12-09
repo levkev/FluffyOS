@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
-if [ "$#" -ne 1 ]; then
-    printf '%s\n' 'Usage: build-bridge-test-fixtures.sh NEW_FIXTURE_DIRECTORY' >&2
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || [ "${2:---multipart}" != "--multipart" ]; then
+    printf '%s\n' 'Usage: build-bridge-test-fixtures.sh NEW_FIXTURE_DIRECTORY [--multipart]' >&2
     exit 2
 fi
 mkdir -- "$1"
@@ -52,3 +52,12 @@ wixl -o BridgeDemo.msi bridge-demo.wxs
 file -b --mime-type BridgeDemo.exe BridgeDemo.msi
 xdg-mime query filetype BridgeDemo.exe
 xdg-mime query filetype BridgeDemo.msi
+
+if [ "$#" -eq 2 ]; then
+    sed 's/<MediaTemplate EmbedCab="yes"\//<Media Id="1" Cabinet="BridgePayload.cab" EmbedCab="no"\//' \
+        bridge-demo.wxs > bridge-multipart.wxs
+    wixl -o BridgeMultipart.msi bridge-multipart.wxs
+    cp BridgeDemo.exe DemoExecutable
+    gcab -c BridgePayload.cab DemoExecutable
+    rm -- DemoExecutable
+fi

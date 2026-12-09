@@ -1,7 +1,11 @@
+#include "games.h"
 #include "jobs.h"
+#include "payload.h"
 
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -46,6 +50,61 @@ private slots:
         QVERIFY(QFileInfo::exists(copy.fileName()));
         QVERIFY(writeLauncher(id, record.value(QStringLiteral("name")).toString()));
         QVERIFY(QFileInfo::exists(shortcut.fileName()));
+    }
+
+    void stagesOnlyTheApprovedCompanionFiles()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        qputenv("XDG_DATA_HOME", directory.path().toUtf8());
+        const QString source = directory.filePath(QStringLiteral("Setup.msi"));
+        const QString companion = directory.filePath(QStringLiteral("payload & notes.cab"));
+        const QString outside = directory.filePath(QStringLiteral("not selected.txt"));
+        for (const auto &path : {source, companion, outside}) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QVERIFY(file.write("fixture") > 0);
+        }
+
+        const auto names = payloadNames(source, {companion});
+        QCOMPARE(names, QStringList({QStringLiteral("Setup.msi"), QStringLiteral("payload & notes.cab")}));
+        QVERIFY(payloadNames(source, {companion, companion}).isEmpty());
+        const auto id = stableId();
+        const QJsonObject record{
+            {QStringLiteral("version"), 1},
+            {QStringLiteral("suffix"), QStringLiteral("msi")},
+            {QStringLiteral("payload"), QJsonArray::fromStringList(names)}
+        };
+        QVERIFY(saveJob(id, record));
+        QVERIFY(stagePayload(id, record, source, {companion}));
+        const auto scope = verifiedPayloadDirectory(id, record);
+        QVERIFY(!scope.isEmpty());
+        QVERIFY(QFileInfo::exists(ownedFile(id, record)));
+        QVERIFY(!QFileInfo::exists(QDir(scope).filePath(QFileInfo(outside).fileName())));
+
+        QVERIFY(QFile::link(outside, QDir(scope).filePath(QStringLiteral("unexpected"))));
+        QVERIFY(verifiedPayloadDirectory(id, record).isEmpty());
+    }
+
+    void recognisesOnlyTheSteamGameNamedByTheManifest()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QDir library(directory.path());
+        QVERIFY(library.mkpath(QStringLiteral("steamapps/common/Demo")));
+        QVERIFY(library.mkpath(QStringLiteral("steamapps/common/Other")));
+        for (const QString &file : {QStringLiteral("steamapps/common/Demo/game.exe"),
+                                   QStringLiteral("steamapps/common/Other/game.exe")}) {
+            QFile executable(library.filePath(file));
+            QVERIFY(executable.open(QIODevice::WriteOnly));
+        }
+        QFile manifest(library.filePath(QStringLiteral("steamapps/appmanifest_12.acf")));
+        QVERIFY(manifest.open(QIODevice::WriteOnly));
+        QVERIFY(manifest.write(R"acf("AppState" { "appid" "12" "installdir" "Demo" })acf") > 0);
+        manifest.close();
+
+        QCOMPARE(gameOwnerFor(library.filePath(QStringLiteral("steamapps/common/Demo/game.exe"))), GameOwner::Steam);
+        QCOMPARE(gameOwnerFor(library.filePath(QStringLiteral("steamapps/common/Other/game.exe"))), GameOwner::Unknown);
     }
 
     void rejectsInvalidIdentifiersAndDoesNotExposePathsForThem()
