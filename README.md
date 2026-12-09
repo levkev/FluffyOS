@@ -22,7 +22,7 @@ Check the proposed solid-background contrast with `python3 tools/check-palette.p
 
 ## Build local Debian packages
 
-In the Kubuntu development guest, install `debhelper` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the appearance and palette checks and writes the Debian packages to the parent directory. From that directory, install the local desktop metapackage with its matching component packages.
+In the Kubuntu development guest, install `debhelper`, `libglib2.0-dev`, `pkgconf` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the appearance and palette checks and writes the Debian packages to the parent directory. From that directory, install the local desktop metapackage with its matching component packages.
 
 ```sh
 sudo apt install ./fluffyos-*.deb

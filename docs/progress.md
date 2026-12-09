@@ -12,11 +12,18 @@ The Fluffy Hub probe built against Qt 6.10.2 and Kirigami 6.24 and rendered its 
 
 The installable desktop gate passed on 2026-12-09. The first development packages for Fluffy Hub and the Fluffy Neon colour scheme built on Kubuntu and passed install, Wayland launch, colour-scheme application and removal checks. The global theme now applies a centered floating dock and a top-right floating status panel built from native Plasma widgets. The left navigation now opens the Hub, KRunner and Plasma session controls. The right widget contains reorderable System, Game Library and Assistant cards. CPU and RAM use KDE System Statistics and inactive readings expire. The Hub now previews, applies and undoes three independent accents and tinted or solid material across the Hub and the owned desktop cards. The early appearance settings survived a Hub restart and updated the desktop without restarting Plasma. Version 0.1.0~dev6 installed all six desktop packages on a fresh Kubuntu 26.04.1 VM. Applying Fluffy Neon rendered the original cinematic wallpaper, the independent owner-supplied wolf-and-star mark, navigation, native panels and right-side cards at 1280 × 800. The smoke check confirmed the layout and five Hub routes on Wayland. GPU telemetry was unavailable in this virtual guest and is shown as unavailable. GPU sensor selection and hardware qualification remain open.
 
+## Milestone 2 · gaming and Windows apps
+
+The VM delivery gate passed on Kubuntu 26.04.1. Native Steam reached its sign-in screen and Heroic and Bottles opened from the Hub. Fluffy Bridge opened standalone EXE and MSI fixtures from Dolphin, registered and relaunched portable and installed apps, recovered an interrupted job and installed an MSI using its external cabinet. Heroic and Lutris handoffs left their environments with the original launchers.
+
+The shared library discovers real desktop games and reads Steam’s installed-app manifests. SuperTux launched from Fluffy Hub and appeared on the desktop card after it was favorited. The Windows PE32 build of Neverball ran through UMU 1.4.4 and GE-Proton11-17 into its first level. Both game sessions were tracked and the FluffyOS GameMode request ended when the final game exited.
+
+A Steam-owned game and its mod workflow need a signed-in Steam library for verification. The VM exercised software rendering. Native 32-bit Vulkan and physical GPU, controller and display qualification remain in the acceptance matrix.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| 2 | Steam, Heroic, Bottles and Fluffy Bridge | In progress. Launcher detection and open actions verified. Bridge opens and relaunches the EXE and MSI fixtures on Kubuntu. Gaming readiness and shared GameMode control were exercised with SuperTux and overlapping test sessions. |
-| 3 | Personalisation, accessibility and daily use | Planned |
+| 3 | Personalisation, accessibility and daily use | Next |
 | 4 | Bootable live image, installer and recovery | Planned |
 | 5 | Release candidate, licensing, coverage and handoff | Planned |

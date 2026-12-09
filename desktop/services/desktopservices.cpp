@@ -158,6 +158,8 @@ void DesktopServices::activate(const QString &action)
         start(QStringLiteral("systemsettings"));
     } else if (action == QStringLiteral("discover")) {
         start(QStringLiteral("plasma-discover"));
+    } else if (action == QStringLiteral("library")) {
+        start(QStringLiteral("fluffy-hub"), {QStringLiteral("--open-game-library")});
     } else if (action == QStringLiteral("bridge")) {
         start(QStringLiteral("fluffy-bridge"));
     } else if (action == QStringLiteral("steam")) {

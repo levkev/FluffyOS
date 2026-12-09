@@ -1,0 +1,109 @@
+import QtQuick
+import QtQuick.Controls as Controls
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+
+ColumnLayout {
+    id: root
+    required property var library
+    property bool compact: false
+
+    readonly property var shownGames: {
+        const text = compact ? "" : search.text.trim().toLocaleLowerCase()
+        const mode = compact ? 0 : filter.currentIndex
+        const games = library.entries.filter(game =>
+            (!text || game.title.toLocaleLowerCase().includes(text))
+            && (mode !== 1 || game.favorite)
+            && (mode !== 2 || game.recent >= 0))
+        if (mode === 2) {
+            games.sort((first, second) => first.recent - second.recent)
+        } else if (compact) {
+            games.sort((first, second) => Number(second.favorite) - Number(first.favorite)
+                || first.title.localeCompare(second.title))
+        }
+        return compact ? games.slice(0, 2) : games
+    }
+
+    RowLayout {
+        visible: !root.compact
+        Layout.fillWidth: true
+        Controls.TextField {
+            id: search
+            placeholderText: qsTr("Search installed games")
+            Accessible.name: placeholderText
+            Layout.fillWidth: true
+        }
+        Controls.ComboBox {
+            id: filter
+            model: [qsTr("All installed"), qsTr("Favorites"), qsTr("Recent")]
+            Accessible.name: qsTr("Filter games")
+        }
+        Controls.Button {
+            text: qsTr("Refresh")
+            enabled: !root.library.scanning
+            onClicked: root.library.refresh()
+        }
+    }
+
+    Controls.Label {
+        visible: root.library.scanning || root.shownGames.length === 0
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        text: root.library.scanning ? qsTr("Checking installed games…")
+            : !root.library.ready ? qsTr("Game library unavailable")
+            : root.library.entries.length === 0 ? qsTr("No installed games found")
+            : qsTr("No matching games")
+    }
+
+    Repeater {
+        model: root.shownGames
+
+        RowLayout {
+            required property var modelData
+            id: row
+            Layout.fillWidth: true
+            Kirigami.Icon {
+                source: row.modelData.icon
+                Layout.preferredWidth: root.compact ? 22 : 32
+                Layout.preferredHeight: Layout.preferredWidth
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                Controls.Label {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    text: row.modelData.title
+                }
+                Controls.Label {
+                    visible: !root.compact
+                    text: row.modelData.provider === "steam" ? qsTr("Steam") : qsTr("Desktop application")
+                }
+            }
+            Controls.Button {
+                visible: !root.compact
+                text: row.modelData.favorite ? qsTr("Remove favorite") : qsTr("Favorite")
+                onClicked: root.library.setFavorite(row.modelData.id, !row.modelData.favorite)
+            }
+            Controls.Button {
+                text: !root.compact && row.modelData.provider === "steam" ? qsTr("Open in Steam") : qsTr("Play")
+                Accessible.name: qsTr("Play %1").arg(row.modelData.title)
+                onClicked: root.library.launch(row.modelData.id)
+            }
+        }
+    }
+
+    Controls.Label {
+        visible: root.library.message.length > 0
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        text: root.library.message
+    }
+    Controls.Label {
+        visible: !root.compact && root.library.ready && !root.library.steamReadable
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        text: qsTr("Steam library unavailable. Open Steam to finish setup.")
+    }
+}

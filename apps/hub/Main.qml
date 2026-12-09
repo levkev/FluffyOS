@@ -14,12 +14,18 @@ Kirigami.ApplicationWindow {
     required property var desktopActions
     required property var appearance
     required property var gaming
+    required property var library
+    required property bool openLibrary
     required property var readiness
 
     title: qsTr("Fluffy Hub")
     width: 700
     height: 460
     visible: true
+    Component.onCompleted: {
+        if (openLibrary)
+            libraryDialog.open()
+    }
 
     Controls.Dialog {
         id: readinessDialog
@@ -63,6 +69,27 @@ Kirigami.ApplicationWindow {
                     enabled: !window.readiness.checking
                     onClicked: window.readiness.refresh()
                 }
+            }
+        }
+    }
+
+    Controls.Dialog {
+        id: libraryDialog
+        title: qsTr("Game Library")
+        parent: Controls.Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(window.width - 32, 650)
+        height: Math.min(window.height - 32, 430)
+        modal: true
+        padding: 16
+        standardButtons: Controls.Dialog.Close
+        contentItem: Controls.ScrollView {
+            id: libraryScroll
+            contentWidth: availableWidth
+            clip: true
+            GameLibraryView {
+                width: libraryScroll.availableWidth
+                library: window.library
             }
         }
     }
@@ -153,6 +180,10 @@ Kirigami.ApplicationWindow {
                         Layout.fillWidth: true
                         text: qsTr("Gaming and Windows apps")
                         level: 2
+                    }
+                    Controls.Button {
+                        text: qsTr("Game Library")
+                        onClicked: libraryDialog.open()
                     }
                     Controls.Button {
                         text: qsTr("Gaming readiness")

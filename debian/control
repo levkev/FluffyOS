@@ -5,7 +5,9 @@ Maintainer: FluffyOS project <packaging@fluffyos.invalid>
 Build-Depends: debhelper-compat (= 13),
  cmake,
  file,
+ libglib2.0-dev,
  ninja-build,
+ pkgconf,
  python3,
  qt6-base-dev,
  qt6-declarative-dev
@@ -68,7 +70,7 @@ Description: standalone Windows application assistant for FluffyOS
 
 Package: fluffyos-gaming
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, systemd
+Depends: ${shlibs:Depends}, ${misc:Depends}, libglib2.0-bin, systemd
 Recommends: gamemode, mesa-utils, vulkan-tools
 Description: FluffyOS gaming session policy service
  Shares GameMode status across Plasma and Fluffy Hub, and tracks explicit

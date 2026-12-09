@@ -45,3 +45,13 @@ For a Steam title, add `fluffy-track-game %command%` to that game’s Steam laun
 **Gaming readiness** reports the first available Vulkan device, the GLX renderer, the 32-bit Vulkan loader’s presence, and current display and storage information. Software rendering and untested 32-bit runtime support are shown explicitly.
 
 See [Feral GameMode](https://feralinteractive.github.io/gamemode/) and [systemd scopes](https://www.freedesktop.org/software/systemd/man/latest/systemd.scope.html).
+
+## Browse installed games
+
+Open **Game Library** from Fluffy Hub or the Plasma desktop card. Both views use the same local library. The full view offers search, favorites and recent launch requests. The desktop card shows a short list and opens the full view.
+
+FluffyOS reads visible desktop entries in the **Game** category and Steam’s local installed-app manifests, including registered external Steam libraries. It omits Steam compatibility runtimes and unfinished installs. A Steam entry launches through Steam. Other desktop entries use the system desktop launcher within a tracked game scope. Steam titles can opt into automatic game-session tracking through their Steam launch options.
+
+Refresh the library when a launcher installs or removes a game, or after mounting a library drive. If Steam has not created a usable local library, the Hub reports that state and keeps the Steam launcher accessible from Games. Heroic and Lutris remain available through their own clients.
+
+See [GIO DesktopAppInfo](https://docs.gtk.org/gio-unix/class.DesktopAppInfo.html) and the [Steam URI protocol](https://developer.valvesoftware.com/wiki/Steam_browser_protocol).

@@ -140,14 +140,14 @@ PlasmoidItem {
                 anchors.margins: Kirigami.Units.largeSpacing
 
                 Kirigami.Heading { text: qsTr("Game Library"); level: 3 }
-                Controls.Label {
-                    text: qsTr("Choose a launcher in Fluffy Hub.")
-                    wrapMode: Text.WordWrap
+                GameLibraryView {
                     Layout.fillWidth: true
+                    compact: true
+                    library: LibraryClient {}
                 }
                 Controls.Button {
                     text: qsTr("Open library")
-                    onClicked: services.activate("games")
+                    onClicked: services.activate("library")
                 }
             }
         }

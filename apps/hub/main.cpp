@@ -1,6 +1,7 @@
 #include "appearance.h"
 #include "desktopservices.h"
 #include "gamingclient.h"
+#include "libraryclient.h"
 #include "readiness.h"
 
 #include <QCommandLineParser>
@@ -27,8 +28,11 @@ int main(int argc, char *argv[])
     const QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Exit after rendering."));
     parser.addOption(pageOption);
     parser.addOption(smokeOption);
+    const QCommandLineOption libraryOption(QStringLiteral("open-game-library"), QStringLiteral("Open the game library."));
+    parser.addOption(libraryOption);
     parser.process(app);
-    const QString page = parser.value(pageOption);
+    const bool openLibrary = parser.isSet(libraryOption);
+    const QString page = openLibrary ? QStringLiteral("games") : parser.value(pageOption);
     const QStringList sections{QStringLiteral("home"), QStringLiteral("games"), QStringLiteral("tools"),
                                QStringLiteral("settings"), QStringLiteral("help")};
     if (!sections.contains(page)) {
@@ -38,6 +42,7 @@ int main(int argc, char *argv[])
 
     DesktopServices desktopActions;
     GamingClient gaming;
+    LibraryClient library;
     GamingReadiness readiness;
     AppearanceSettings appearance;
     QQmlApplicationEngine engine;
@@ -51,6 +56,8 @@ int main(int argc, char *argv[])
         {QStringLiteral("desktopActions"), QVariant::fromValue(&desktopActions)},
         {QStringLiteral("appearance"), QVariant::fromValue(&appearance)},
         {QStringLiteral("gaming"), QVariant::fromValue(&gaming)},
+        {QStringLiteral("library"), QVariant::fromValue(&library)},
+        {QStringLiteral("openLibrary"), openLibrary},
         {QStringLiteral("readiness"), QVariant::fromValue(&readiness)},
     });
     engine.loadFromModule("FluffyOS.Hub", "Main");

@@ -1,4 +1,5 @@
 #include "policy.h"
+#include "library.h"
 
 #include <QCoreApplication>
 #include <QDBusArgument>
@@ -7,9 +8,11 @@
 #include <QDBusObjectPath>
 #include <QDBusReply>
 #include <QDBusVariant>
+#include <QFutureWatcher>
 #include <QSettings>
 #include <QTimer>
 #include <QVariantMap>
+#include <QtConcurrentRun>
 
 namespace
 {
@@ -97,6 +100,70 @@ public:
 public slots:
     QVariantMap GetState() const { return m_state; }
 
+    QVariantMap GetLibrary()
+    {
+        if (!m_libraryScanned) {
+            RefreshLibrary();
+        }
+        return libraryState();
+    }
+
+    void RefreshLibrary()
+    {
+        if (m_scan) {
+            return;
+        }
+        auto *scan = new QFutureWatcher<Gaming::LibraryScan>(this);
+        m_scan = scan;
+        connect(scan, &QFutureWatcher<Gaming::LibraryScan>::finished, this, [this, scan] {
+            m_library = scan->result();
+            scan->deleteLater();
+            m_scan = nullptr;
+            m_libraryScanned = true;
+            emit LibraryChanged(libraryState());
+        });
+        scan->setFuture(QtConcurrent::run(Gaming::scanLibrary));
+        emit LibraryChanged(libraryState());
+    }
+
+    bool LaunchGame(const QString &id)
+    {
+        const auto *entry = game(id);
+        if (!entry || !Gaming::launchEntry(*entry)) {
+            return false;
+        }
+        QSettings settings;
+        auto history = settings.value(QStringLiteral("library/recent")).toStringList();
+        history.removeAll(id);
+        history.prepend(id);
+        while (history.size() > 30) {
+            history.removeLast();
+        }
+        settings.setValue(QStringLiteral("library/recent"), history);
+        emit LibraryChanged(libraryState());
+        return true;
+    }
+
+    bool SetFavorite(const QString &id, bool favorite)
+    {
+        if (!game(id)) {
+            return false;
+        }
+        QSettings settings;
+        auto favorites = settings.value(QStringLiteral("library/favorites")).toStringList();
+        favorites.removeAll(id);
+        if (favorite) {
+            favorites.append(id);
+        }
+        settings.setValue(QStringLiteral("library/favorites"), favorites);
+        settings.sync();
+        if (settings.status() != QSettings::NoError) {
+            return false;
+        }
+        emit LibraryChanged(libraryState());
+        return true;
+    }
+
     bool SetPolicy(int policy)
     {
         if (policy < static_cast<int>(Gaming::Policy::Off) || policy > static_cast<int>(Gaming::Policy::On)) {
@@ -115,8 +182,43 @@ public slots:
 
 signals:
     void StateChanged(const QVariantMap &state);
+    void LibraryChanged(const QVariantMap &state);
 
 private:
+    const Gaming::LibraryEntry *game(const QString &id) const
+    {
+        for (const auto &entry : m_library.entries) {
+            if (entry.id == id) {
+                return &entry;
+            }
+        }
+        return nullptr;
+    }
+
+    QVariantMap libraryState() const
+    {
+        const QSettings settings;
+        const auto favorites = settings.value(QStringLiteral("library/favorites")).toStringList();
+        const auto recent = settings.value(QStringLiteral("library/recent")).toStringList();
+        QVariantList entries;
+        for (const auto &entry : m_library.entries) {
+            entries.append(QVariantMap{
+                {QStringLiteral("id"), entry.id},
+                {QStringLiteral("title"), entry.title},
+                {QStringLiteral("provider"), entry.provider},
+                {QStringLiteral("icon"), entry.icon},
+                {QStringLiteral("favorite"), favorites.contains(entry.id)},
+                {QStringLiteral("recent"), recent.indexOf(entry.id)}
+            });
+        }
+        return {
+            {QStringLiteral("entries"), entries},
+            {QStringLiteral("ready"), m_libraryScanned},
+            {QStringLiteral("scanning"), m_scan != nullptr},
+            {QStringLiteral("steamReadable"), m_library.steamReadable}
+        };
+    }
+
     void refresh()
     {
         const int observed = trackedGameCount();
@@ -152,6 +254,9 @@ private:
         }
     }
 
+    Gaming::LibraryScan m_library;
+    QFutureWatcher<Gaming::LibraryScan> *m_scan = nullptr;
+    bool m_libraryScanned = false;
     QTimer m_refresh;
     Gaming::Policy m_policy = Gaming::Policy::Auto;
     int m_tracked = 0;
