@@ -47,6 +47,14 @@ if(BUILD_TESTING)
     target_link_libraries(appearance-test PRIVATE Qt6::Test)
     add_test(NAME appearance-settings COMMAND appearance-test)
 
+    add_executable(appearance-profiles-test tests/appearance-profiles-test.cpp
+        apps/hub/appearanceprofiles.cpp apps/hub/appearanceprofiles.h)
+    set_target_properties(appearance-profiles-test PROPERTIES AUTOMOC ON)
+    target_include_directories(appearance-profiles-test PRIVATE apps/hub)
+    target_fluffyos_appearance(appearance-profiles-test)
+    target_link_libraries(appearance-profiles-test PRIVATE Qt6::Test Qt6::DBus)
+    add_test(NAME appearance-profiles COMMAND appearance-profiles-test)
+
     add_executable(widget-viewport-test tests/widget-viewport-test.cpp)
     set_target_properties(widget-viewport-test PROPERTIES AUTOMOC ON)
     qt_add_resources(widget-viewport-test widget_viewport_test PREFIX "/" FILES desktop/services/WidgetViewport.qml)

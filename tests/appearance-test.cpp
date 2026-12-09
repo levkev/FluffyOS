@@ -155,7 +155,7 @@ private slots:
     {
         QTemporaryDir config;
         QFile file(QDir(config.path()).filePath(QStringLiteral("appearance.json")));
-        const QByteArray future = "{\"schemaVersion\":3,\"overrides\":{\"material\":\"future\"}}";
+        const QByteArray future = "{\"schemaVersion\":4,\"overrides\":{\"material\":\"future\"}}";
         QVERIFY(file.open(QIODevice::WriteOnly));
         QCOMPARE(file.write(future), future.size());
         file.close();

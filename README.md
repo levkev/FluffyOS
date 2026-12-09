@@ -46,6 +46,8 @@ To change the wallpaper crop, right-click the desktop on the display you want to
 
 For high contrast, open **Plasma colour schemes** from Personalise and select **Fluffy High Contrast**. The Hub and desktop cards use opaque surfaces and the high-contrast accents while the scheme is active. Select your previous colour scheme to bring back your saved palette and material.
 
+In **Personalise → Appearance profiles**, name and export the applied palette and card settings. Choose a folder and enter a file name in the save dialog. Open a `.fluffyprofile` file with **Import**, preview it, and select which groups to apply. **Restore previous profile** restores those groups even after reopening the Hub. The file is a local JSON document containing appearance settings and version metadata.
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

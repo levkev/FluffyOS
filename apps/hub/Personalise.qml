@@ -8,6 +8,7 @@ ColumnLayout {
     id: editor
 
     required property var appearance
+    required property var profiles
     required property var dockLayout
     required property var motion
     required property var desktopActions
@@ -78,6 +79,12 @@ ColumnLayout {
         desktopActions: editor.desktopActions
     }
 
+    ProfileEditor {
+        id: profileEditor
+        appearance: editor.appearance
+        profiles: editor.profiles
+    }
+
     property ColorDialog picker: ColorDialog {
         title: qsTr("Choose an accent")
         onAccepted: editor.stage(editor.pickedRole, selectedColor.toString())
@@ -141,6 +148,11 @@ ColumnLayout {
                         primary: "#FFBE68", secondary: "#EC6E64", tertiary: "#E8D8A6", gradient: "left"
                     })
                 }
+            }
+
+            Controls.Button {
+                text: qsTr("Appearance profiles")
+                onClicked: profileEditor.open()
             }
 
             ColumnLayout {

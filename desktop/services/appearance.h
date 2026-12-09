@@ -16,6 +16,7 @@ class AppearanceSettings : public QObject
     Q_PROPERTY(QVariantMap defaults READ defaults CONSTANT)
     Q_PROPERTY(QString revision READ revision NOTIFY changed)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY changed)
+    Q_PROPERTY(bool canRestoreProfile READ canRestoreProfile NOTIFY changed)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
 
 public:
@@ -30,6 +31,11 @@ public:
     QVariantMap defaults() const;
     QString revision() const;
     bool canUndo() const;
+    bool canRestoreProfile() const;
+
+    static bool validProfileValues(const QJsonObject &values);
+    bool applyProfile(const QString &expectedRevision, const QJsonObject &values);
+    bool restoreProfile(const QString &expectedRevision);
     QString error() const;
 
     Q_INVOKABLE bool apply(const QString &expectedRevision, const QVariantMap &choice);
@@ -45,10 +51,13 @@ private:
         QString revision = QStringLiteral("defaults");
         QJsonObject overrides;
         std::optional<QJsonObject> previous;
+        std::optional<QJsonObject> previousProfile;
     };
 
     std::optional<State> read() const;
-    bool change(const QString &expectedRevision, const std::optional<QJsonObject> &choice);
+    enum class Change { Apply, Undo, ImportProfile, RestoreProfile };
+    bool change(const QString &expectedRevision, Change mode, const QJsonObject &values = {});
+    void setOverrides(QJsonObject &overrides, const QJsonObject &values) const;
     void reload();
     void reloadScheme();
     void accept(const State &state);

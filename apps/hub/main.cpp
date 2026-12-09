@@ -1,4 +1,5 @@
 #include "appearance.h"
+#include "appearanceprofiles.h"
 #include "desktopservices.h"
 #include "docklayout.h"
 #include "gamingclient.h"
@@ -19,6 +20,7 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("Fluffy Hub"));
+    app.setApplicationVersion(QStringLiteral(FLUFFYOS_VERSION));
     app.setOrganizationName(QStringLiteral("FluffyOS"));
 
     app.setDesktopFileName(QStringLiteral("org.fluffyos.Hub"));
@@ -47,6 +49,7 @@ int main(int argc, char *argv[])
     LibraryClient library;
     GamingReadiness readiness;
     AppearanceSettings appearance;
+    AppearanceProfiles profiles(appearance);
     DockLayout dockLayout;
     MotionSettings motion;
     QQmlApplicationEngine engine;
@@ -59,6 +62,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("initialSection"), page},
         {QStringLiteral("desktopActions"), QVariant::fromValue(&desktopActions)},
         {QStringLiteral("appearance"), QVariant::fromValue(&appearance)},
+        {QStringLiteral("profiles"), QVariant::fromValue(&profiles)},
         {QStringLiteral("motion"), QVariant::fromValue(&motion)},
         {QStringLiteral("dockLayout"), QVariant::fromValue(&dockLayout)},
         {QStringLiteral("gaming"), QVariant::fromValue(&gaming)},

@@ -13,6 +13,7 @@ Kirigami.ApplicationWindow {
     required property string initialSection
     required property var desktopActions
     required property var appearance
+    required property var profiles
     required property var dockLayout
     required property var motion
     required property var gaming
@@ -270,6 +271,7 @@ Kirigami.ApplicationWindow {
         id: settings
         Personalise {
             appearance: window.appearance
+            profiles: window.profiles
             dockLayout: window.dockLayout
             motion: window.motion
             desktopActions: window.desktopActions

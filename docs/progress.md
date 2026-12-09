@@ -34,6 +34,8 @@ Navigation and desktop cards scroll within their Plasma widget bounds when the d
 
 Fluffy High Contrast is available in Plasma Colours and switches FluffyOS cards to opaque surfaces while it is active. The generated KDE scheme passed the checks for 7:1 text and 3:1 focus and selection contrast. In the Plasma VM, both the Hub and the desktop changed live, and returning to Fluffy Neon restored the Ocean preferences with an identical appearance file. At 125% display scale, Personalise brought newly focused off-screen controls into view, and the dock settings opened by keyboard.
 
+The Hub exports a named, data-only appearance profile, previews an import without editing the current settings and applies the selected palette and card groups. Ocean Round Trip carried three colours, a vertical gradient, 82% tint and 22 px corners into a clean configuration. Restore returned that configuration to stock after reopening the Hub. Import and restore also changed the live Hub, Navigation and desktop cards without restarting Plasma. Portability of native layout, wallpaper and motion is still pending.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

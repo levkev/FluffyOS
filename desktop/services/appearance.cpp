@@ -180,6 +180,11 @@ bool AppearanceSettings::canUndo() const
     return m_state.previous.has_value();
 }
 
+bool AppearanceSettings::canRestoreProfile() const
+{
+    return m_state.previousProfile.has_value();
+}
+
 QString AppearanceSettings::error() const
 {
     return m_error;
@@ -200,7 +205,11 @@ std::optional<AppearanceSettings::State> AppearanceSettings::read() const
     const auto revision = settings.value(QStringLiteral("revision")).toString();
     const auto overrides = settings.value(QStringLiteral("overrides"));
     const auto previous = settings.value(QStringLiteral("previous"));
-    if (settings.size() != 5 || (version != QJsonValue(1) && version != QJsonValue(2))
+    const bool hasProfile = version == QJsonValue(3);
+    const auto previousProfile = settings.value(QStringLiteral("previousProfile"));
+    if (settings.size() != (hasProfile ? 6 : 5)
+        || (!hasProfile && version != QJsonValue(1) && version != QJsonValue(2))
+        || (hasProfile && (!previousProfile.isObject() || !validProfileValues(previousProfile.toObject())))
         || preset != QJsonValue(QStringLiteral("fluffy-neon"))
         || QUuid::fromString(revision).isNull() || !overrides.isObject()
         || !validOverrides(overrides.toObject()) || (!previous.isNull() && !previous.isObject())
@@ -208,13 +217,14 @@ std::optional<AppearanceSettings::State> AppearanceSettings::read() const
         return std::nullopt;
     }
     return State{revision, overrides.toObject(),
-                 previous.isObject() ? std::optional(previous.toObject()) : std::nullopt};
+                 previous.isObject() ? std::optional(previous.toObject()) : std::nullopt,
+                 hasProfile ? std::optional(previousProfile.toObject()) : std::nullopt};
 }
 
 void AppearanceSettings::accept(const State &state)
 {
     if (m_state.revision == state.revision && m_state.overrides == state.overrides
-        && m_state.previous == state.previous) {
+        && m_state.previous == state.previous && m_state.previousProfile == state.previousProfile) {
         return;
     }
     m_state = state;
@@ -243,34 +253,54 @@ void AppearanceSettings::reload()
     }
 }
 
+bool AppearanceSettings::validProfileValues(const QJsonObject &values)
+{
+    return !values.isEmpty() && validOverrides(values);
+}
+
 bool AppearanceSettings::apply(const QString &expectedRevision, const QVariantMap &choice)
 {
-    auto overrides = QJsonObject::fromVariantMap(choice);
-    if (overrides.size() != m_defaults.size() || !validOverrides(overrides)) {
+    const auto values = QJsonObject::fromVariantMap(choice);
+    if (values.size() != m_defaults.size() || !validProfileValues(values)) {
         setError(tr("Check the accent colours, gradient direction and card settings."));
         return false;
     }
-    auto iterator = overrides.begin();
-    while (iterator != overrides.end()) {
-        const auto key = iterator.key();
-        const QJsonValue value = isAccent(key) ? QJsonValue(iterator.value().toString().toUpper())
-                                               : QJsonValue(iterator.value());
-        if (value == m_defaults.value(key)) {
-            iterator = overrides.erase(iterator);
-        } else {
-            iterator.value() = value;
-            ++iterator;
-        }
-    }
-    return change(expectedRevision, overrides);
+    return change(expectedRevision, Change::Apply, values);
 }
 
 bool AppearanceSettings::undo(const QString &expectedRevision)
 {
-    return change(expectedRevision, std::nullopt);
+    return change(expectedRevision, Change::Undo);
 }
 
-bool AppearanceSettings::change(const QString &expectedRevision, const std::optional<QJsonObject> &choice)
+bool AppearanceSettings::applyProfile(const QString &expectedRevision, const QJsonObject &values)
+{
+    if (!validProfileValues(values)) {
+        setError(tr("The profile contains unsupported appearance settings."));
+        return false;
+    }
+    return change(expectedRevision, Change::ImportProfile, values);
+}
+
+bool AppearanceSettings::restoreProfile(const QString &expectedRevision)
+{
+    return change(expectedRevision, Change::RestoreProfile);
+}
+
+void AppearanceSettings::setOverrides(QJsonObject &overrides, const QJsonObject &values) const
+{
+    for (auto entry = values.constBegin(); entry != values.constEnd(); ++entry) {
+        const auto key = entry.key();
+        const QJsonValue value = isAccent(key) ? QJsonValue(entry.value().toString().toUpper()) : entry.value();
+        if (value == m_defaults.value(key)) {
+            overrides.remove(key);
+        } else {
+            overrides.insert(key, value);
+        }
+    }
+}
+
+bool AppearanceSettings::change(const QString &expectedRevision, Change mode, const QJsonObject &values)
 {
     setError({});
     if (!QDir().mkpath(m_directory)) {
@@ -295,18 +325,55 @@ bool AppearanceSettings::change(const QString &expectedRevision, const std::opti
         setError(tr("Appearance settings changed in another window. Reload the preview before applying."));
         return false;
     }
-    if ((choice && *choice == stored->overrides) || (!choice && !stored->previous)) {
+    State next = *stored;
+    switch (mode) {
+    case Change::Apply:
+        setOverrides(next.overrides, values);
+        break;
+    case Change::ImportProfile: {
+        setOverrides(next.overrides, values);
+        if (next.overrides != stored->overrides) {
+            QJsonObject snapshot;
+            for (auto entry = values.constBegin(); entry != values.constEnd(); ++entry) {
+                const auto existing = stored->overrides.value(entry.key());
+                snapshot.insert(entry.key(), existing.isUndefined() ? m_defaults.value(entry.key()) : existing);
+            }
+            next.previousProfile = snapshot;
+        }
+        break;
+    }
+    case Change::Undo:
+        if (!stored->previous) {
+            return true;
+        }
+        next.overrides = *stored->previous;
+        next.previous.reset();
+        break;
+    case Change::RestoreProfile:
+        if (!stored->previousProfile) {
+            return true;
+        }
+        setOverrides(next.overrides, *stored->previousProfile);
+        next.previousProfile.reset();
+        break;
+    }
+    if (next.overrides == stored->overrides && next.previousProfile == stored->previousProfile
+        && next.previous == stored->previous) {
         return true;
     }
+    if (mode != Change::Undo && next.overrides != stored->overrides) {
+        next.previous = stored->overrides;
+    }
 
-    const State next{QUuid::createUuid().toString(QUuid::WithoutBraces),
-                     choice ? *choice : *stored->previous,
-                     choice ? std::optional(stored->overrides) : std::nullopt};
-    const QJsonObject data{{QStringLiteral("schemaVersion"), 2},
-                           {QStringLiteral("presetId"), QStringLiteral("fluffy-neon")},
-                           {QStringLiteral("revision"), next.revision},
-                           {QStringLiteral("overrides"), next.overrides},
-                           {QStringLiteral("previous"), next.previous ? QJsonValue(*next.previous) : QJsonValue(QJsonValue::Null)}};
+    next.revision = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QJsonObject data{{QStringLiteral("schemaVersion"), next.previousProfile ? 3 : 2},
+                     {QStringLiteral("presetId"), QStringLiteral("fluffy-neon")},
+                     {QStringLiteral("revision"), next.revision},
+                     {QStringLiteral("overrides"), next.overrides},
+                     {QStringLiteral("previous"), next.previous ? QJsonValue(*next.previous) : QJsonValue(QJsonValue::Null)}};
+    if (next.previousProfile) {
+        data.insert(QStringLiteral("previousProfile"), *next.previousProfile);
+    }
     const auto bytes = QJsonDocument(data).toJson();
     QSaveFile file(m_file);
     if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
