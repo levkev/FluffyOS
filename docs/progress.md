@@ -28,6 +28,8 @@ The Hub also previews and changes the native FluffyOS dock edge and thickness. I
 
 Fluffy Hub now uses Plasma’s session-wide animation preference. In Kubuntu with Plasma 6.6.6, previewing Reduced motion left the preference unset. Applying it moved the native Animations slider to Instant and published reduced motion through the desktop portal without a KWin restart. Undo removed the override and published the restored preference. The tests also cover the exact restoration of a custom speed and preserving concurrent changes from System Settings.
 
+The packaged FluffyOS Focal Image wallpaper type gives each Plasma desktop a local image and an independently adjustable crop. In the VM, a test panorama showed different regions at 1% and 99% horizontal focus. The latter choice survived a Plasma restart and reframed when the virtual output shrank from 1280 × 800 to 800 × 600. The source image hash stayed the same, and the native settings restored the centered Fluffy Neon City image. The smaller output revealed clipped desktop cards. Responsive widget placement and output removal remain separate checks.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

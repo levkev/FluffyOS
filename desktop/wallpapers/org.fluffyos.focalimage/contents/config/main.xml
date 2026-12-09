@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="ImageUrl" type="String">
+            <default></default>
+        </entry>
+        <entry name="FocusX" type="Int">
+            <default>50</default>
+            <min>0</min>
+            <max>100</max>
+        </entry>
+        <entry name="FocusY" type="Int">
+            <default>50</default>
+            <min>0</min>
+            <max>100</max>
+        </entry>
+    </group>
+</kcfg>

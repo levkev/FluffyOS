@@ -42,6 +42,8 @@ Under **Personalise → Dock settings**, preview the dock edge and thickness. Af
 
 Under **Personalise → Motion settings**, preview animation speed, apply Reduced motion or a speed preset, and undo the previous change while the Hub is open. These controls use Plasma’s session-wide animation preference. The **Plasma Animations** button opens System Settings for individual effects.
 
+To change the wallpaper crop, right-click the desktop on the display you want to change, open **Desktop and Wallpaper**, and select **FluffyOS Focal Image**. Choose a local image or the bundled Fluffy Neon City, adjust the focus sliders using the preview, and select **OK**. Use **Center focal point** to reset the crop.
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "org.fluffyos.focalimage",
+        "Name": "FluffyOS Focal Image",
+        "Description": "Crop a static wallpaper around a chosen focal point.",
+        "Icon": "preferences-desktop-wallpaper"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

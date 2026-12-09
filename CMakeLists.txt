@@ -42,6 +42,13 @@ if(BUILD_TESTING)
     target_link_libraries(appearance-test PRIVATE Qt6::Test)
     add_test(NAME appearance-settings COMMAND appearance-test)
 
+    add_executable(wallpaper-crop-test tests/wallpaper-crop-test.cpp)
+    set_target_properties(wallpaper-crop-test PROPERTIES AUTOMOC ON)
+    qt_add_resources(wallpaper-crop-test wallpaper_crop_test PREFIX "/" FILES
+        desktop/wallpapers/org.fluffyos.focalimage/contents/ui/crop.js)
+    target_link_libraries(wallpaper-crop-test PRIVATE Qt6::Test Qt6::Qml)
+    add_test(NAME wallpaper-crop COMMAND wallpaper-crop-test)
+
     add_executable(dock-layout-test tests/dock-layout-test.cpp)
     set_target_properties(dock-layout-test PROPERTIES AUTOMOC ON)
     qt_add_resources(dock-layout-test dock_layout_test PREFIX "/" FILES apps/hub/dock-layout.js)
@@ -87,3 +94,5 @@ install(FILES assets/brand/FluffyOS.png
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/org.fluffyos.identity/contents/images")
 install(DIRECTORY desktop/wallpapers/FluffyNeonCity
     DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
+install(DIRECTORY desktop/wallpapers/org.fluffyos.focalimage
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/wallpapers")
