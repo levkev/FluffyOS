@@ -16,7 +16,8 @@
 | Full appearance controls | Palette, material, layout, artwork and profile controls are exercised on their supported surfaces | Pending |
 | Launcher setup | Native Steam bootstrap opens and downloads the client. Heroic 2.22.4 and Bottles 67.11 open from the packaged Hub in the Kubuntu test guest. Missing Flatpaks show Setup needed. | Passed |
 | Gaming | Native and Proton game launches, graphics readiness, real library entries and effective GameMode state are verified | Pending |
-| Windows apps | Known supported portable and installed apps launch from Dolphin and relaunch, with narrow permissions and safe handling of filenames and errors | Pending |
+| Windows file opening | On Kubuntu 26.04.1 with Bottles 67.11, Dolphin opens the packaged Bridge for the test EXE and MSI. Both use temporary read-only file access, and both desktop entries relaunch in their existing bottles. The portable entry keeps working after the original download is moved. | Passed for both fixtures |
+| Windows application management | Test interrupted job recovery, repair and uninstall, multi-file permissions, and store-owner routing | Pending |
 | Updates and recovery | Package update preserves user data, removal and reset return to a usable desktop | Pending |
 | Accessibility | Keyboard navigation, enlarged text, high contrast and English/German layouts are checked | Pending |
 | ISO | Verified live image boots, installs to a disposable disk and reboots from that disk | Pending |

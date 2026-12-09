@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Fluffy Bridge
+Comment=Open a standalone Windows application with Bottles
+Exec=fluffy-bridge -- %f
+Icon=org.fluffyos.Hub
+Categories=Utility;
+MimeType=application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-dos-executable;
+Terminal=false

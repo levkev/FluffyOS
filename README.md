@@ -41,3 +41,5 @@ Use Fluffy Hub’s **Personalise** tab to preview the three accents and the card
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.
+
+See [Open standalone Windows applications](docs/windows-apps.md) for Fluffy Bridge.

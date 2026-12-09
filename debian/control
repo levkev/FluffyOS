@@ -4,6 +4,7 @@ Priority: optional
 Maintainer: FluffyOS project <packaging@fluffyos.invalid>
 Build-Depends: debhelper-compat (= 13),
  cmake,
+ file,
  ninja-build,
  python3,
  qt6-base-dev,
@@ -51,6 +52,15 @@ Description: original Fluffy Neon desktop wallpapers
 Package: fluffyos-desktop
 Architecture: all
 Depends: ${misc:Depends}, fluffyos-hub, fluffyos-plasma-theme,
- fluffyos-desktop-widgets, fluffyos-branding, fluffyos-wallpapers
+ fluffyos-desktop-widgets, fluffyos-branding, fluffyos-wallpapers, fluffyos-bridge
 Description: install the FluffyOS desktop components
- Installs Fluffy Hub, the Plasma theme, desktop widgets, branding and wallpaper.
+ Installs Fluffy Hub, Fluffy Bridge, the Plasma theme, desktop widgets,
+ branding and wallpaper.
+
+Package: fluffyos-bridge
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, file, flatpak
+Recommends: fluffyos-branding
+Description: standalone Windows application assistant for FluffyOS
+ Recognises Windows executables and installers and opens them with Bottles
+ using the Flatpak document portal. Bottles is installed separately.

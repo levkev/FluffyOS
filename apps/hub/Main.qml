@@ -137,6 +137,10 @@ Kirigami.ApplicationWindow {
                 text: qsTr("Browse applications in Discover")
                 onClicked: desktopActions.activate("discover")
             }
+            Controls.Button {
+                text: qsTr("Windows applications in Fluffy Bridge")
+                onClicked: desktopActions.activate("bridge")
+            }
             Item { Layout.fillHeight: true }
         }
     }
