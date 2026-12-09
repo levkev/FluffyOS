@@ -32,6 +32,14 @@
   ],
   "source": "Project owner",
   "redistributionReview": "Pending before inclusion in release packages",
+  "productionArtwork": [
+    {
+      "path": "desktop/wallpapers/FluffyNeonCity/contents/images/1672x941.png",
+      "role": "Fluffy Neon default wallpaper",
+      "sha256": "aca3a72a60f8bb59fb0ee18de66afa1c57f0871843a7a98d1421446254795e0d",
+      "provenance": "docs/design/fluffy-neon-city.md"
+    }
+  ],
   "missingReferences": [
     {
       "role": "Standalone terminal concept",

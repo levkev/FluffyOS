@@ -22,14 +22,18 @@ Check the proposed solid-background contrast with `python3 tools/check-palette.p
 
 ## Build local Debian packages
 
-In the Kubuntu development guest, install `debhelper` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the palette contrast check and writes the Hub, Plasma theme, and desktop widget packages to the parent directory.
+In the Kubuntu development guest, install `debhelper` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the appearance and palette checks and writes the Debian packages to the parent directory. From that directory, install the local desktop metapackage with its matching component packages.
 
-In a disposable Plasma session with those packages installed, apply the default dock, status panel, and desktop widgets with:
+```sh
+sudo apt install ./fluffyos-*.deb
+```
+
+In the disposable Plasma session, apply Fluffy Neon with its wallpaper, branding, dock, status panel and desktop widgets. The layout reset replaces the current Plasma panels and desktop widget arrangement.
 
 ```sh
 plasma-apply-lookandfeel -a org.fluffyos.neon --resetLayout
 ```
 
-The desktop widget context menu opens the native Plasma settings for card visibility and order. Use desktop Edit Mode to reposition the widget. In the test session, run `sh tools/smoke-desktop-widgets.sh` after applying the layout to check both containments and the five Hub routes.
+The desktop widget context menu opens the native Plasma settings for card visibility and order. Use desktop Edit Mode to reposition the widget. In the test session, run `sh tools/smoke-desktop-widgets.sh` after applying the layout to check the navigation, cards and five Hub routes. With the default layout and wallpaper still in place on a screen of at least 1200 × 700, add `--default-neon` to also check the wallpaper, identity widget and native panels.
 
 Use Fluffy Hub’s **Personalise** tab to preview the three accents and the card material. **Apply** updates the Hub and FluffyOS desktop cards, and **Undo last apply** restores the preceding choices. The underlying KDE appearance remains managed through System Settings.

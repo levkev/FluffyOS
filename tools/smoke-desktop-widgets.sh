@@ -16,6 +16,32 @@ if [ "$widget_status" != "present" ]; then
     exit 1
 fi
 
+if [ "${1:-}" = "--default-neon" ]; then
+    theme=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
+    defaults=$(kreadconfig6 --file /usr/share/plasma/look-and-feel/org.fluffyos.neon/contents/defaults --group Wallpaper --key Image)
+    layout_status=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+        const desktop = desktopsForActivity(currentActivity()).find(item => item.screen === 0);
+        desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+        const image = desktop.readConfig("Image", "");
+        const identity = desktop.widgets().some(widget => widget.type === "org.fluffyos.identity");
+        const dock = panels().some(panel => panel.location === "bottom"
+            && panel.widgets().some(widget => widget.type === "org.kde.plasma.icontasks"));
+        const status = panels().some(panel => {
+            const widgets = panel.widgets().map(widget => widget.type);
+            return panel.location === "top" && widgets.includes("org.kde.plasma.systemtray")
+                && widgets.includes("org.kde.plasma.digitalclock");
+        });
+        print((image === "" || image.includes("FluffyNeonCity")) && identity && dock && status ? "present" : "missing");
+    ')
+    if [ "$theme" != "org.fluffyos.neon" ] || [ "$defaults" != "FluffyNeonCity" ] \
+        || [ "$layout_status" != "present" ] \
+        || [ ! -s /usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png ] \
+        || [ ! -s /usr/share/pixmaps/org.fluffyos.Hub.png ]; then
+        printf '%s\n' 'The default Fluffy Neon wallpaper, identity, dock or status panel is missing.' >&2
+        exit 1
+    fi
+fi
+
 for section in home games tools settings help; do
     QT_QPA_PLATFORM=wayland fluffy-hub --page "$section" --smoke-test
 done

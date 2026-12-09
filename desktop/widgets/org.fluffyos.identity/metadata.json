@@ -1,0 +1,10 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "org.fluffyos.identity",
+    "Name": "FluffyOS Identity",
+    "Description": "The FluffyOS wolf-and-star mark and wordmark.",
+    "Category": "Appearance"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

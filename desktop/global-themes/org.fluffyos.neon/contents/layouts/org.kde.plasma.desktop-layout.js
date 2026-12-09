@@ -32,9 +32,14 @@ if (desktop) {
     const compact = area.width < 1400 || area.height < 850;
     const navigationWidth = compact ? 214 : 232;
     const navigationHeight = 350;
-    desktop.addWidget("org.fluffyos.navigation", margin,
-        Math.max(64, Math.round((area.height - navigationHeight) / 2)),
+    const navigationTop = Math.max(64, Math.round((area.height - navigationHeight) / 2));
+    desktop.addWidget("org.fluffyos.navigation", margin, navigationTop,
         navigationWidth, navigationHeight);
+
+    if (area.width >= 1200 && area.height >= 700) {
+        desktop.addWidget("org.fluffyos.identity", margin, navigationTop - 78,
+            navigationWidth, 64);
+    }
 
     if (area.width >= 1000 && area.height >= 700) {
         const cardsWidth = compact ? 270 : 310;

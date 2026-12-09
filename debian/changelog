@@ -1,3 +1,10 @@
+fluffyos (0.1.0~dev6) UNRELEASED; urgency=medium
+
+  * Package the Fluffy Neon city wallpaper and the removable desktop lockup.
+  * Add a metapackage for the FluffyOS desktop components.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Wed, 09 Dec 2026 22:47:12 +0100
+
 fluffyos (0.1.0~dev5) UNRELEASED; urgency=medium
 
   * Preview, apply and undo FluffyOS accents and card material.

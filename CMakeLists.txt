@@ -39,3 +39,10 @@ install(DIRECTORY desktop/global-themes/org.fluffyos.neon
 
 install(DIRECTORY desktop/widgets/org.fluffyos.navigation desktop/widgets/org.fluffyos.desktopcards
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids")
+
+install(DIRECTORY desktop/widgets/org.fluffyos.identity
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids")
+install(FILES assets/brand/FluffyOS.png
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/org.fluffyos.identity/contents/images")
+install(DIRECTORY desktop/wallpapers/FluffyNeonCity
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
