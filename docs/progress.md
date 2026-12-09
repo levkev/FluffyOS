@@ -24,6 +24,8 @@ A Steam-owned game and its mod workflow need a signed-in Steam library for verif
 
 Fluffy Hub previews four gradient directions or a flat accent, two alternate palettes, and adjustable card opacity and corner radius. Apply updates Fluffy Hub and the desktop cards in the running session. Palette and card resets are independent. A package upgrade from dev12 to dev13 preserved the existing appearance file. In the Kubuntu VM, Ocean with a bottom-to-top gradient, 82% tint and 24 px corners updated all owned cards live, persisted through reopening the Hub and could be restored with Undo. Ember with solid cards and the gradient off applied live, and the same controls restored Fluffy Neon.
 
+The Hub also previews and changes the native FluffyOS dock edge and thickness. In the Kubuntu VM, the 67 px right-edge dock reverted to the bottom at 54 px when the 15-second confirmation expired. A confirmed 73 px bottom dock survived a Plasma restart, and Undo restored the original thickness. The status panel kept its top edge, thickness and widgets.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

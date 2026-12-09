@@ -1,5 +1,6 @@
 #include "appearance.h"
 #include "desktopservices.h"
+#include "docklayout.h"
 #include "gamingclient.h"
 #include "libraryclient.h"
 #include "readiness.h"
@@ -45,6 +46,7 @@ int main(int argc, char *argv[])
     LibraryClient library;
     GamingReadiness readiness;
     AppearanceSettings appearance;
+    DockLayout dockLayout;
     QQmlApplicationEngine engine;
     const QString platform = QGuiApplication::platformName();
     engine.setInitialProperties({
@@ -55,6 +57,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("initialSection"), page},
         {QStringLiteral("desktopActions"), QVariant::fromValue(&desktopActions)},
         {QStringLiteral("appearance"), QVariant::fromValue(&appearance)},
+        {QStringLiteral("dockLayout"), QVariant::fromValue(&dockLayout)},
         {QStringLiteral("gaming"), QVariant::fromValue(&gaming)},
         {QStringLiteral("library"), QVariant::fromValue(&library)},
         {QStringLiteral("openLibrary"), openLibrary},

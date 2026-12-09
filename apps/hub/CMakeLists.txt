@@ -4,7 +4,8 @@ project(FluffyHub VERSION 0.1.0 LANGUAGES CXX)
 find_package(Qt6 6.6 REQUIRED COMPONENTS Quick DBus Concurrent)
 qt_standard_project_setup(REQUIRES 6.6)
 
-qt_add_executable(fluffy-hub main.cpp readiness.cpp readiness.h)
+qt_add_executable(fluffy-hub main.cpp docklayout.cpp docklayout.h readiness.cpp readiness.h)
+qt_add_resources(fluffy-hub dock_layout PREFIX "/fluffyos" FILES dock-layout.js)
 include(../../desktop/services/Appearance.cmake)
 target_fluffyos_appearance(fluffy-hub)
 set_source_files_properties(../../desktop/services/CardSurface.qml PROPERTIES QT_RESOURCE_ALIAS CardSurface.qml)
@@ -12,7 +13,7 @@ set_source_files_properties(../../desktop/services/GamingModeControl.qml PROPERT
 set_source_files_properties(../../desktop/services/GameLibraryView.qml PROPERTIES QT_RESOURCE_ALIAS GameLibraryView.qml)
 qt_add_qml_module(fluffy-hub
     URI FluffyOS.Hub
-    QML_FILES Main.qml Personalise.qml AccentGradient.qml ../../desktop/services/CardSurface.qml
+    QML_FILES Main.qml Personalise.qml AccentGradient.qml DockEditor.qml ../../desktop/services/CardSurface.qml
         ../../desktop/services/GamingModeControl.qml
         ../../desktop/services/GameLibraryView.qml
 )

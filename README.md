@@ -38,6 +38,8 @@ The desktop widget context menu opens the native Plasma settings for card visibi
 
 In Fluffy Hub, open **Personalise** to preview three accents, gradient direction, card material, tinted opacity and corner radius. The Ocean and Ember palettes leave card settings in place. **Reset palette** and **Reset cards** restore their own defaults in the preview. **Apply** updates the Hub and FluffyOS desktop cards, and **Undo last apply** restores the preceding appearance. Use KDE System Settings for the rest of the desktop.
 
+Under **Personalise → Dock settings**, preview the dock edge and thickness. After applying, choose **Keep change** within 15 seconds or the dock reverts. **Undo last apply** restores the prior dock settings while the Hub is open. For pins and widget positioning, use Plasma Edit Mode.
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

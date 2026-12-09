@@ -4,6 +4,8 @@ dock.alignment = "center";
 dock.lengthMode = "fit";
 dock.floating = true;
 dock.height = Math.round(gridUnit * 3);
+dock.currentConfigGroup = ["FluffyOS"];
+dock.writeConfig("role", "dock");
 
 dock.addWidget("org.kde.plasma.kickoff");
 const tasks = dock.addWidget("org.kde.plasma.icontasks");

@@ -25,13 +25,19 @@ add_custom_target(fluffy-neon-colors ALL DEPENDS "${colors}")
 install(FILES "${colors}" DESTINATION "${CMAKE_INSTALL_DATADIR}/color-schemes")
 
 if(BUILD_TESTING)
-    find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus)
+    find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml)
     add_executable(appearance-test tests/appearance-test.cpp)
     set_target_properties(appearance-test PROPERTIES AUTOMOC ON)
     include(desktop/services/Appearance.cmake)
     target_fluffyos_appearance(appearance-test)
     target_link_libraries(appearance-test PRIVATE Qt6::Test)
     add_test(NAME appearance-settings COMMAND appearance-test)
+
+    add_executable(dock-layout-test tests/dock-layout-test.cpp)
+    set_target_properties(dock-layout-test PROPERTIES AUTOMOC ON)
+    qt_add_resources(dock-layout-test dock_layout_test PREFIX "/" FILES apps/hub/dock-layout.js)
+    target_link_libraries(dock-layout-test PRIVATE Qt6::Test Qt6::Qml)
+    add_test(NAME dock-layout COMMAND dock-layout-test)
 
     add_executable(desktop-services-test tests/desktop-services-test.cpp
         desktop/services/desktopservices.cpp desktop/services/desktopservices.h)

@@ -13,6 +13,7 @@ Kirigami.ApplicationWindow {
     required property string initialSection
     required property var desktopActions
     required property var appearance
+    required property var dockLayout
     required property var gaming
     required property var library
     required property bool openLibrary
@@ -22,6 +23,12 @@ Kirigami.ApplicationWindow {
     width: 700
     height: 460
     visible: true
+    onClosing: close => {
+        if (dockLayout.pending || dockLayout.busy) {
+            close.accepted = false;
+        }
+    }
+
     Component.onCompleted: {
         if (openLibrary)
             libraryDialog.open()
@@ -262,6 +269,7 @@ Kirigami.ApplicationWindow {
         id: settings
         Personalise {
             appearance: window.appearance
+            dockLayout: window.dockLayout
             desktopActions: window.desktopActions
         }
     }

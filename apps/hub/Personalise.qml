@@ -8,6 +8,7 @@ ColumnLayout {
     id: editor
 
     required property var appearance
+    required property var dockLayout
     required property var desktopActions
 
     property var appliedChoice: ({})
@@ -63,6 +64,11 @@ ColumnLayout {
                 editor.loadApplied();
             }
         }
+    }
+
+    DockEditor {
+        id: dockEditor
+        layout: editor.dockLayout
     }
 
     property ColorDialog picker: ColorDialog {
@@ -238,6 +244,11 @@ ColumnLayout {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: qsTr("Applies to Fluffy Hub and the desktop cards.")
+            }
+
+            Controls.Button {
+                text: qsTr("Dock settings")
+                onClicked: dockEditor.open()
             }
 
             Controls.Button {
