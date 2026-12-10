@@ -7,7 +7,9 @@ import org.kde.plasma.plasmoid
 import FluffyOS.Desktop 1.0
 
 PlasmoidItem {
+    id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
+    readonly property bool layoutHidden: String(Plasmoid.configuration.layoutHidden) === "true"
     implicitWidth: 224
     implicitHeight: content.implicitHeight + 2 * Kirigami.Units.largeSpacing
 
@@ -16,6 +18,7 @@ PlasmoidItem {
     AppearanceSettings { id: appearance }
 
     CardSurface {
+        visible: !root.layoutHidden
         anchors.fill: parent
         accent: appearance.effective.primary
         choice: appearance.effective
@@ -23,6 +26,7 @@ PlasmoidItem {
 
     WidgetViewport {
         id: viewport
+        visible: !root.layoutHidden
         anchors.fill: parent
         anchors.margins: Kirigami.Units.largeSpacing
         contentHeight: content.implicitHeight

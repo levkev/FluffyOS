@@ -20,6 +20,26 @@
             <translation>Diese Darstellungsvorlage ist nicht verfügbar.</translation>
         </message>
         <message>
+            <source>This layout is unavailable for the current Plasma panels.</source>
+            <translation>Dieses Layout ist für die aktuellen Plasma-Leisten nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>This layout is already in use.</source>
+            <translation>Dieses Layout wird bereits verwendet.</translation>
+        </message>
+        <message>
+            <source>Confirm within 15 seconds or the previous layout will return.</source>
+            <translation>Bestätigen Sie innerhalb von 15 Sekunden, sonst wird das vorherige Layout wiederhergestellt.</translation>
+        </message>
+        <message>
+            <source>Layout saved.</source>
+            <translation>Layout gespeichert.</translation>
+        </message>
+        <message>
+            <source>Previous layout restored.</source>
+            <translation>Vorheriges Layout wiederhergestellt.</translation>
+        </message>
+        <message>
             <source>Enter a profile name of 1 to 64 characters.</source>
             <translation>Geben Sie einen Profilnamen mit 1 bis 64 Zeichen ein.</translation>
         </message>
@@ -930,6 +950,69 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
         </message>
     </context>
     <context>
+        <name>LayoutEditor</name>
+        <message>
+            <source>Desktop layout</source>
+            <translation>Desktop-Layout</translation>
+        </message>
+        <message>
+            <source>Layout preset</source>
+            <translation>Layout-Vorlage</translation>
+        </message>
+        <message>
+            <source>Fluffy Desktop</source>
+            <translation>Fluffy Desktop</translation>
+        </message>
+        <message>
+            <source>Classic</source>
+            <translation>Klassisch</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>Studio</translation>
+        </message>
+        <message>
+            <source>Minimal</source>
+            <translation>Minimal</translation>
+        </message>
+        <message>
+            <source>Centred dock, top-right status panel and FluffyOS desktop widgets.</source>
+            <translation>Zentriertes Dock, Statusleiste oben rechts und FluffyOS-Miniprogramme auf dem Desktop.</translation>
+        </message>
+        <message>
+            <source>Bottom taskbar with the launcher, tasks, system tray and clock.</source>
+            <translation>Untere Leiste mit Anwendungsstarter, Fensterliste, Systemabschnitt und Uhr.</translation>
+        </message>
+        <message>
+            <source>Compact top bar with the tray, clock and desktop switcher. The dock stays at the bottom.</source>
+            <translation>Kompakte obere Leiste mit Systemabschnitt, Uhr und Arbeitsflächen-Umschalter. Das Dock bleibt unten.</translation>
+        </message>
+        <message>
+            <source>Dock and status panel only. Choose Fluffy Desktop to show the desktop widgets again.</source>
+            <translation>Nur Dock und Statusleiste. Wählen Sie Fluffy Desktop, um die Miniprogramme wieder einzublenden.</translation>
+        </message>
+        <message>
+            <source>Show FluffyOS desktop widgets</source>
+            <translation>FluffyOS-Miniprogramme anzeigen</translation>
+        </message>
+        <message>
+            <source>Try layout</source>
+            <translation>Layout ausprobieren</translation>
+        </message>
+        <message>
+            <source>Keep changes</source>
+            <translation>Änderungen behalten</translation>
+        </message>
+        <message>
+            <source>Revert now</source>
+            <translation>Jetzt zurücksetzen</translation>
+        </message>
+        <message>
+            <source>Restore previous layout</source>
+            <translation>Vorheriges Layout wiederherstellen</translation>
+        </message>
+    </context>
+    <context>
         <name>LibraryClient</name>
         <message>
             <source>Game library disconnected.</source>
@@ -1339,6 +1422,10 @@ Anzeigeplattform: %5
         <message>
             <source>Appearance profiles</source>
             <translation>Erscheinungsprofile</translation>
+        </message>
+        <message>
+            <source>Desktop layout</source>
+            <translation>Desktop-Layout</translation>
         </message>
         <message>
             <source>Primary accent</source>

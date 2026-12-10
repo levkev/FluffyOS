@@ -40,6 +40,8 @@ In Fluffy Hub, open **Personalise** to preview three accents, gradient direction
 
 Under **Personalise → Dock settings**, preview the dock edge and thickness. After applying, choose **Keep change** within 15 seconds or the dock reverts. **Undo last apply** restores the prior dock settings while the Hub is open. For pins and widget positioning, use Plasma Edit Mode.
 
+Under **Personalise → Desktop layout**, preview Fluffy Desktop, Classic, Studio or Minimal. Classic aligns the launcher and tasks with the tray and clock along the bottom, with optional desktop widgets. Studio adds a workspace switcher to the compact top bar. Minimal hides the FluffyOS desktop widgets. Choose **Try layout**, then **Keep changes** within 15 seconds. **Restore previous layout** brings back the saved arrangement. Reopening the Hub recovers an interrupted trial.
+
 Under **Personalise → Motion settings**, preview animation speed, apply Reduced motion or a speed preset, and undo the previous change while the Hub is open. These controls use Plasma’s session-wide animation preference. The **Plasma Animations** button opens System Settings for individual effects.
 
 To change the wallpaper crop, right-click the desktop on the display you want to change, open **Desktop and Wallpaper**, and select **FluffyOS Focal Image**. Choose a local image or the bundled Fluffy Neon City, adjust the focus sliders using the preview, and select **OK**. Use **Center focal point** to reset the crop.

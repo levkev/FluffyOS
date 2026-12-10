@@ -10,6 +10,7 @@ PlasmoidItem {
     id: root
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
+    readonly property bool layoutHidden: String(Plasmoid.configuration.layoutHidden) === "true"
     readonly property bool showSystem: String(Plasmoid.configuration.showSystem) !== "false"
     readonly property bool showGames: String(Plasmoid.configuration.showGames) !== "false"
     readonly property bool showHelp: String(Plasmoid.configuration.showHelp) !== "false"
@@ -28,18 +29,19 @@ PlasmoidItem {
 
     PercentSensor {
         id: cpu
-        enabled: root.visible && root.showSystem
+        enabled: root.visible && !root.layoutHidden && root.showSystem
         sensorId: "cpu/all/usage"
     }
 
     PercentSensor {
         id: ram
-        enabled: root.visible && root.showSystem
+        enabled: root.visible && !root.layoutHidden && root.showSystem
         sensorId: "memory/physical/usedPercent"
     }
 
     WidgetViewport {
         id: viewport
+        visible: !root.layoutHidden
         anchors.fill: parent
         contentHeight: cards.implicitHeight
 
@@ -53,7 +55,7 @@ PlasmoidItem {
                 delegate: Loader {
                     required property string modelData
                     Layout.fillWidth: true
-                    active: ({system: root.showSystem, games: root.showGames, help: root.showHelp})[modelData]
+                    active: !root.layoutHidden && ({system: root.showSystem, games: root.showGames, help: root.showHelp})[modelData]
                     visible: active
                     Layout.preferredHeight: item ? item.implicitHeight : 0
                     sourceComponent: ({system: systemComponent, games: gamesComponent, help: helpComponent})[modelData]

@@ -28,6 +28,7 @@ const QStringList cardKeys{QStringLiteral("material"), QStringLiteral("cardOpaci
 const QString tint = QStringLiteral("cardTint");
 const QString systemTint = QStringLiteral("system");
 const QString wallpaper = QStringLiteral("wallpaper");
+const QString layout = QStringLiteral("layout");
 const QString artwork = QStringLiteral("artwork");
 const QString preset = QStringLiteral("fluffy-neon");
 
@@ -100,6 +101,9 @@ AppearanceProfiles::AppearanceProfiles(AppearanceSettings &appearance, NativePro
     m_confirmation.setSingleShot(true);
     m_confirmation.setInterval(15000);
     connect(&m_confirmation, &QTimer::timeout, this, [this] { restore(m_appearance.revision()); });
+    if (m_native && canRestoreLayout() && checkpoint().value(QStringLiteral("pending")).toBool()) {
+        QTimer::singleShot(0, this, [this] { restore(m_appearance.revision()); });
+    }
 }
 
 QVariantMap AppearanceProfiles::nativePreview() const
@@ -124,6 +128,11 @@ QStringList AppearanceProfiles::availableNativeGroups() const
 bool AppearanceProfiles::canRestore() const
 {
     return m_appearance.canRestoreProfile() || (m_native && QFile::exists(m_checkpointPath));
+}
+
+bool AppearanceProfiles::canRestoreLayout() const
+{
+    return m_native && checkpoint().value(QStringLiteral("after")).toObject().contains(layout);
 }
 
 bool AppearanceProfiles::pending() const
@@ -241,6 +250,37 @@ bool AppearanceProfiles::loadPreset(const QString &identifier)
     }
     stage(name, palette, cards, native);
     return true;
+}
+
+bool AppearanceProfiles::loadLayout(const QString &identifier, bool showClassicWidgets)
+{
+    if (pending()) {
+        return false;
+    }
+    clear();
+    const auto before = m_native ? m_native->read().value(layout).toObject() : QJsonObject();
+    const auto choice = NativeProfileSettings::layoutChoice(before, identifier, showClassicWidgets);
+    if (choice.isEmpty()) {
+        return fail(tr("This layout is unavailable for the current Plasma panels."));
+    }
+    m_name = identifier;
+    m_revision = m_appearance.revision();
+    m_nativePreview = {{layout, choice}};
+    m_nativeBefore = {{layout, before}};
+    finish({});
+    return true;
+}
+
+bool AppearanceProfiles::applyLayout()
+{
+    if (!m_nativePreview.contains(layout)) {
+        return false;
+    }
+    if (m_nativePreview.value(layout) == m_nativeBefore.value(layout)) {
+        finish(tr("This layout is already in use."));
+        return true;
+    }
+    return apply(false, false, {layout});
 }
 
 void AppearanceProfiles::stage(const QString &name, const QJsonObject &palette, const QJsonObject &cards,
@@ -368,8 +408,8 @@ bool AppearanceProfiles::applyNative(const QJsonObject &values, const QJsonObjec
     }
     if (!m_native->change(before, after)) {
         const auto error = m_native->error();
-        if (m_native->change(after, before)) {
-            writeCheckpoint(previous);
+        if ((!m_native->needsRollback() || m_native->change(after, before)) && !writeCheckpoint(previous)) {
+            return fail(tr("The profile recovery checkpoint could not be saved."));
         }
         return fail(error);
     }
@@ -380,7 +420,8 @@ bool AppearanceProfiles::applyNative(const QJsonObject &values, const QJsonObjec
         return fail(m_appearance.error());
     }
 
-    const bool waitForConfirmation = after.value(QStringLiteral("dock")) != before.value(QStringLiteral("dock"));
+    const bool waitForConfirmation = after.value(QStringLiteral("dock")) != before.value(QStringLiteral("dock"))
+        || after.value(layout) != before.value(layout);
     state.insert(QStringLiteral("appearance"), !values.isEmpty() && m_appearance.revision() != m_revision);
     state.insert(QStringLiteral("pending"), waitForConfirmation);
     if (!writeCheckpoint(state)) {
@@ -432,8 +473,12 @@ bool AppearanceProfiles::apply(bool importPalette, bool importCards, const QStri
         }
     }
     clear();
-    finish(pending() ? tr("Keep these changes within 15 seconds or the previous profile will return.")
-                     : tr("Profile applied."));
+    if (pending()) {
+        finish(selected.contains(layout) ? tr("Confirm within 15 seconds or the previous layout will return.")
+                                         : tr("Keep these changes within 15 seconds or the previous profile will return."));
+    } else {
+        finish(tr("Profile applied."));
+    }
     return true;
 }
 
@@ -453,12 +498,13 @@ void AppearanceProfiles::keep()
         return;
     }
     m_confirmation.stop();
-    finish(tr("Profile applied."));
+    finish(state.value(QStringLiteral("after")).toObject().contains(layout) ? tr("Layout saved.") : tr("Profile applied."));
 }
 
 bool AppearanceProfiles::restore(const QString &expectedRevision)
 {
     m_confirmation.stop();
+    bool restoringLayout = false;
     if (m_native && QFile::exists(m_checkpointPath)) {
         QLockFile lock(m_checkpointPath + QStringLiteral(".lock"));
         if (!lock.tryLock(0)) {
@@ -470,6 +516,7 @@ bool AppearanceProfiles::restore(const QString &expectedRevision)
         }
         const auto before = state.value(QStringLiteral("before")).toObject();
         const auto after = state.value(QStringLiteral("after")).toObject();
+        restoringLayout = after.contains(layout);
         if (!m_native->change(after, before)) {
             return fail(m_native->error());
         }
@@ -489,6 +536,6 @@ bool AppearanceProfiles::restore(const QString &expectedRevision)
         }
     }
     clear();
-    finish(tr("Previous profile restored."));
+    finish(restoringLayout ? tr("Previous layout restored.") : tr("Previous profile restored."));
     return true;
 }

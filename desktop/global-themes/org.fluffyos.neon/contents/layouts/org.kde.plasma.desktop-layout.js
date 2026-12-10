@@ -22,6 +22,8 @@ status.alignment = "right";
 status.lengthMode = "fit";
 status.floating = true;
 status.height = Math.round(gridUnit * 2);
+status.currentConfigGroup = ["FluffyOS"];
+status.writeConfig("role", "status");
 
 status.addWidget("org.kde.plasma.systemtray");
 status.addWidget("org.kde.plasma.digitalclock");

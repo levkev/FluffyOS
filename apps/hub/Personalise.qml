@@ -74,6 +74,12 @@ ColumnLayout {
         layout: editor.dockLayout
     }
 
+    LayoutEditor {
+        id: layoutEditor
+        appearance: editor.appearance
+        profiles: editor.profiles
+    }
+
     MotionEditor {
         id: motionEditor
         motion: editor.motion
@@ -155,6 +161,12 @@ ColumnLayout {
             Controls.Button {
                 text: qsTr("Appearance profiles")
                 onClicked: profileEditor.open()
+            }
+
+            Controls.Button {
+                text: qsTr("Desktop layout")
+                enabled: !editor.dockLayout.busy && !editor.dockLayout.pending
+                onClicked: layoutEditor.open()
             }
 
             ColumnLayout {

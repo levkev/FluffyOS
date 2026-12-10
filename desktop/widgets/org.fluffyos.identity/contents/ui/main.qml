@@ -11,6 +11,7 @@ PlasmoidItem {
     implicitHeight: 64
 
     RowLayout {
+        visible: String(Plasmoid.configuration.layoutHidden) !== "true"
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.largeSpacing

@@ -1,4 +1,4 @@
-(function (dockControl, request) {
+(function (dockControl, request, layoutControl) {
     const focal = "org.fluffyos.focalimage";
     const readDesktop = () => desktopsForActivity(currentActivity()).find(desktop => desktop.screen === 0);
     const readCards = desktop => {
@@ -28,6 +28,7 @@
     };
     const desktop = readDesktop();
     const cardWidget = readCards(desktop);
+    const layout = layoutControl ? layoutControl(dockControl, desktop) : {};
     const snapshot = () => {
         const result = {};
         const dock = dockControl({});
@@ -40,10 +41,13 @@
         if (desktop) {
             result.wallpaper = readWallpaper(desktop);
         }
+        const panels = layout.read ? layout.read() : undefined;
+        if (panels) result.layout = panels;
         return result;
     };
-    const equals = (a, b) => a && b && Object.keys(a).length === Object.keys(b).length
-        && Object.keys(a).every(key => a[key] === b[key]);
+    const equals = (a, b) => a === b || (a && b && typeof a === "object" && typeof b === "object"
+        && Object.keys(a).length === Object.keys(b).length
+        && Object.keys(a).every(key => Object.prototype.hasOwnProperty.call(b, key) && equals(a[key], b[key])));
     const matches = (values, expected) => Object.keys(expected).every(key => equals(values[key], expected[key]));
 
     const initial = snapshot();
@@ -80,6 +84,9 @@
     if (request.choice.dock) {
         const apply = value => dockControl({expected: dockControl({}).current, choice: value});
         stages.push({group: "dock", apply});
+    }
+    if (request.choice.layout && layout.apply) {
+        stages.push({group: "layout", apply: layout.apply});
     }
     const applied = [];
     for (const stage of stages) {

@@ -19,6 +19,7 @@ class AppearanceProfiles : public QObject
     Q_PROPERTY(QUrl wallpaperPreview READ wallpaperPreview NOTIFY changed)
     Q_PROPERTY(QStringList availableNativeGroups READ availableNativeGroups NOTIFY changed)
     Q_PROPERTY(bool canRestore READ canRestore NOTIFY changed)
+    Q_PROPERTY(bool canRestoreLayout READ canRestoreLayout NOTIFY changed)
     Q_PROPERTY(bool pending READ pending NOTIFY changed)
     Q_PROPERTY(QString name READ name NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
@@ -33,6 +34,7 @@ public:
     QUrl wallpaperPreview() const;
     QStringList availableNativeGroups() const;
     bool canRestore() const;
+    bool canRestoreLayout() const;
     bool pending() const;
     QString name() const;
     QString message() const;
@@ -40,6 +42,8 @@ public:
 
     Q_INVOKABLE bool load(const QUrl &url);
     Q_INVOKABLE bool loadPreset(const QString &identifier);
+    Q_INVOKABLE bool loadLayout(const QString &identifier, bool showClassicWidgets);
+    Q_INVOKABLE bool applyLayout();
     Q_INVOKABLE bool save(const QUrl &url, const QString &name, bool includeNative = false);
     Q_INVOKABLE bool apply(bool importPalette, bool importCards, const QStringList &nativeGroups = {});
     Q_INVOKABLE bool restore(const QString &expectedRevision);

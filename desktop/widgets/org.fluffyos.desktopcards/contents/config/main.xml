@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
     <group name="General">
+        <entry name="layoutHidden" type="Bool"><default>false</default></entry>
         <entry name="showSystem" type="Bool"><default>true</default></entry>
         <entry name="showGames" type="Bool"><default>true</default></entry>
         <entry name="showHelp" type="Bool"><default>true</default></entry>

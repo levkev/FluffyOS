@@ -44,6 +44,8 @@ The dev22 packages include 422 German translations for the Hub, Bridge, Plasma d
 
 The dev23 packages add Cyber Ice, Sakura Night and Midnight Stealth, each with an original wallpaper and its own editable palette and card material. The live Hub and Plasma cards applied all three, and restoring each brought back the Fluffy Neon appearance. The VM kept its dock, status panel, card order and visibility, motion and KDE colour scheme throughout. An exported Sakura Night profile stored the bundled artwork identifier and focus coordinates. Reimporting only its wallpaper retained the stock palette and card material. The new tinted cards passed the muted-text contrast calculation at their minimum opacity over a white backdrop, with ratios from 4.62:1 to 4.77:1. The solid Midnight Stealth preset measured 6.76:1.
 
+The dev24 Hub previews and tries Classic, Studio and Minimal layouts with timed confirmation. Classic aligns the existing launcher and tasks with the original tray and clock along the bottom. Studio shows a native workspace switcher in the compact top bar, and Minimal hides the FluffyOS desktop widgets while keeping their settings. In the VM, Classic timed out and returned the visible tray to the top-right panel. Studio switched between two workspaces and survived logout and login after confirmation. Reopening the Hub after terminating a Minimal trial restored the previous layout. The unrelated left panel and its applet kept their instance IDs.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

@@ -4,6 +4,7 @@
 
 #include <QFile>
 #include <QJSEngine>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -13,6 +14,50 @@ class AppearanceProfilesTest : public QObject
     Q_OBJECT
 
 private slots:
+    void plansLayoutPresetsWithoutReplacingWidgets()
+    {
+        const auto initial = QJsonDocument::fromJson(R"({
+            "id":126,"activity":"test","screen":0,"grid":18,
+            "dock":{"id":127,"edge":"bottom","alignment":"center","length":"fit","floating":true,
+                    "hiding":"none","size":54,"offset":0,"custom":null},
+            "status":{"id":130,"edge":"top","alignment":"right","length":"fit","floating":true,
+                      "hiding":"none","size":36,"offset":0,"custom":null},
+            "widgets":{"cards":{"id":149,"hidden":false},"navigation":{"id":148,"hidden":false}},
+            "dockWidgets":[128,129],"statusWidgets":[131,146],"pager":false,"customPager":false
+        })").object();
+        const QString layout = QStringLiteral("layout");
+        const QString dock = QStringLiteral("dock");
+        const QString cards = QStringLiteral("cards");
+        const QString hidden = QStringLiteral("hidden");
+        const QString widgets = QStringLiteral("widgets");
+        const QString statusWidgets = QStringLiteral("statusWidgets");
+        QVERIFY(NativeProfileSettings::validSnapshot({{layout, initial}}));
+        QVERIFY(!NativeProfileSettings::validPortable({{layout, initial}}));
+        const auto classic = NativeProfileSettings::layoutChoice(initial, QStringLiteral("classic"), false);
+        QVERIFY(NativeProfileSettings::validSnapshot({{layout, classic}}));
+        QCOMPARE(classic.value(dock).toObject().value(QStringLiteral("length")).toString(), QStringLiteral("fill"));
+        QCOMPARE(classic.value(statusWidgets), initial.value(statusWidgets));
+        QCOMPARE(classic.value(QStringLiteral("status")).toObject().value(QStringLiteral("edge")).toString(),
+                 QStringLiteral("bottom"));
+        QVERIFY(classic.value(widgets).toObject().value(cards).toObject().value(hidden).toBool());
+        const auto studio = NativeProfileSettings::layoutChoice(initial, QStringLiteral("studio"), true);
+        QVERIFY(studio.value(QStringLiteral("pager")).toBool());
+        const auto minimal = NativeProfileSettings::layoutChoice(initial, QStringLiteral("minimal"), true);
+        QCOMPARE(minimal.value(dock), initial.value(dock));
+        QVERIFY(minimal.value(widgets).toObject().value(cards).toObject().value(hidden).toBool());
+        const auto restored = NativeProfileSettings::layoutChoice(minimal, QStringLiteral("fluffy"), true);
+        QCOMPARE(restored, initial);
+
+        auto userStatus = initial;
+        userStatus.insert(statusWidgets, QJsonArray{131, 146, 250});
+        QCOMPARE(NativeProfileSettings::layoutChoice(userStatus, QStringLiteral("classic"), true).value(statusWidgets),
+                 userStatus.value(statusWidgets));
+        userStatus.insert(QStringLiteral("customPager"), true);
+        const auto existingPager = NativeProfileSettings::layoutChoice(userStatus, QStringLiteral("studio"), true);
+        QVERIFY(!existingPager.value(QStringLiteral("pager")).toBool());
+        QCOMPARE(existingPager.value(statusWidgets), userStatus.value(statusWidgets));
+    }
+
     void stagesBuiltInPresetsAndRoundTripsCardTint()
     {
         QTemporaryDir temp;
@@ -93,6 +138,37 @@ private slots:
         QCOMPARE(reopened.current(), custom);
         QVERIFY(reopenedProfiles.restore(reopened.revision()));
         QCOMPARE(reopened.current(), restored);
+    }
+
+    void ignoresOnlyThePagerScheduledForRemoval()
+    {
+        QFile script(QStringLiteral(":/apps/hub/layout-presets.js"));
+        QVERIFY(script.open(QIODevice::ReadOnly));
+        QJSEngine engine;
+        const auto result = engine.evaluate(QStringLiteral(R"(
+            var gridUnit = 18;
+            var clock = {id: 146, type: "org.kde.plasma.digitalclock"};
+            var tray = {id: 131, type: "org.kde.plasma.systemtray"};
+            var custom = {id: 191, type: "org.kde.plasma.pager", readConfig: () => ""};
+            var owned = {id: 192, type: "org.kde.plasma.pager", readConfig: () => "workspace-pager",
+                         remove: () => { owned.readConfig = () => ""; removed = true; }};
+            var removed = false;
+            var dock = {id: 127, screen: 0, widgets: () => [], widgetIds: []};
+            var status = {id: 130, screen: 0, widgets: () => [clock, tray, custom, owned],
+                          widgetIds: [146, 131, 191, 192], readConfig: () => "status", writeConfig: () => {}};
+            var desktop = {id: 126, screen: 0, widgets: () => []};
+            var currentActivity = () => "test";
+            var panels = () => [dock, status];
+            var panelById = () => dock;
+            var layout = %1(() => ({status: "ok", current: {id: 127}}), desktop);
+            var desired = layout.read();
+            desired.pager = false;
+            layout.apply(desired);
+            var observed = layout.read();
+            removed && !observed.pager && observed.customPager && observed.statusWidgets.join() === "131,146,191";
+        )").arg(QString::fromUtf8(script.readAll())));
+        QVERIFY2(!result.isError(), qPrintable(result.toString()));
+        QVERIFY(result.toBool());
     }
 
     void rejectsNonPortableNativeValues()

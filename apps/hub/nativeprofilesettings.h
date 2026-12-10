@@ -16,10 +16,12 @@ public:
     static bool validPortable(const QJsonObject &groups);
     static bool validSnapshot(const QJsonObject &groups);
     static QString bundledWallpaperUrl(const QString &identifier);
+    static QJsonObject layoutChoice(const QJsonObject &before, const QString &preset, bool showClassicCards);
     QJsonObject read();
     QJsonObject portable(const QJsonObject &snapshot) const;
     QJsonObject applyValues(const QJsonObject &portable, const QJsonObject &before) const;
     bool change(const QJsonObject &before, const QJsonObject &after);
+    bool needsRollback() const;
     QString error() const;
 
 private:
@@ -27,4 +29,5 @@ private:
 
     MotionSettings &m_motion;
     QString m_error;
+    bool m_needsRollback = false;
 };

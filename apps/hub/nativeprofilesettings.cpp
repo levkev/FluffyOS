@@ -6,6 +6,7 @@
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
 #include <QStringList>
@@ -16,6 +17,9 @@
 namespace
 {
 const QString dock = QStringLiteral("dock");
+const QString layout = QStringLiteral("layout");
+const QString statusPanel = QStringLiteral("status");
+const QString pager = QStringLiteral("pager");
 const QString widgets = QStringLiteral("widgets");
 const QString wallpaper = QStringLiteral("wallpaper");
 const QString artwork = QStringLiteral("artwork");
@@ -73,6 +77,59 @@ bool validWallpaperSnapshot(const QJsonObject &values)
                                     && QUrl(localImage).host().isEmpty()))
         && validFocus(values);
 }
+
+bool validId(const QJsonValue &value)
+{
+    return integer(value, 0, 1000000000);
+}
+
+bool validPanelSnapshot(const QJsonObject &panel)
+{
+    static const QStringList edges{QStringLiteral("top"), QStringLiteral("bottom"),
+        QStringLiteral("left"), QStringLiteral("right")};
+    static const QStringList lengths{QStringLiteral("fit"), QStringLiteral("fill"), QStringLiteral("custom")};
+    static const QStringList alignments{QStringLiteral("left"), QStringLiteral("center"), QStringLiteral("right")};
+    static const QStringList visibility{QStringLiteral("none"), QStringLiteral("autohide"),
+        QStringLiteral("dodgewindows"), QStringLiteral("windowsgobelow")};
+    const auto length = panel.value(QStringLiteral("length")).toString();
+    const auto custom = panel.value(QStringLiteral("custom"));
+    const auto bounds = custom.toObject();
+    const auto minimum = bounds.value(QStringLiteral("minimum"));
+    const auto maximum = bounds.value(QStringLiteral("maximum"));
+    const bool validBounds = length == QStringLiteral("custom")
+        ? bounds.size() == 2 && integer(minimum, 1, 32768) && integer(maximum, minimum.toInt(), 32768)
+        : custom.isNull();
+    return panel.size() == 9 && validId(panel.value(id)) && edges.contains(panel.value(QStringLiteral("edge")).toString())
+        && lengths.contains(length) && alignments.contains(panel.value(QStringLiteral("alignment")).toString())
+        && visibility.contains(panel.value(QStringLiteral("hiding")).toString()) && validBounds
+        && panel.value(QStringLiteral("floating")).isBool() && integer(panel.value(QStringLiteral("size")), 1, 1024)
+        && integer(panel.value(QStringLiteral("offset")), -32768, 32768);
+}
+
+bool validLayoutSnapshot(const QJsonObject &values)
+{
+    const auto widgetStates = values.value(widgets).toObject();
+    if (values.size() != 10 || !values.value(widgets).isObject() || !validPanelSnapshot(values.value(dock).toObject())
+        || !validPanelSnapshot(values.value(statusPanel).toObject())
+        || values.value(activity).toString().isEmpty() || !integer(values.value(QStringLiteral("screen")), 0, 128)
+        || !integer(values.value(QStringLiteral("grid")), 1, 128)) {
+        return false;
+    }
+    for (const auto &key : {pager, QStringLiteral("customPager")}) {
+        if (!values.value(key).isBool()) return false;
+    }
+    for (const auto &key : {QStringLiteral("dockWidgets"), QStringLiteral("statusWidgets")}) {
+        const auto list = values.value(key).toArray();
+        if (!values.value(key).isArray() || !std::all_of(list.cbegin(), list.cend(), validId)) return false;
+    }
+    const QStringList known{QStringLiteral("navigation"), QStringLiteral("identity"), QStringLiteral("cards")};
+    for (auto entry = widgetStates.constBegin(); entry != widgetStates.constEnd(); ++entry) {
+        const auto widget = entry.value().toObject();
+        if (!known.contains(entry.key()) || widget.size() != 2 || !validId(widget.value(id))
+            || !widget.value(QStringLiteral("hidden")).isBool()) return false;
+    }
+    return true;
+}
 }
 
 NativeProfileSettings::NativeProfileSettings(MotionSettings &motionSettings)
@@ -120,25 +177,69 @@ bool NativeProfileSettings::validSnapshot(const QJsonObject &groups)
             return false;
         }
         if (!((group == dock && validDock(values)) || (group == widgets && validWidgets(values))
-              || (group == wallpaper && validWallpaperSnapshot(values)))) {
+              || (group == wallpaper && validWallpaperSnapshot(values)) || (group == layout && validLayoutSnapshot(values)))) {
             return false;
         }
     }
     return !groups.isEmpty();
 }
 
+QJsonObject NativeProfileSettings::layoutChoice(const QJsonObject &before, const QString &preset, bool showClassicCards)
+{
+    const bool classic = preset == QStringLiteral("classic");
+    const bool studio = preset == QStringLiteral("studio");
+    const bool minimal = preset == QStringLiteral("minimal");
+    if (!(classic || studio || minimal || preset == QStringLiteral("fluffy"))
+        || !validSnapshot({{layout, before}})) {
+        return {};
+    }
+    const int grid = before.value(QStringLiteral("grid")).toInt();
+    const auto panel = [](QJsonObject values, const QString &edge, const QString &alignment,
+                          bool fill, bool floating, int size) {
+        values.insert(QStringLiteral("edge"), edge);
+        values.insert(QStringLiteral("alignment"), alignment);
+        values.insert(QStringLiteral("length"), fill ? QStringLiteral("fill") : QStringLiteral("fit"));
+        values.insert(QStringLiteral("floating"), floating);
+        values.insert(QStringLiteral("hiding"), QStringLiteral("none"));
+        values.insert(QStringLiteral("size"), size);
+        values.insert(QStringLiteral("offset"), 0);
+        values.insert(QStringLiteral("custom"), QJsonValue::Null);
+        return values;
+    };
+    auto choice = before;
+    choice.insert(dock, panel(before.value(dock).toObject(), QStringLiteral("bottom"),
+        classic ? QStringLiteral("left") : QStringLiteral("center"), classic, !classic,
+        std::max(28, classic ? qRound(2.5 * grid) : grid * 3)));
+    choice.insert(statusPanel, panel(before.value(statusPanel).toObject(),
+        classic ? QStringLiteral("bottom") : QStringLiteral("top"),
+        studio ? QStringLiteral("left") : QStringLiteral("right"), studio, !studio && !classic,
+        classic ? choice.value(dock).toObject().value(QStringLiteral("size")).toInt()
+                : std::max(24, studio ? qRound(1.5 * grid) : grid * 2)));
+    choice.insert(pager, studio && !before.value(QStringLiteral("customPager")).toBool());
+    auto desktopWidgets = before.value(widgets).toObject();
+    for (const auto &key : desktopWidgets.keys()) {
+        auto widget = desktopWidgets.value(key).toObject();
+        widget.insert(QStringLiteral("hidden"), minimal || (classic && !showClassicCards));
+        desktopWidgets.insert(key, widget);
+    }
+    choice.insert(widgets, desktopWidgets);
+    return choice;
+}
+
 QJsonObject NativeProfileSettings::plasma(const QJsonObject &operation) const
 {
     QFile adapter(QStringLiteral(":/fluffyos/native-profile.js"));
     QFile dockScript(QStringLiteral(":/fluffyos/dock-layout.js"));
-    if (!adapter.open(QIODevice::ReadOnly) || !dockScript.open(QIODevice::ReadOnly)) {
+    QFile layoutScript(QStringLiteral(":/fluffyos/layout-presets.js"));
+    if (!adapter.open(QIODevice::ReadOnly) || !dockScript.open(QIODevice::ReadOnly) || !layoutScript.open(QIODevice::ReadOnly)) {
         return {};
     }
     auto message = QDBusMessage::createMethodCall(QStringLiteral("org.kde.plasmashell"),
         QStringLiteral("/PlasmaShell"), QStringLiteral("org.kde.PlasmaShell"), QStringLiteral("evaluateScript"));
     const QString arguments = QString::fromUtf8(QJsonDocument(operation).toJson(QJsonDocument::Compact));
-    message.setArguments({QStringLiteral("print(JSON.stringify(%1(%2, %3)));")
-        .arg(QString::fromUtf8(adapter.readAll()), QString::fromUtf8(dockScript.readAll()), arguments)});
+    message.setArguments({QStringLiteral("print(JSON.stringify(%1(%2, %3, %4)));")
+        .arg(QString::fromUtf8(adapter.readAll()), QString::fromUtf8(dockScript.readAll()), arguments,
+             QString::fromUtf8(layoutScript.readAll()))});
     const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 2200);
     return reply.isValid() ? QJsonDocument::fromJson(reply.value().toUtf8()).object() : QJsonObject();
 }
@@ -164,6 +265,7 @@ QJsonObject NativeProfileSettings::portable(const QJsonObject &snapshot) const
 {
     QJsonObject groups;
     for (auto entry = snapshot.constBegin(); entry != snapshot.constEnd(); ++entry) {
+        if (entry.key() == layout) continue;
         auto values = entry.value().toObject();
         values.remove(id);
         if (entry.key() == wallpaper) {
@@ -223,6 +325,7 @@ QJsonObject NativeProfileSettings::applyValues(const QJsonObject &portable, cons
 bool NativeProfileSettings::change(const QJsonObject &before, const QJsonObject &after)
 {
     m_error.clear();
+    m_needsRollback = false;
     if (!validSnapshot(before) || !validSnapshot(after) || before.keys() != after.keys()) {
         m_error = tr("The native settings snapshot is incomplete.");
         return false;
@@ -248,13 +351,17 @@ bool NativeProfileSettings::change(const QJsonObject &before, const QJsonObject 
     const auto oldMotion = expected.take(motion).toObject();
     const auto newMotion = requested.take(motion).toObject();
     const auto send = [this](const QJsonObject &from, const QJsonObject &to) {
-        return from.isEmpty() || plasma({{QStringLiteral("expected"), from}, {QStringLiteral("choice"), to}})
-            .value(QStringLiteral("status")) == QJsonValue(QStringLiteral("ok"));
+        return from.isEmpty() ? QStringLiteral("ok")
+            : plasma({{QStringLiteral("expected"), from}, {QStringLiteral("choice"), to}})
+                  .value(QStringLiteral("status")).toString();
     };
-    if (!send(expected, requested)) {
+    const auto result = send(expected, requested);
+    if (result != QStringLiteral("ok")) {
+        m_needsRollback = result != QStringLiteral("conflict") && result != QStringLiteral("rejected");
         m_error = tr("Plasma did not confirm the dock, widget or wallpaper change.");
         return false;
     }
+    m_needsRollback = !requested.isEmpty() || !newMotion.isEmpty();
     if (!oldMotion.isEmpty() && !m_motion.applyProfileState(oldMotion, newMotion)) {
         send(requested, expected);
         m_error = tr("Plasma did not confirm the animation speed change.");
@@ -268,6 +375,11 @@ bool NativeProfileSettings::change(const QJsonObject &before, const QJsonObject 
         }
     }
     return true;
+}
+
+bool NativeProfileSettings::needsRollback() const
+{
+    return m_needsRollback;
 }
 
 QString NativeProfileSettings::error() const
