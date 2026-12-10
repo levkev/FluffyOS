@@ -10,7 +10,11 @@
 | FluffyOS components | Nine unchanged `0.1.0~dev42` packages |
 | Welcome Center | `6.6.7-0ubuntu0.1+fluffyos1` with matching Kubuntu Plasma runtime libraries |
 
-The full build passed after staging the three matching Plasma runtime packages. The writer failure regression also passed with the same package inputs. The packaged Welcome page opened native Wi-Fi & Networking with Tab and Space in a disconnected Wayland guest. Its German text and action fit at 800 × 600 and 125% scale. Fresh-media verification is in progress. [Dev43 qualification](https://github.com/levkev/FluffyOS/issues/135)
+The full build passed with the three matching Plasma runtime packages. The writer failure regression also passed with the same package inputs. The staged image passed SHA-256, media integrity and sanitization checks, and its signed EFI components and kernel matched the pinned base. Checks covered 13 packaged inputs, 12 source files, archived notices for all 2,302 Debian packages, and the same ten Snap payload hashes as dev42. All nine FluffyOS packages match the dev42 package bytes.
+
+The exact image completed an offline ext4 install on a fresh 40 GiB VirtIO disk in QEMU WHPX. With the optical drive empty, first sign-in opened Plasma Welcome on Wayland. Tab and Space opened native Wi-Fi & Networking from the revised page, and the Fluffy Hub action still opened offline setup. The German network directions and button fit at 800 × 600 and 125% scale on the installed system. The intended Plasma package versions were installed, and `dpkg --audit` and `apt-get check` passed. [Dev43 qualification](https://github.com/levkev/FluffyOS/issues/135)
+
+Hardware qualification, native workload measurements and signed-in Steam remain open. The image is for internal review. [Hardware qualification](https://github.com/levkev/FluffyOS/issues/55), [performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
 
 ## Dev42
 
