@@ -14,9 +14,13 @@ The clean package build passed all 17 tests. The signed dev41-to-dev42 APT test 
 
 The staged image passed SHA-256, media integrity and sanitization checks. Its signed EFI files and kernel match the pinned Kubuntu base. Checks also covered all nine package inputs, six source files and archived notices for all 2,302 Debian packages. The ten bundled Snap payloads and their digests match dev41.
 
+In a separate QEMU TCG live boot, the safe graphics entry reached the graphical chooser and Fluffy Neon desktop. The live console reported Secure Boot, integrity lockdown and `nomodeset`. The emulated desktop took longer to settle than the WHPX install session.
+
 The image contains the first-run setup and the updated read-only encrypted recovery guide. The exact ISO completed a normal offline ext4 installation to a blank 40 GiB VirtIO disk under QEMU WHPX. With the optical drive empty, the first sign-in reached Fluffy Neon on Wayland and opened branded Plasma Welcome automatically. Its Fluffy Hub action opened setup. The disconnected guest reported optional downloads as deferred, and Tab and Space opened the offline guide. After skipping setup, reopening Hub from the dock kept the prompt dismissed and Tools still offered Desktop setup. All nine installed packages passed `dpkg --audit` and `apt-get check`. [Dev42 qualification](https://github.com/levkev/FluffyOS/issues/128)
 
-Physical boot, native performance and signed-in Steam remain open. The ISO is for internal review. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
+The stock Plasma Welcome network page describes the tray at the bottom right. Fluffy Neon places it at the upper right, and Fluffy Hub Setup opens Network settings directly. [Welcome directions](https://github.com/levkev/FluffyOS/issues/132)
+
+Physical boot, native performance and signed-in Steam remain open. The ISO is for internal review. [Test matrix](test-matrix.md), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133), [distribution review](distribution-review.md)
 
 ## Dev41
 
