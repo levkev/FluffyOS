@@ -93,6 +93,29 @@ bool MotionSettings::undo()
     return save(m_speed, m_previous->localFactor, false);
 }
 
+QJsonObject MotionSettings::profileState()
+{
+    refresh();
+    if (!m_writable) {
+        return {};
+    }
+    return {{QStringLiteral("factor"), m_speed.factor},
+            {QStringLiteral("local"), m_speed.localFactor ? QJsonValue(*m_speed.localFactor) : QJsonValue(QJsonValue::Null)}};
+}
+
+bool MotionSettings::applyProfileState(const QJsonObject &expected, const QJsonObject &desired)
+{
+    if (profileState() != expected || desired.isEmpty()) {
+        return false;
+    }
+    if (expected == desired) {
+        return true;
+    }
+    const auto local = desired.value(QStringLiteral("local"));
+    const auto value = local.isNull() ? std::nullopt : std::optional(local.toDouble());
+    return save(m_speed, value, false) && profileState() == desired;
+}
+
 bool MotionSettings::write(std::optional<double> localFactor)
 {
     KConfigGroup settings(m_config, groupName);

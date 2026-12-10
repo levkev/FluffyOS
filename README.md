@@ -48,6 +48,8 @@ For high contrast, open **Plasma colour schemes** from Personalise and select **
 
 In **Personalise → Appearance profiles**, name and export the applied palette and card settings. Choose a folder and enter a file name in the save dialog. Open a `.fluffyprofile` file with **Import**, preview it, and select which groups to apply. **Restore previous profile** restores those groups even after reopening the Hub. The file is a local JSON document containing appearance settings and version metadata.
 
+Choose **Include supported Plasma settings** to export dock edge and thickness, desktop card order and visibility, animation speed, and the focus of the bundled Fluffy Neon City wallpaper when it is active in FluffyOS Focal Image. Imports target the primary display for desktop cards and wallpaper. When an import moves or resizes the dock, choose **Keep changes** within 15 seconds. **Restore previous profile** uses a local checkpoint after reopening the Hub or an interrupted confirmation.
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

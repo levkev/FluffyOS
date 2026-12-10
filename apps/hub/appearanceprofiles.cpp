@@ -1,16 +1,20 @@
 #include "appearanceprofiles.h"
 
 #include "appearance.h"
+#include "nativeprofilesettings.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusReply>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QLockFile>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QStringList>
 #include <QUuid>
 #include <algorithm>
@@ -81,10 +85,37 @@ QString plasmaVersion()
 }
 }
 
-AppearanceProfiles::AppearanceProfiles(AppearanceSettings &appearance, QObject *parent)
+AppearanceProfiles::AppearanceProfiles(AppearanceSettings &appearance, NativeProfileSettings *native, QObject *parent)
     : QObject(parent)
     , m_appearance(appearance)
+    , m_native(native)
+    , m_checkpointPath(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                           + QStringLiteral("/fluffyos/profile-native-restore.json"))
 {
+    connect(&m_appearance, &AppearanceSettings::changed, this, &AppearanceProfiles::changed);
+    m_confirmation.setSingleShot(true);
+    m_confirmation.setInterval(15000);
+    connect(&m_confirmation, &QTimer::timeout, this, [this] { restore(m_appearance.revision()); });
+}
+
+QVariantMap AppearanceProfiles::nativePreview() const
+{
+    return m_nativePreview.toVariantMap();
+}
+
+QStringList AppearanceProfiles::availableNativeGroups() const
+{
+    return m_nativeBefore.keys();
+}
+
+bool AppearanceProfiles::canRestore() const
+{
+    return m_appearance.canRestoreProfile() || (m_native && QFile::exists(m_checkpointPath));
+}
+
+bool AppearanceProfiles::pending() const
+{
+    return m_confirmation.isActive();
 }
 
 QVariantMap AppearanceProfiles::preview() const
@@ -111,6 +142,8 @@ void AppearanceProfiles::clear()
 {
     m_palette = {};
     m_cards = {};
+    m_nativePreview = {};
+    m_nativeBefore = {};
     m_name.clear();
     m_revision.clear();
     finish({});
@@ -150,15 +183,26 @@ bool AppearanceProfiles::load(const QUrl &url)
     const auto palette = groups.value(QStringLiteral("palette")).toObject();
     const auto cards = groups.value(QStringLiteral("cards")).toObject();
     const auto displayName = root.value(QStringLiteral("displayName")).toString();
-    if (root.size() != 6 || root.value(QStringLiteral("schemaVersion")) != QJsonValue(1)
+    const auto version = root.value(QStringLiteral("schemaVersion"));
+    const auto native = groups.value(QStringLiteral("native")).toObject();
+    const bool baseOnly = version == QJsonValue(1) && groups.size() == 2;
+    const bool withNative = version == QJsonValue(2) && groups.size() == 3
+        && NativeProfileSettings::validPortable(native);
+    if (root.size() != 6 || (!baseOnly && !withNative)
         || QUuid::fromString(root.value(QStringLiteral("profileId")).toString()).isNull()
         || root.value(QStringLiteral("presetId")) != QJsonValue(preset) || !validName(displayName)
         || source.size() != 2 || !validVersion(source.value(QStringLiteral("fluffyOS")))
         || !validVersion(source.value(QStringLiteral("plasma")), true)
-        || groups.size() != 2 || !validGroup(palette, paletteKeys) || !validGroup(cards, cardKeys)) {
+        || !validGroup(palette, paletteKeys) || !validGroup(cards, cardKeys)) {
         return fail(tr("This file does not match a supported FluffyOS appearance profile."));
     }
 
+    if (withNative) {
+        m_nativePreview = native;
+        if (m_native) {
+            m_nativeBefore = select(m_native->read(), native.keys());
+        }
+    }
     m_palette = palette;
     m_cards = cards;
     m_name = displayName;
@@ -167,7 +211,7 @@ bool AppearanceProfiles::load(const QUrl &url)
     return true;
 }
 
-bool AppearanceProfiles::save(const QUrl &url, const QString &name)
+bool AppearanceProfiles::save(const QUrl &url, const QString &name, bool includeNative)
 {
     const auto displayName = name.trimmed();
     if (!validName(displayName)) {
@@ -184,9 +228,15 @@ bool AppearanceProfiles::save(const QUrl &url, const QString &name)
     const auto version = QCoreApplication::applicationVersion();
     const QJsonObject source{{QStringLiteral("fluffyOS"), validVersion(version) ? version : QStringLiteral("0")},
                              {QStringLiteral("plasma"), plasmaVersion()}};
-    const QJsonObject groups{{QStringLiteral("palette"), select(values, paletteKeys)},
+    QJsonObject groups{{QStringLiteral("palette"), select(values, paletteKeys)},
                              {QStringLiteral("cards"), select(values, cardKeys)}};
-    const QJsonObject data{{QStringLiteral("schemaVersion"), 1},
+    if (includeNative && m_native) {
+        const auto selected = m_native->portable(m_native->read());
+        if (!selected.isEmpty()) {
+            groups.insert(QStringLiteral("native"), selected);
+        }
+    }
+    const QJsonObject data{{QStringLiteral("schemaVersion"), groups.size() == 3 ? 2 : 1},
                            {QStringLiteral("profileId"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
                            {QStringLiteral("displayName"), displayName},
                            {QStringLiteral("presetId"), preset},
@@ -201,28 +251,184 @@ bool AppearanceProfiles::save(const QUrl &url, const QString &name)
     return true;
 }
 
-bool AppearanceProfiles::apply(bool importPalette, bool importCards)
+QJsonObject AppearanceProfiles::checkpoint() const
 {
-    if (m_name.isEmpty() || (!importPalette && !importCards)) {
+    QFile file(m_checkpointPath);
+    if (!file.open(QIODevice::ReadOnly) || file.size() > maximumBytes) {
+        return {};
+    }
+    const auto data = QJsonDocument::fromJson(file.readAll()).object();
+    const auto before = data.value(QStringLiteral("before")).toObject();
+    const auto after = data.value(QStringLiteral("after")).toObject();
+    if (data.size() != 4 || !NativeProfileSettings::validSnapshot(before)
+        || !NativeProfileSettings::validSnapshot(after) || before.keys() != after.keys()
+        || !data.value(QStringLiteral("appearance")).isBool()
+        || !data.value(QStringLiteral("pending")).isBool()) {
+        return {};
+    }
+    return data;
+}
+
+bool AppearanceProfiles::writeCheckpoint(const QJsonObject &state)
+{
+    if (state.isEmpty()) {
+        return !QFile::exists(m_checkpointPath) || QFile::remove(m_checkpointPath);
+    }
+    QSaveFile file(m_checkpointPath);
+    const auto bytes = QJsonDocument(state).toJson(QJsonDocument::Compact);
+    return bytes.size() <= maximumBytes && file.open(QIODevice::WriteOnly)
+        && file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner)
+        && file.write(bytes) == bytes.size() && file.commit();
+}
+
+bool AppearanceProfiles::applyNative(const QJsonObject &values, const QJsonObject &nativeValues)
+{
+    if (!values.isEmpty() && m_appearance.revision() != m_revision) {
+        return fail(tr("Appearance settings changed since the preview. Open the profile again."));
+    }
+    const auto before = select(m_nativeBefore, nativeValues.keys());
+    const auto after = m_native ? m_native->applyValues(nativeValues, before) : QJsonObject();
+    if (after.isEmpty()) {
+        return fail(tr("A selected group is unavailable in this Plasma session."));
+    }
+
+    if (!QDir().mkpath(QFileInfo(m_checkpointPath).absolutePath())) {
+        return fail(tr("The profile recovery folder is unavailable."));
+    }
+    QLockFile lock(m_checkpointPath + QStringLiteral(".lock"));
+    if (!lock.tryLock(0)) {
+        return fail(tr("Another window is applying a profile."));
+    }
+    const auto previous = checkpoint();
+    if (QFile::exists(m_checkpointPath) && (previous.isEmpty() || previous.value(QStringLiteral("pending")).toBool())) {
+        return fail(tr("Restore the interrupted profile before applying another one."));
+    }
+    QJsonObject state{{QStringLiteral("before"), before}, {QStringLiteral("after"), after},
+                      {QStringLiteral("appearance"), false}, {QStringLiteral("pending"), true}};
+    if (!writeCheckpoint(state)) {
+        return fail(tr("The profile recovery checkpoint could not be saved."));
+    }
+    if (!m_native->change(before, after)) {
+        const auto error = m_native->error();
+        if (m_native->change(after, before)) {
+            writeCheckpoint(previous);
+        }
+        return fail(error);
+    }
+    if (!values.isEmpty() && !m_appearance.applyProfile(m_revision, values)) {
+        if (m_native->change(after, before)) {
+            writeCheckpoint(previous);
+        }
+        return fail(m_appearance.error());
+    }
+
+    const bool waitForConfirmation = after.value(QStringLiteral("dock")) != before.value(QStringLiteral("dock"));
+    state.insert(QStringLiteral("appearance"), !values.isEmpty() && m_appearance.revision() != m_revision);
+    state.insert(QStringLiteral("pending"), waitForConfirmation);
+    if (!writeCheckpoint(state)) {
+        if (state.value(QStringLiteral("appearance")).toBool()) {
+            m_appearance.restoreProfile(m_appearance.revision());
+        }
+        if (m_native->change(after, before)) {
+            writeCheckpoint(previous);
+        }
+        return fail(tr("The applied profile could not be recorded."));
+    }
+    if (waitForConfirmation) {
+        m_confirmation.start();
+    }
+    return true;
+}
+
+bool AppearanceProfiles::apply(bool importPalette, bool importCards, const QStringList &nativeGroups)
+{
+    if (pending() || m_name.isEmpty() || (!importPalette && !importCards && nativeGroups.isEmpty())) {
         return fail(tr("Open a profile and select at least one group."));
     }
     const auto values = combine(importPalette ? m_palette : QJsonObject(),
                                 importCards ? m_cards : QJsonObject());
-    if (!m_appearance.applyProfile(m_revision, values)) {
-        return fail(m_appearance.error());
+    const auto selected = select(m_nativePreview, nativeGroups);
+    if (!nativeGroups.isEmpty()) {
+        if (selected.size() != nativeGroups.size() || !validName(m_name)) {
+            return fail(tr("The selected profile groups are unavailable."));
+        }
+        if (!applyNative(values, selected)) {
+            return false;
+        }
+    } else {
+        QLockFile lock(m_checkpointPath + QStringLiteral(".lock"));
+        if (m_native && !lock.tryLock(0)) {
+            return fail(tr("Another window is applying a profile."));
+        }
+        if (m_native && QFile::exists(m_checkpointPath)) {
+            const auto prior = checkpoint();
+            if (prior.isEmpty() || prior.value(QStringLiteral("pending")).toBool()) {
+                return fail(tr("Restore the interrupted profile before applying another one."));
+            }
+        }
+        if (!m_appearance.applyProfile(m_revision, values)) {
+            return fail(m_appearance.error());
+        }
+        if (m_native && !writeCheckpoint({})) {
+            return fail(tr("The older native profile checkpoint could not be cleared."));
+        }
     }
     clear();
-    finish(tr("Profile applied."));
+    finish(pending() ? tr("Keep these changes within 15 seconds or the previous profile will return.")
+                     : tr("Profile applied."));
     return true;
+}
+
+void AppearanceProfiles::keep()
+{
+    QLockFile lock(m_checkpointPath + QStringLiteral(".lock"));
+    if (!pending() || !lock.tryLock(0)) {
+        return;
+    }
+    auto state = checkpoint();
+    if (state.isEmpty() || !state.value(QStringLiteral("pending")).toBool()) {
+        return;
+    }
+    state.insert(QStringLiteral("pending"), false);
+    if (!writeCheckpoint(state)) {
+        fail(tr("The profile confirmation could not be saved."));
+        return;
+    }
+    m_confirmation.stop();
+    finish(tr("Profile applied."));
 }
 
 bool AppearanceProfiles::restore(const QString &expectedRevision)
 {
-    if (!m_appearance.canRestoreProfile()) {
-        return fail(tr("There is no previous profile to restore."));
-    }
-    if (!m_appearance.restoreProfile(expectedRevision)) {
-        return fail(m_appearance.error());
+    m_confirmation.stop();
+    if (m_native && QFile::exists(m_checkpointPath)) {
+        QLockFile lock(m_checkpointPath + QStringLiteral(".lock"));
+        if (!lock.tryLock(0)) {
+            return fail(tr("Another window is applying a profile."));
+        }
+        const auto state = checkpoint();
+        if (state.isEmpty()) {
+            return fail(tr("The native profile recovery checkpoint could not be read."));
+        }
+        const auto before = state.value(QStringLiteral("before")).toObject();
+        const auto after = state.value(QStringLiteral("after")).toObject();
+        if (!m_native->change(after, before)) {
+            return fail(m_native->error());
+        }
+        if (state.value(QStringLiteral("appearance")).toBool() && m_appearance.canRestoreProfile()
+            && !m_appearance.restoreProfile(expectedRevision)) {
+            return fail(m_appearance.error());
+        }
+        if (!writeCheckpoint({})) {
+            return fail(tr("The restored profile checkpoint could not be cleared."));
+        }
+    } else {
+        if (!m_appearance.canRestoreProfile()) {
+            return fail(tr("There is no previous profile to restore."));
+        }
+        if (!m_appearance.restoreProfile(expectedRevision)) {
+            return fail(m_appearance.error());
+        }
     }
     clear();
     finish(tr("Previous profile restored."));

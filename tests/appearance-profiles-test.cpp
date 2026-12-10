@@ -1,7 +1,9 @@
 #include "appearance.h"
 #include "appearanceprofiles.h"
+#include "nativeprofilesettings.h"
 
 #include <QFile>
+#include <QJSEngine>
 #include <QJsonDocument>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -61,6 +63,65 @@ private slots:
         QCOMPARE(reopened.current(), custom);
         QVERIFY(reopenedProfiles.restore(reopened.revision()));
         QCOMPARE(reopened.current(), restored);
+    }
+
+    void rejectsNonPortableNativeValues()
+    {
+        const QJsonObject choices{
+            {QStringLiteral("dock"), QJsonObject{{QStringLiteral("edge"), QStringLiteral("left")},
+                                                 {QStringLiteral("size"), 64}}},
+            {QStringLiteral("wallpaper"), QJsonObject{{QStringLiteral("x"), 30}, {QStringLiteral("y"), 70}}},
+            {QStringLiteral("motion"), QJsonObject{{QStringLiteral("factor"), 0}}}
+        };
+        QVERIFY(NativeProfileSettings::validPortable(choices));
+        QVERIFY(!NativeProfileSettings::validSnapshot(choices));
+        auto invalid = choices;
+        invalid[QStringLiteral("wallpaper")] = QJsonObject{{QStringLiteral("x"), 30}, {QStringLiteral("y"), 70},
+            {QStringLiteral("image"), QStringLiteral("file:///home/someone/private.png")}};
+        QVERIFY(!NativeProfileSettings::validPortable(invalid));
+        invalid = choices;
+        invalid[QStringLiteral("dock")] = QJsonObject{{QStringLiteral("edge"), QStringLiteral("left")},
+            {QStringLiteral("size"), 250}};
+        QVERIFY(!NativeProfileSettings::validPortable(invalid));
+    }
+
+    void rollsBackPreviouslyAppliedPlasmaGroups()
+    {
+        QFile script(QStringLiteral(":/apps/hub/native-profile.js"));
+        QVERIFY(script.open(QIODevice::ReadOnly));
+        const auto adapter = QString::fromUtf8(script.readAll());
+        QJSEngine engine;
+        const auto result = engine.evaluate(QStringLiteral(R"(
+            var entries = {};
+            var picture = {};
+            var cards = {
+                id: 9, type: "org.fluffyos.desktopcards",
+                readConfig: (key, fallback) => entries[key] ?? fallback,
+                writeConfig: (key, value) => { entries[key] = value; },
+                reloadConfig: () => {}
+            };
+            var desktop = {
+                id: 4, screen: 0, wallpaperPlugin: "org.kde.image",
+                widgets: () => [cards],
+                readConfig: (key, fallback) => picture[key] ?? fallback,
+                writeConfig: (key, value) => { picture[key] = key === "FocusX" && value === 14 ? 50 : value; },
+                reloadConfig: () => {}
+            };
+            var currentActivity = () => "activity";
+            var desktopsForActivity = () => [desktop];
+            var dock = () => ({status: "missing"});
+            var configure = %1;
+            var baseline = configure(dock, {}).values;
+            var next = {
+                widgets: Object.assign({}, baseline.widgets, {order: "help,system,games", games: false}),
+                wallpaper: Object.assign({}, baseline.wallpaper, {plugin: "org.fluffyos.focalimage", x: 14})
+            };
+            var applied = configure(dock, {expected: baseline, choice: next});
+            [applied.status, JSON.stringify(baseline) === JSON.stringify(configure(dock, {}).values)]
+        )").arg(adapter));
+        QVERIFY2(!result.isError(), qPrintable(result.toString()));
+        QCOMPARE(result.property(0).toString(), QStringLiteral("rejected"));
+        QVERIFY(result.property(1).toBool());
     }
 
     void rejectsStalePreviewAndUnsupportedData()

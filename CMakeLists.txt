@@ -48,11 +48,14 @@ if(BUILD_TESTING)
     add_test(NAME appearance-settings COMMAND appearance-test)
 
     add_executable(appearance-profiles-test tests/appearance-profiles-test.cpp
-        apps/hub/appearanceprofiles.cpp apps/hub/appearanceprofiles.h)
+        apps/hub/appearanceprofiles.cpp apps/hub/appearanceprofiles.h
+        apps/hub/nativeprofilesettings.cpp apps/hub/nativeprofilesettings.h
+        apps/hub/motionsettings.cpp apps/hub/motionsettings.h)
     set_target_properties(appearance-profiles-test PROPERTIES AUTOMOC ON)
     target_include_directories(appearance-profiles-test PRIVATE apps/hub)
     target_fluffyos_appearance(appearance-profiles-test)
-    target_link_libraries(appearance-profiles-test PRIVATE Qt6::Test Qt6::DBus)
+    qt_add_resources(appearance-profiles-test native_profile_test PREFIX "/" FILES apps/hub/native-profile.js)
+    target_link_libraries(appearance-profiles-test PRIVATE Qt6::Test Qt6::DBus Qt6::Qml)
     add_test(NAME appearance-profiles COMMAND appearance-profiles-test)
 
     add_executable(widget-viewport-test tests/widget-viewport-test.cpp)

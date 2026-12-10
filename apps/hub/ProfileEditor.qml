@@ -18,8 +18,42 @@ Controls.Dialog {
     modal: true
     width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, 500)
     height: Math.min(implicitHeight, parent.height - Kirigami.Units.largeSpacing * 2)
-    standardButtons: Controls.Dialog.Close
+    standardButtons: profiles.pending ? Controls.Dialog.NoButton : Controls.Dialog.Close
+    closePolicy: profiles.pending ? Controls.Popup.NoAutoClose : Controls.Popup.CloseOnEscape
     onOpened: profiles.clear()
+
+    function selectedNativeGroups() {
+        return Object.keys(profiles.nativePreview).filter(key => {
+            for (let index = 0; index < nativeChoices.count; ++index) {
+                const option = nativeChoices.itemAt(index);
+                if (option && option.modelData === key) {
+                    return option.enabled && option.checked;
+                }
+            }
+            return false;
+        });
+    }
+
+    function nativeDescription(group) {
+        const values = profiles.nativePreview[group];
+        if (!values) {
+            return "";
+        }
+        switch (group) {
+        case "dock":
+            const edges = {top: qsTr("Top"), bottom: qsTr("Bottom"), left: qsTr("Left"), right: qsTr("Right")};
+            return qsTr("Dock · %1, %2 px").arg(edges[values.edge]).arg(values.size);
+        case "widgets":
+            const labels = {system: qsTr("System"), games: qsTr("Games"), help: qsTr("Assistant")};
+            const cards = values.order.split(",").filter(key => values[key]).map(key => labels[key]);
+            return qsTr("Visible cards · %1").arg(cards.length ? cards.join(", ") : qsTr("None"));
+        case "wallpaper":
+            return qsTr("Fluffy Neon City · Focus %1%, %2%").arg(values.x).arg(values.y);
+        case "motion":
+            return values.factor === 0 ? qsTr("Reduced motion") : qsTr("Animation speed · %1×").arg(values.factor);
+        }
+        return "";
+    }
 
     FileDialog {
         id: importer
@@ -41,11 +75,12 @@ Controls.Dialog {
         defaultSuffix: "fluffyprofile"
         nameFilters: [qsTr("FluffyOS profiles (*.fluffyprofile)")]
         options: FileDialog.DontResolveSymlinks
-        onAccepted: editor.profiles.save(selectedFile, profileName.text)
+        onAccepted: editor.profiles.save(selectedFile, profileName.text, includeNative.checked)
     }
 
     contentItem: WidgetViewport {
         id: viewport
+        reserveScrollbarSpace: true
         implicitHeight: form.implicitHeight
         contentHeight: form.implicitHeight
 
@@ -57,11 +92,12 @@ Controls.Dialog {
             Controls.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("Profiles save the applied palette and card settings in a local file.")
+                text: qsTr("Save a local profile and choose which settings to apply when importing.")
             }
 
             RowLayout {
                 Layout.fillWidth: true
+                enabled: !editor.profiles.pending
 
                 Controls.TextField {
                     id: profileName
@@ -77,7 +113,22 @@ Controls.Dialog {
                 }
             }
 
+            Controls.CheckBox {
+                id: includeNative
+                Layout.fillWidth: true
+                enabled: !editor.profiles.pending
+                text: qsTr("Include supported Plasma settings")
+            }
+
+            Controls.Label {
+                visible: includeNative.checked
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Includes the dock, desktop card order and visibility, animation speed, and the bundled wallpaper crop when in use. Custom images stay on this device.")
+            }
+
             Controls.Button {
+                enabled: !editor.profiles.pending
                 text: qsTr("Import…")
                 onClicked: importer.open()
             }
@@ -124,13 +175,33 @@ Controls.Dialog {
                     checked: true
                 }
 
+                Repeater {
+                    id: nativeChoices
+                    model: Object.keys(editor.profiles.nativePreview)
+                    delegate: Controls.CheckBox {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        enabled: editor.profiles.availableNativeGroups.includes(modelData)
+                        checked: enabled
+                        text: enabled ? editor.nativeDescription(modelData)
+                            : qsTr("%1 · unavailable here").arg(editor.nativeDescription(modelData))
+                    }
+                }
+
+                Controls.Label {
+                    visible: editor.profiles.nativePreview.wallpaper !== undefined
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Wallpaper and card settings target the primary display.")
+                }
+
                 RowLayout {
                     Layout.fillWidth: true
 
                     Controls.Button {
                         text: qsTr("Apply profile")
-                        enabled: paletteGroup.checked || cardsGroup.checked
-                        onClicked: editor.profiles.apply(paletteGroup.checked, cardsGroup.checked)
+                        enabled: paletteGroup.checked || cardsGroup.checked || editor.selectedNativeGroups().length > 0
+                        onClicked: editor.profiles.apply(paletteGroup.checked, cardsGroup.checked, editor.selectedNativeGroups())
                     }
                     Controls.Button {
                         text: qsTr("Discard preview")
@@ -139,10 +210,20 @@ Controls.Dialog {
                 }
             }
 
-            Controls.Button {
-                text: qsTr("Restore previous profile")
-                enabled: editor.appearance.canRestoreProfile
-                onClicked: editor.profiles.restore(editor.appearance.revision)
+            Flow {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+
+                Controls.Button {
+                    visible: editor.profiles.pending
+                    text: qsTr("Keep changes")
+                    onClicked: editor.profiles.keep()
+                }
+                Controls.Button {
+                    text: editor.profiles.pending ? qsTr("Revert now") : qsTr("Restore previous profile")
+                    enabled: editor.profiles.canRestore
+                    onClicked: editor.profiles.restore(editor.appearance.revision)
+                }
             }
 
             Controls.Label {

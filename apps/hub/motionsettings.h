@@ -1,6 +1,7 @@
 #pragma once
 
 #include <KConfigWatcher>
+#include <QJsonObject>
 #include <KSharedConfig>
 #include <QObject>
 #include <optional>
@@ -21,6 +22,8 @@ public:
     bool writable() const;
     bool canUndo() const;
     QString error() const;
+    QJsonObject profileState();
+    bool applyProfileState(const QJsonObject &expected, const QJsonObject &desired);
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE bool apply(double expected, double factor);

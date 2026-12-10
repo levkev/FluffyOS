@@ -5,6 +5,7 @@
 #include "gamingclient.h"
 #include "libraryclient.h"
 #include "motionsettings.h"
+#include "nativeprofilesettings.h"
 #include "readiness.h"
 
 #include <QCommandLineParser>
@@ -49,9 +50,10 @@ int main(int argc, char *argv[])
     LibraryClient library;
     GamingReadiness readiness;
     AppearanceSettings appearance;
-    AppearanceProfiles profiles(appearance);
     DockLayout dockLayout;
     MotionSettings motion;
+    NativeProfileSettings nativeProfiles(motion);
+    AppearanceProfiles profiles(appearance, &nativeProfiles);
     QQmlApplicationEngine engine;
     const QString platform = QGuiApplication::platformName();
     engine.setInitialProperties({

@@ -4,7 +4,9 @@ import QtQuick.Controls as Controls
 Flickable {
     id: viewport
 
-    readonly property real viewportWidth: Math.max(0, width - (contentHeight > height ? scrollbar.implicitWidth : 0))
+    property bool reserveScrollbarSpace: false
+    readonly property real viewportWidth: Math.max(0, width
+        - (reserveScrollbarSpace || contentHeight > height ? scrollbar.implicitWidth : 0))
 
     clip: true
     contentWidth: viewportWidth

@@ -36,6 +36,8 @@ Fluffy High Contrast is available in Plasma Colours and switches FluffyOS cards 
 
 The Hub exports a named, data-only appearance profile, previews an import without editing the current settings and applies the selected palette and card groups. Ocean Round Trip carried three colours, a vertical gradient, 82% tint and 22 px corners into a clean configuration. Restore returned that configuration to stock after reopening the Hub. Import and restore also changed the live Hub, Navigation and desktop cards without restarting Plasma. Portability of native layout, wallpaper and motion is still pending.
 
+Profiles can also include dock placement and size, card order and visibility, bundled wallpaper focus, and Plasma animation speed. In the VM, a native export imported into a separate clean Plasma account and restored its prior stock settings. A timed dock confirmation reverted all selected groups when allowed to expire. A confirmed profile and its recovery checkpoint survived logout and login, and an upgrade from dev20 to a locally versioned verification build. Custom wallpaper images and user paths stay local.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

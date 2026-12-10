@@ -26,7 +26,7 @@ Kirigami.ApplicationWindow {
     height: 460
     visible: true
     onClosing: close => {
-        if (dockLayout.pending || dockLayout.busy) {
+        if (dockLayout.pending || dockLayout.busy || profiles.pending) {
             close.accepted = false;
         }
     }
