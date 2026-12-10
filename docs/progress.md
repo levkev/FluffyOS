@@ -90,10 +90,12 @@ The distribution review records image provenance and the approvals needed for ex
 
 Dev36 passed the exact image checks and completed a normal offline UEFI installation to a disposable 40 GiB disk. With the ISO detached, the installed system reached Fluffy Neon on Wayland and passed the package audit. All nine packages also upgraded from dev35 through a signed test repository. The desktop card stopped and resumed its CPU and RAM subscriptions during tracked gaming and across session lock. [Internal candidate](internal-candidate.md#dev36)
 
+Dev37 keeps the card stack visible when a side dock shrinks the desktop work area. The exact image passed a fresh offline install, a Secure Boot live boot and the safe graphics path. All nine packages also upgraded from dev36 through the signed test repository. The standalone dock Undo action can leave a wider right margin. [Internal candidate](internal-candidate.md#dev37), [dock Undo follow-up](https://github.com/levkev/FluffyOS/issues/96)
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| 3 | Personalisation, accessibility and daily use | In progress |
-| 4 | Bootable live image, installer and recovery | Dev36 offline VM install verified. Physical boot and device coverage remain open. |
-| 5 | Release candidate, licensing, coverage and handoff | Dev36 staged for internal review. Native workload measurements and distribution rights remain open. |
+| 3 | Personalisation, accessibility and daily use | The combined profile and Studio dock tests passed in the VM. The dock Undo margin is tracked separately. |
+| 4 | Bootable live image, installer and recovery | Dev37 offline VM install verified. Physical boot and device coverage remain open. |
+| 5 | Release candidate, licensing, coverage and handoff | Dev37 staged for internal review. Native workload measurements and distribution rights remain open. |

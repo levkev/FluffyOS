@@ -1,5 +1,28 @@
 # FluffyOS internal review builds
 
+## Dev37
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev37-amd64.iso` |
+| SHA-256 | `8c0e0acea26ee281fe82e17426842e1ca47efb90b29eb19598daee9a00b3bca4` |
+| Build checkout | `671cedcff2ef340f1eef5f643f98a4e146a1ba92` |
+| Base | Kubuntu 26.04.1 LTS, Resolute, amd64 |
+| Kernel in media | Linux 7.0.0-30-generic |
+| Inventory | 2,302 installed Debian packages and 10 distinct bundled Snap payload hashes |
+
+The local review bundle contains the exact ISO, build inputs, nine FluffyOS packages, package and Snap inventories, corresponding source and verification evidence. Every media checksum passed. The signed EFI components and kernel match the pinned Kubuntu base byte-for-byte. The image passed sanitization and the nine staged package binaries match the build input hashes.
+
+All 17 package tests passed. In Plasma Wayland at 1280 × 800, the Studio layout with a 76 px left dock and the Midnight Stealth profile import kept the desktop composition on-screen. Restoring the previous profile restored the Neon palette, wallpaper, bottom dock and card placement. The standalone dock Undo action restored the panel and left the cards visible with a wider right margin. [Work-area fix](https://github.com/levkev/FluffyOS/pull/94), [dock Undo follow-up](https://github.com/levkev/FluffyOS/issues/96)
+
+The exact image reached the live Fluffy Neon desktop under Secure Boot in QEMU TCG. The console reported Secure Boot enabled and integrity lockdown. A separate WHPX boot reached the live desktop through the safe graphics entry with `nomodeset`. [Image qualification](https://github.com/levkev/FluffyOS/issues/95)
+
+The normal offline installer created a 300 MiB FAT32 EFI partition and an ext4 system partition on a blank 40 GiB VirtIO disk. With an empty optical drive, a cold boot reached branded sign-in and Fluffy Neon on Wayland. All nine dev37 packages were present, the live installer commands were absent, and `dpkg --audit` returned no findings. The six Hub routes rendered on Wayland and the unsupported route exited with status 1.
+
+An isolated signed APT repository upgraded all nine dev36 packages to dev37. It verified both release signatures, refreshed the index twice, passed the installed-package and dependency checks, and rejected a repository scoped to an unrelated key. [Signed repository](signed-repository.md)
+
+Physical boot, native performance, signed-in Steam tests and public distribution decisions remain open. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
+
 ## Dev36
 
 | Item | Value |
