@@ -235,7 +235,7 @@ bool AppearanceProfiles::load(const QUrl &url)
     return true;
 }
 
-bool AppearanceProfiles::loadPreset(const QString &identifier)
+bool AppearanceProfiles::loadPreset(const QString &identifier, bool alternateWallpaper)
 {
     clear();
     QFile file(QStringLiteral(":/fluffyos/appearance-presets.json"));
@@ -249,8 +249,8 @@ bool AppearanceProfiles::loadPreset(const QString &identifier)
     const auto palette = select(values, paletteKeys);
     const auto cards = select(values, cardKeys + QStringList{tint});
     QJsonObject focus{{QStringLiteral("x"), 50}, {QStringLiteral("y"), 50}};
-    if (identifier != preset) {
-        focus.insert(artwork, identifier);
+    if (alternateWallpaper || identifier != preset) {
+        focus.insert(artwork, alternateWallpaper ? identifier + QStringLiteral("-2") : identifier);
     }
     const QJsonObject native{{wallpaper, focus}};
     if (!validName(name) || !validGroup(palette, paletteKeys)

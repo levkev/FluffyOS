@@ -143,6 +143,46 @@ private slots:
         QVERIFY(!profiles.loadPreset(QStringLiteral("file:///home/someone/private.png")));
     }
 
+    void stagesBothWallpapersForEveryPreset()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        AppearanceSettings appearance(temp.path());
+        AppearanceProfiles profiles(appearance);
+        struct PresetWallpapers {
+            QString preset;
+            QString first;
+            QString second;
+        };
+        const PresetWallpapers wallpapers[]{
+            {QStringLiteral("fluffy-neon"), QStringLiteral("1672x941.png"), QStringLiteral("bg-fluffy-neon-2.png")},
+            {QStringLiteral("cyber-ice"), QStringLiteral("cyber-ice.webp"), QStringLiteral("bg-cyber-ice-4.png")},
+            {QStringLiteral("sakura-night"), QStringLiteral("sakura-night.webp"), QStringLiteral("bg-sakura-night-6.png")},
+            {QStringLiteral("midnight-stealth"), QStringLiteral("midnight-stealth.webp"), QStringLiteral("bg-midnight-stealth-8.png")},
+            {QStringLiteral("light"), QStringLiteral("bg-light-9.png"), QStringLiteral("bg-light-10.png")},
+            {QStringLiteral("forest-green"), QStringLiteral("bg-foresty-green-11.png"), QStringLiteral("bg-foresty-green-12.png")},
+        };
+        const auto initial = appearance.current();
+        for (const auto &entry : wallpapers) {
+            for (const bool alternate : {false, true}) {
+                QVERIFY2(profiles.loadPreset(entry.preset, alternate), qPrintable(profiles.message()));
+                const auto wallpaperGroup = profiles.nativePreview().value(QStringLiteral("wallpaper")).toMap();
+                const auto identifier = wallpaperGroup.value(QStringLiteral("artwork")).toString();
+                const auto url = QUrl(NativeProfileSettings::bundledWallpaperUrl(identifier));
+                QCOMPARE(url.fileName(), alternate ? entry.second : entry.first);
+                QCOMPARE(appearance.current(), initial);
+            }
+        }
+        QCOMPARE(profiles.preview().value(QStringLiteral("cardTint")).toString(), QStringLiteral("forest"));
+        QVERIFY(profiles.apply(true, true));
+        QCOMPARE(appearance.current().value(QStringLiteral("primary")).toString(), QStringLiteral("#90DE94"));
+        const auto saved = QUrl::fromLocalFile(temp.filePath(QStringLiteral("Forest.fluffyprofile")));
+        QVERIFY(profiles.save(saved, QStringLiteral("Forest")));
+        QVERIFY(profiles.restore(appearance.revision()));
+        QVERIFY(profiles.load(saved));
+        QCOMPARE(profiles.preview().value(QStringLiteral("cardTint")).toString(), QStringLiteral("forest"));
+    }
+
     void roundTripsAndRestoresOnlyTheImportedGroups()
     {
         QTemporaryDir temp;

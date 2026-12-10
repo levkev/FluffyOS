@@ -63,7 +63,8 @@ bool validValue(const QString &key, const QJsonValue &value)
     }
     if (key == tint) {
         return text == systemTint || text == QStringLiteral("ice")
-            || text == QStringLiteral("plum") || text == QStringLiteral("graphite");
+            || text == QStringLiteral("plum") || text == QStringLiteral("graphite")
+            || text == QStringLiteral("forest");
     }
     if (key == density) {
         return text == QStringLiteral("compact") || text == QStringLiteral("comfortable")

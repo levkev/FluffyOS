@@ -21,7 +21,7 @@ ColumnLayout {
     property string pickedRole
     readonly property var paletteRoles: ["primary", "secondary", "tertiary", "gradient"]
     readonly property var cardRoles: ["material", "cardOpacity", "cardRadius", "cardTint"]
-    readonly property var tintOptions: ["system", "ice", "plum", "graphite"]
+    readonly property var tintOptions: ["system", "ice", "plum", "graphite", "forest"]
     readonly property var directions: ["right", "left", "down", "up", "off"]
     readonly property var presenceOptions: [
         {value: "subtle", label: qsTr("Subtle"), description: qsTr("Keep the logo and use a plain Desktop Help card.")},
@@ -372,7 +372,7 @@ ColumnLayout {
                 }
                 Controls.ComboBox {
                     Accessible.name: qsTr("Card tint")
-                    model: [qsTr("System colour"), qsTr("Ice blue"), qsTr("Plum"), qsTr("Graphite")]
+                    model: [qsTr("System colour"), qsTr("Ice blue"), qsTr("Plum"), qsTr("Graphite"), qsTr("Forest green")]
                     currentIndex: editor.tintOptions.indexOf(editor.draft.cardTint)
                     onActivated: index => editor.stage("cardTint", editor.tintOptions[index])
                 }

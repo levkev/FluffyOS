@@ -1,3 +1,10 @@
+fluffyos (0.1.0~dev47) unstable; urgency=medium
+
+  * Replace the bundled wallpapers and add two choices per appearance preset.
+  * Add the Forest Green and Light appearance presets.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 23:00:00 +0000
+
 fluffyos (0.1.0~dev45) unstable; urgency=medium
 
   * Keep the desktop cards reachable on a compact first login.

@@ -13,8 +13,9 @@ Controls.Dialog {
     readonly property var previewChoice: hasPreview ? profiles.preview : appearance.current
     readonly property var renderedChoice: Object.assign({}, appearance.current, previewChoice, appearance.schemeOverrides)
     readonly property var presetNames: ({"fluffy-neon": "Fluffy Neon", "cyber-ice": "Cyber Ice",
-        "sakura-night": "Sakura Night", "midnight-stealth": "Midnight Stealth"})
-    readonly property var presetIds: ["fluffy-neon", "cyber-ice", "sakura-night", "midnight-stealth"]
+        "sakura-night": "Sakura Night", "midnight-stealth": "Midnight Stealth",
+        "light": qsTr("Light"), "forest-green": qsTr("Forest Green")})
+    readonly property var presetIds: Object.keys(presetNames)
 
     DensityMetrics {
         id: metrics
@@ -56,9 +57,14 @@ Controls.Dialog {
             const labels = {system: qsTr("System"), games: qsTr("Games"), help: qsTr("Assistant")};
             const cards = values.order.split(",").filter(key => values[key]).map(key => labels[key]);
             return qsTr("Visible cards · %1").arg(cards.length ? cards.join(", ") : qsTr("None"));
-        case "wallpaper":
-            return qsTr("%1 · Focus %2%, %3%").arg(values.artwork ? presetNames[values.artwork] : qsTr("Fluffy Neon City"))
+        case "wallpaper": {
+            const identifier = values.artwork || "fluffy-neon";
+            const alternate = identifier.endsWith("-2");
+            const name = presetNames[alternate ? identifier.slice(0, -2) : identifier];
+            return qsTr("%1 · %2 · Focus %3%, %4%")
+                .arg(name).arg(alternate ? qsTr("Wallpaper 2") : qsTr("Wallpaper 1"))
                 .arg(values.x).arg(values.y);
+        }
         case "motion":
             return values.factor === 0 ? qsTr("Reduced motion") : qsTr("Animation speed · %1×").arg(values.factor);
         }
@@ -111,10 +117,23 @@ Controls.Dialog {
                     Layout.fillWidth: true
                     model: editor.presetIds.map(identifier => editor.presetNames[identifier])
                 }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                enabled: !editor.profiles.pending
+
+                Controls.ComboBox {
+                    id: wallpaperVariant
+                    Accessible.name: qsTr("Preset wallpaper")
+                    Layout.fillWidth: true
+                    model: [qsTr("Wallpaper 1"), qsTr("Wallpaper 2")]
+                }
                 Controls.Button {
                     text: qsTr("Preview preset")
                     onClicked: {
-                        if (editor.profiles.loadPreset(editor.presetIds[presets.currentIndex])) {
+                        if (editor.profiles.loadPreset(editor.presetIds[presets.currentIndex],
+                                                       wallpaperVariant.currentIndex === 1)) {
                             paletteGroup.checked = true;
                             cardsGroup.checked = true;
                             presenceGroup.checked = true;

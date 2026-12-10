@@ -28,34 +28,88 @@
       "role": "Meme and terminal composition reference",
       "sha256": "8d32fca96e4de8637f8a19a131588ac7a6c03dc01566bfc93974ee221243131d",
       "referenceId": "V04"
+    },
+    {
+      "path": "assets/wallpapers/bg-cyber-ice-3.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "f0a4a18333ad7b9ad39df1b46c3ef3a37f053fdc8ebe8bac189360fd2beeb110"
+    },
+    {
+      "path": "assets/wallpapers/bg-cyber-ice-4.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "1b49fdf786144244578ddba48882e12221253ee5705df6e7dee2852d0d54ed36"
+    },
+    {
+      "path": "assets/wallpapers/bg-fluffy-neon-1.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "0e2ee6f9f5f8115c4ae985516f26e9d0abf06a8a82ad50df670056c88aa80359"
+    },
+    {
+      "path": "assets/wallpapers/bg-fluffy-neon-2.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "5797f7d90fc8f405f6c3ec4704fe68362f0c52b5f166947465d2d414cf466622"
+    },
+    {
+      "path": "assets/wallpapers/bg-foresty-green-11.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "7db15d46b26ee8988938b3b7e5b7c483e4111b0ae5fa457cac1aefb0ef5a5711"
+    },
+    {
+      "path": "assets/wallpapers/bg-foresty-green-12.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "2e40d5af213436700f3eb3b0d0d96b9f044672d9d76fd4377caca490b62fe6f4"
+    },
+    {
+      "path": "assets/wallpapers/bg-light-10.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "f37079a211385f2f696411290a585ebd502f02f5bcdc857f168ccced97869444"
+    },
+    {
+      "path": "assets/wallpapers/bg-light-9.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "c2bfaa87e3937234f286ebdd46cd5b817628e78ef39d47ff6c371a1e09b6c706"
+    },
+    {
+      "path": "assets/wallpapers/bg-midnight-stealth-7.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "1cb65e728e51dcdf1904ac584b6c22ef9815e5131db1c28e1d8518f1c109f2b7"
+    },
+    {
+      "path": "assets/wallpapers/bg-midnight-stealth-8.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "7f66c73d1f96c9eb8c7db83962ecdd86bc17f93f7f6f99618243984073701e03"
+    },
+    {
+      "path": "assets/wallpapers/bg-sakura-night-5.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "9ebf51b566ed300d32799686b4d670ea902e967110c07c4fdf172cff33c32d6a"
+    },
+    {
+      "path": "assets/wallpapers/bg-sakura-night-6.png",
+      "role": "Owner-supplied appearance preset wallpaper",
+      "sha256": "f6ee207855817fb3270ccf0b204792adef7daeb3721d7c1e87e152c251171f3e"
     }
   ],
   "source": "Project owner",
   "redistributionReview": "Pending before public distribution",
   "productionArtwork": [
     {
-      "path": "desktop/wallpapers/FluffyNeonCity/contents/images/1672x941.png",
-      "role": "Fluffy Neon default wallpaper",
-      "sha256": "aca3a72a60f8bb59fb0ee18de66afa1c57f0871843a7a98d1421446254795e0d",
-      "provenance": "docs/design/fluffy-neon-city.md"
-    },
-    {
       "path": "desktop/wallpapers/FluffyOSPresets/cyber-ice.webp",
       "role": "Cyber Ice preset wallpaper",
-      "sha256": "8051799be6d1b3700736a0a8d75de21d34185def5a6525a94072963c7059bc9a",
-      "provenance": "docs/design/preset-wallpapers.md"
+      "sha256": "5d15b2c60f0356a72363dee63b3ff8e85c92a96d58740f712f2b95ef84500e94",
+      "provenance": "assets/wallpapers/bg-cyber-ice-3.png"
     },
     {
       "path": "desktop/wallpapers/FluffyOSPresets/sakura-night.webp",
       "role": "Sakura Night preset wallpaper",
-      "sha256": "db2bdbbdc4bac7e40e415bce0f1c0b0f917d46a902953a920d15b463eab81e39",
-      "provenance": "docs/design/preset-wallpapers.md"
+      "sha256": "31ef59047b885ea8a96928e15f2a953306ba917de8ee570be4945d5bfbaad16e",
+      "provenance": "assets/wallpapers/bg-sakura-night-5.png"
     },
     {
       "path": "desktop/wallpapers/FluffyOSPresets/midnight-stealth.webp",
       "role": "Midnight Stealth preset wallpaper",
-      "sha256": "1b8db97f9f61332c6d7f9e9906342458c19399c9605e1b263ed5f66f6dfd085c",
-      "provenance": "docs/design/preset-wallpapers.md"
+      "sha256": "6d85f8921cc4e64f5df6045abd9af0454cd1305ae20bdbce57eb30e3efdc2d44",
+      "provenance": "assets/wallpapers/bg-midnight-stealth-7.png"
     },
     {
       "path": "config/live/plymouth-watermark.png",

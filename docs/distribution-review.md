@@ -9,8 +9,7 @@ The development images are for internal testing. Public distribution terms for t
 | Supplied wolf-and-star logo | Owner-provided reference adapted into the Plasma identity, application icons, greeter, live chooser, installer and Plymouth watermark. | Confirm the terms for the original and its adaptations. [Asset inventory](../config/design-reference-manifest.json) |
 | ANSI wolf and star | Owner-provided reference. The terminal package uses a compact rendition of that file. | Confirm the terms for the original and the packaged rendition. [Terminal assets](../assets/README.md) |
 | Desktop concept and memes | Owner-provided design references, including the terminal framing in the second meme. | Kept in the source tree for design review. [Supplied assets](../assets/README.md) |
-| Fluffy Neon City | Generated for FluffyOS using the original project prompt recorded alongside the source. | Confirm distribution terms before publication. [Artwork provenance](design/fluffy-neon-city.md) |
-| Cyber Ice, Sakura Night and Midnight Stealth | Illustrations scripted for FluffyOS using geometry, gradients and seeded details. | Record the project terms with the original source. [Artwork provenance](design/preset-wallpapers.md) |
+| Preset wallpapers | Twelve owner-supplied PNGs used by Fluffy Neon, Cyber Ice, Sakura Night, Midnight Stealth, Light and Forest Green. | Confirm distribution terms for the originals and the three lossless WebP copies. [Artwork provenance](design/preset-wallpapers.md) |
 
 ## Base image and modified packages
 

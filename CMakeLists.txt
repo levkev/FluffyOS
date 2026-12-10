@@ -164,7 +164,20 @@ install(FILES assets/brand/FluffyOS.png
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/org.fluffyos.identity/contents/images")
 install(DIRECTORY desktop/wallpapers/FluffyNeonCity
     DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
+install(FILES assets/wallpapers/bg-fluffy-neon-1.png
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers/FluffyNeonCity/contents/images"
+    RENAME 1672x941.png)
 install(DIRECTORY desktop/wallpapers/FluffyOSPresets
     DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
+install(FILES
+    assets/wallpapers/bg-fluffy-neon-2.png
+    assets/wallpapers/bg-cyber-ice-4.png
+    assets/wallpapers/bg-sakura-night-6.png
+    assets/wallpapers/bg-midnight-stealth-8.png
+    assets/wallpapers/bg-light-9.png
+    assets/wallpapers/bg-light-10.png
+    assets/wallpapers/bg-foresty-green-11.png
+    assets/wallpapers/bg-foresty-green-12.png
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers/FluffyOSPresets")
 install(DIRECTORY desktop/wallpapers/org.fluffyos.focalimage
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/wallpapers")

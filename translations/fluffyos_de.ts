@@ -1698,6 +1698,10 @@ Anzeigeplattform: %5
             <translation>Graphit</translation>
         </message>
         <message>
+            <source>Forest green</source>
+            <translation>Waldgrün</translation>
+        </message>
+        <message>
             <source>Tinted card opacity</source>
             <translation>Deckkraft getönter Karten</translation>
         </message>
@@ -1849,12 +1853,28 @@ Anzeigeplattform: %5
             <translation>Vorlagen und Profile</translation>
         </message>
         <message>
-            <source>%1 · Focus %2%, %3%</source>
-            <translation>%1 · Fokus %2%, %3%</translation>
+            <source>%1 · %2 · Focus %3%, %4%</source>
+            <translation>%1 · %2 · Fokus %3%, %4%</translation>
         </message>
         <message>
-            <source>Fluffy Neon City</source>
-            <translation>Fluffy Neon City</translation>
+            <source>Light</source>
+            <translation>Hell</translation>
+        </message>
+        <message>
+            <source>Forest Green</source>
+            <translation>Waldgrün</translation>
+        </message>
+        <message>
+            <source>Preset wallpaper</source>
+            <translation>Hintergrundbild der Vorlage</translation>
+        </message>
+        <message>
+            <source>Wallpaper 1</source>
+            <translation>Hintergrundbild 1</translation>
+        </message>
+        <message>
+            <source>Wallpaper 2</source>
+            <translation>Hintergrundbild 2</translation>
         </message>
         <message>
             <source>Appearance preset</source>
