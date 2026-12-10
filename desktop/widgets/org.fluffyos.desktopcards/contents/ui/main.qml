@@ -221,6 +221,7 @@ PlasmoidItem {
                     color: helpSurface.textStyle.foreground
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
+                    visible: settings.effective.presence !== "subtle"
                     text: qsTr("Fluffy Assistant")
                     level: 3
                 }

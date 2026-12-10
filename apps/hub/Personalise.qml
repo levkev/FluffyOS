@@ -23,10 +23,16 @@ ColumnLayout {
     readonly property var cardRoles: ["material", "cardOpacity", "cardRadius", "cardTint"]
     readonly property var tintOptions: ["system", "ice", "plum", "graphite"]
     readonly property var directions: ["right", "left", "down", "up", "off"]
+    readonly property var presenceOptions: [
+        {value: "subtle", label: qsTr("Subtle"), description: qsTr("Keep the logo and use a plain Desktop Help card.")},
+        {value: "signature", label: qsTr("Signature"), description: qsTr("Show your profile avatar and the Fluffy Assistant card.")},
+        {value: "showcase", label: qsTr("Showcase"), description: qsTr("Feature a static portrait from Fluffy Neon City beside your profile name.")}
+    ]
+    readonly property var presenceChoice: presenceOptions.find(option => option.value === draft.presence)
     readonly property var previewChoice: appearance.highContrast ? appearance.effective : Object.assign({}, appearance.defaults, draft, {
         primary: swatch("primary"), secondary: swatch("secondary"), tertiary: swatch("tertiary")
     })
-    readonly property bool editing: paletteRoles.concat(cardRoles, ["density"])
+    readonly property bool editing: paletteRoles.concat(cardRoles, ["density", "presence"])
         .some(role => draft[role] !== appliedChoice[role])
     readonly property bool conflict: editing && editingRevision !== appearance.revision
     readonly property bool validDraft: ["primary", "secondary", "tertiary"]
@@ -185,6 +191,59 @@ ColumnLayout {
             Controls.Button {
                 text: qsTr("Plasma colour schemes")
                 onClicked: editor.desktopActions.activate("kde-colours")
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Character presence")
+                    Accessible.ignored: true
+                }
+                Controls.ComboBox {
+                    Accessible.name: qsTr("Character presence")
+                    model: editor.presenceOptions
+                    textRole: "label"
+                    valueRole: "value"
+                    currentIndex: editor.presenceOptions.indexOf(editor.presenceChoice)
+                    Layout.minimumHeight: metrics.rowHeight
+                    onActivated: editor.stage("presence", currentValue)
+                }
+            }
+
+            Controls.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: editor.presenceChoice?.description ?? ""
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: metrics.smallSpacing
+                Controls.Button {
+                    height: Math.max(implicitHeight, metrics.rowHeight)
+                    text: qsTr("Reset presence")
+                    enabled: editor.draft.presence !== editor.appearance.defaults.presence
+                    onClicked: editor.stage("presence", editor.appearance.defaults.presence)
+                }
+                Controls.Button {
+                    height: Math.max(implicitHeight, metrics.rowHeight)
+                    text: editor.appearance.quiet ? qsTr("Restore my look") : qsTr("Quiet desktop")
+                    enabled: !editor.conflict && !editor.profiles.pending
+                    onClicked: {
+                        if (editor.appearance.setQuiet(editor.appearance.revision, !editor.appearance.quiet)) {
+                            editor.editingRevision = editor.appearance.revision;
+                        }
+                    }
+                }
+            }
+
+            Controls.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                visible: editor.appearance.quiet
+                text: qsTr("Quiet desktop is active. Your saved character presence returns when you restore your look.")
             }
 
             Flow {

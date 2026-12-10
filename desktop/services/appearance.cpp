@@ -26,6 +26,8 @@ const QString opacity = QStringLiteral("cardOpacity");
 const QString radius = QStringLiteral("cardRadius");
 const QString tint = QStringLiteral("cardTint");
 const QString density = QStringLiteral("density");
+const QString presence = QStringLiteral("presence");
+const QString quietKey = QStringLiteral("quiet");
 const QString systemTint = QStringLiteral("system");
 constexpr double cardTextTarget = 4.5;
 
@@ -65,6 +67,10 @@ bool validValue(const QString &key, const QJsonValue &value)
     if (key == density) {
         return text == QStringLiteral("compact") || text == QStringLiteral("comfortable")
             || text == QStringLiteral("spacious");
+    }
+    if (key == presence) {
+        return text == QStringLiteral("subtle") || text == QStringLiteral("signature")
+            || text == QStringLiteral("showcase");
     }
     if (key == gradient) {
         return text == QStringLiteral("right") || text == QStringLiteral("left")
@@ -108,7 +114,8 @@ QJsonObject presetDefaults()
     values.insert(radius, 8);
     values.insert(tint, systemTint);
     values.insert(density, QStringLiteral("comfortable"));
-    if (values.size() != 9 || !validOverrides(values)) {
+    values.insert(presence, QStringLiteral("signature"));
+    if (values.size() != 10 || !validOverrides(values)) {
         qFatal("The built-in Fluffy Neon palette is invalid.");
     }
     return values;
@@ -163,6 +170,9 @@ QVariantMap AppearanceSettings::current() const
 QVariantMap AppearanceSettings::effective() const
 {
     auto values = current();
+    if (quiet()) {
+        values.insert(presence, QStringLiteral("subtle"));
+    }
     if (m_highContrast) {
         const auto accents = m_contrastAccent.toVariantMap();
         for (auto entry = accents.constBegin(); entry != accents.constEnd(); ++entry) {
@@ -208,6 +218,11 @@ QVariantMap AppearanceSettings::cardTextStyle(const QColor &text, const QColor &
 bool AppearanceSettings::highContrast() const
 {
     return m_highContrast;
+}
+
+bool AppearanceSettings::quiet() const
+{
+    return m_state.quiet;
 }
 
 void AppearanceSettings::reloadScheme()
@@ -256,7 +271,8 @@ std::optional<AppearanceSettings::State> AppearanceSettings::read() const
     if (!file.open(QIODevice::ReadOnly) || file.size() > 16384) {
         return std::nullopt;
     }
-    const auto settings = QJsonDocument::fromJson(file.readAll()).object();
+    auto settings = QJsonDocument::fromJson(file.readAll()).object();
+    const auto quiet = settings.take(quietKey);
     const auto version = settings.value(QStringLiteral("schemaVersion"));
     const auto preset = settings.value(QStringLiteral("presetId"));
     const auto revision = settings.value(QStringLiteral("revision")).toString();
@@ -265,6 +281,7 @@ std::optional<AppearanceSettings::State> AppearanceSettings::read() const
     const bool hasProfile = version == QJsonValue(3);
     const auto previousProfile = settings.value(QStringLiteral("previousProfile"));
     if (settings.size() != (hasProfile ? 6 : 5)
+        || (!quiet.isUndefined() && !quiet.isBool())
         || (!hasProfile && version != QJsonValue(1) && version != QJsonValue(2))
         || (hasProfile && (!previousProfile.isObject() || !validProfileValues(previousProfile.toObject())))
         || preset != QJsonValue(QStringLiteral("fluffy-neon"))
@@ -275,13 +292,14 @@ std::optional<AppearanceSettings::State> AppearanceSettings::read() const
     }
     return State{revision, overrides.toObject(),
                  previous.isObject() ? std::optional(previous.toObject()) : std::nullopt,
-                 hasProfile ? std::optional(previousProfile.toObject()) : std::nullopt};
+                 hasProfile ? std::optional(previousProfile.toObject()) : std::nullopt, quiet.toBool()};
 }
 
 void AppearanceSettings::accept(const State &state)
 {
     if (m_state.revision == state.revision && m_state.overrides == state.overrides
-        && m_state.previous == state.previous && m_state.previousProfile == state.previousProfile) {
+        && m_state.previous == state.previous && m_state.previousProfile == state.previousProfile
+        && m_state.quiet == state.quiet) {
         return;
     }
     m_state = state;
@@ -328,6 +346,11 @@ bool AppearanceSettings::apply(const QString &expectedRevision, const QVariantMa
 bool AppearanceSettings::undo(const QString &expectedRevision)
 {
     return change(expectedRevision, Change::Undo);
+}
+
+bool AppearanceSettings::setQuiet(const QString &expectedRevision, bool enabled)
+{
+    return change(expectedRevision, enabled ? Change::EnableQuiet : Change::DisableQuiet);
 }
 
 bool AppearanceSettings::applyProfile(const QString &expectedRevision, const QJsonObject &values)
@@ -413,9 +436,13 @@ bool AppearanceSettings::change(const QString &expectedRevision, Change mode, co
         setOverrides(next.overrides, *stored->previousProfile);
         next.previousProfile.reset();
         break;
+    case Change::EnableQuiet:
+    case Change::DisableQuiet:
+        next.quiet = mode == Change::EnableQuiet;
+        break;
     }
     if (next.overrides == stored->overrides && next.previousProfile == stored->previousProfile
-        && next.previous == stored->previous) {
+        && next.previous == stored->previous && next.quiet == stored->quiet) {
         return true;
     }
     if (mode != Change::Undo && next.overrides != stored->overrides) {
@@ -430,6 +457,9 @@ bool AppearanceSettings::change(const QString &expectedRevision, Change mode, co
                      {QStringLiteral("previous"), next.previous ? QJsonValue(*next.previous) : QJsonValue(QJsonValue::Null)}};
     if (next.previousProfile) {
         data.insert(QStringLiteral("previousProfile"), *next.previousProfile);
+    }
+    if (next.quiet) {
+        data.insert(quietKey, true);
     }
     const auto bytes = QJsonDocument(data).toJson();
     QSaveFile file(m_file);

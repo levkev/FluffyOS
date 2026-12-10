@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev28) unstable; urgency=medium
+
+  * Add independent character presence and a reversible quiet desktop.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 02:00:00 +0000
+
 fluffyos (0.1.0~dev27) unstable; urgency=medium
 
   * Show estimated card text contrast and use a readable foreground.

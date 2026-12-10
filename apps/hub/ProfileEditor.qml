@@ -74,6 +74,7 @@ Controls.Dialog {
                 paletteGroup.checked = true;
                 cardsGroup.checked = true;
                 densityGroup.checked = true;
+                presenceGroup.checked = true;
             }
         }
     }
@@ -115,6 +116,7 @@ Controls.Dialog {
                         if (editor.profiles.loadPreset(editor.presetIds[presets.currentIndex])) {
                             paletteGroup.checked = true;
                             cardsGroup.checked = true;
+                            presenceGroup.checked = true;
                         }
                     }
                 }
@@ -230,6 +232,20 @@ Controls.Dialog {
                     checked: true
                 }
 
+                Controls.CheckBox {
+                    id: presenceGroup
+                    visible: editor.previewChoice.presence !== undefined
+                    text: {
+                        const labels = {
+                            subtle: qsTranslate("Personalise", "Subtle"),
+                            signature: qsTranslate("Personalise", "Signature"),
+                            showcase: qsTranslate("Personalise", "Showcase")
+                        };
+                        return qsTr("Character presence · %1").arg(labels[editor.previewChoice.presence] ?? "");
+                    }
+                    checked: true
+                }
+
                 Repeater {
                     id: nativeChoices
                     model: Object.keys(editor.profiles.nativePreview)
@@ -256,9 +272,11 @@ Controls.Dialog {
                     Controls.Button {
                         text: qsTr("Apply profile")
                         enabled: paletteGroup.checked || cardsGroup.checked || (densityGroup.visible && densityGroup.checked)
+                            || (presenceGroup.visible && presenceGroup.checked)
                             || editor.selectedNativeGroups().length > 0
                         onClicked: editor.profiles.apply(paletteGroup.checked, cardsGroup.checked,
-                            editor.selectedNativeGroups(), densityGroup.visible && densityGroup.checked)
+                            editor.selectedNativeGroups(), densityGroup.visible && densityGroup.checked,
+                            presenceGroup.visible && presenceGroup.checked)
                     }
                     Controls.Button {
                         text: qsTr("Discard preview")

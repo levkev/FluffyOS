@@ -42,6 +42,8 @@ The card opacity control shows the estimated minimum contrast for ordinary text 
 
 Use **Interface density** to preview Compact, Comfortable or Spacious spacing and control heights. Apply the choice to Fluffy Hub and the desktop cards. **Reset density** stages Comfortable, and **Plasma font size** opens KDE’s system-wide font settings. Appearance profiles can apply density on its own.
 
+Use **Character presence** to choose Subtle, Signature, or Showcase. Subtle uses a text-only profile header and a plain Desktop Help card. Signature uses your Plasma profile image and the Fluffy Assistant heading. Showcase puts a static Fluffy Neon City portrait in the profile header. **Quiet desktop** temporarily uses Subtle and stays active across restarts. **Restore my look** brings back your saved presence. Presence leaves the wallpaper, widget visibility, palette, layout, and accessibility settings in place. Profiles export the saved presence and offer it as an independent import group.
+
 Under **Personalise → Dock settings**, preview the dock edge and thickness. After applying, choose **Keep change** within 15 seconds or the dock reverts. **Undo last apply** restores the prior dock settings while the Hub is open. For pins and widget positioning, use Plasma Edit Mode.
 
 Under **Personalise → Desktop layout**, preview Fluffy Desktop, Classic, Studio or Minimal. Classic aligns the launcher and tasks with the tray and clock along the bottom, with optional desktop widgets. Studio adds a workspace switcher to the compact top bar. Minimal hides the FluffyOS desktop widgets. Choose **Try layout**, then **Keep changes** within 15 seconds. **Restore previous layout** brings back the saved arrangement. Reopening the Hub recovers an interrupted trial.

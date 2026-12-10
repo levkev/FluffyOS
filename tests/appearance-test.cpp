@@ -12,6 +12,39 @@ class AppearanceTest : public QObject
     Q_OBJECT
 
 private slots:
+    void quietRetainsLookAndUndoAcrossRestart()
+    {
+        QTemporaryDir config;
+        QVERIFY(config.isValid());
+        AppearanceSettings appearance(config.path());
+        AppearanceSettings observer(config.path());
+        const auto defaults = appearance.current();
+        auto choice = defaults;
+        choice.insert(QStringLiteral("presence"), QStringLiteral("showcase"));
+        choice.insert(QStringLiteral("density"), QStringLiteral("compact"));
+        choice.insert(QStringLiteral("material"), QStringLiteral("solid"));
+        QVERIFY(appearance.apply(appearance.revision(), choice));
+        QTRY_COMPARE(observer.current(), choice);
+        const auto beforeQuiet = appearance.revision();
+        QVERIFY(appearance.setQuiet(beforeQuiet, true));
+        QTRY_VERIFY(observer.quiet());
+        auto quietChoice = choice;
+        quietChoice.insert(QStringLiteral("presence"), QStringLiteral("subtle"));
+        QCOMPARE(observer.effective(), quietChoice);
+        QCOMPARE(observer.current(), choice);
+
+        AppearanceSettings reopened(config.path());
+        QVERIFY(reopened.quiet());
+        QCOMPARE(reopened.effective(), quietChoice);
+        QVERIFY(reopened.canUndo());
+        QVERIFY(!reopened.setQuiet(beforeQuiet, false));
+        QVERIFY(reopened.quiet());
+        QVERIFY(reopened.setQuiet(reopened.revision(), false));
+        QCOMPARE(reopened.effective(), choice);
+        QVERIFY(reopened.undo(reopened.revision()));
+        QCOMPARE(reopened.current(), defaults);
+    }
+
     void cardTextContrastAccountsForTintAndOpacity()
     {
         QTemporaryDir config;

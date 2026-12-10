@@ -1466,6 +1466,50 @@ Anzeigeplattform: %5
     <context>
         <name>Personalise</name>
         <message>
+            <source>Subtle</source>
+            <translation>Dezent</translation>
+        </message>
+        <message>
+            <source>Signature</source>
+            <translation>Charakteristisch</translation>
+        </message>
+        <message>
+            <source>Showcase</source>
+            <translation>Inszeniert</translation>
+        </message>
+        <message>
+            <source>Keep the logo and use a plain Desktop Help card.</source>
+            <translation>Das Logo bleibt sichtbar und die Desktop-Hilfe erscheint als schlichte Karte.</translation>
+        </message>
+        <message>
+            <source>Show your profile avatar and the Fluffy Assistant card.</source>
+            <translation>Zeigt Ihr Profilbild und die Karte des Fluffy-Assistenten.</translation>
+        </message>
+        <message>
+            <source>Feature a static portrait from Fluffy Neon City beside your profile name.</source>
+            <translation>Zeigt neben Ihrem Profilnamen ein Standbild aus Fluffy Neon City.</translation>
+        </message>
+        <message>
+            <source>Character presence</source>
+            <translation>Figurenpräsenz</translation>
+        </message>
+        <message>
+            <source>Reset presence</source>
+            <translation>Figurenpräsenz zurücksetzen</translation>
+        </message>
+        <message>
+            <source>Restore my look</source>
+            <translation>Mein Design wiederherstellen</translation>
+        </message>
+        <message>
+            <source>Quiet desktop</source>
+            <translation>Ruhiger Desktop</translation>
+        </message>
+        <message>
+            <source>Quiet desktop is active. Your saved character presence returns when you restore your look.</source>
+            <translation>Der ruhige Desktop ist aktiv. Wenn Sie Ihr Design wiederherstellen, kehrt die gespeicherte Figurenpräsenz zurück.</translation>
+        </message>
+        <message>
             <source>Choose an accent</source>
             <translation>Akzentfarbe auswählen</translation>
         </message>
@@ -1664,6 +1708,10 @@ Anzeigeplattform: %5
     </context>
     <context>
         <name>ProfileEditor</name>
+        <message>
+            <source>Character presence · %1</source>
+            <translation>Figurenpräsenz · %1</translation>
+        </message>
         <message>
             <source>Top</source>
             <translation>Oben</translation>

@@ -46,7 +46,19 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 Layout.bottomMargin: metrics.smallSpacing
 
+                Image {
+                    id: characterPortrait
+                    visible: status === Image.Ready
+                    Layout.preferredWidth: 54
+                    Layout.preferredHeight: 44
+                    fillMode: Image.PreserveAspectCrop
+                    source: settings.effective.presence === "showcase"
+                        ? "file:///usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png" : ""
+                    sourceClipRect: Qt.rect(720, 105, 500, 410)
+                    asynchronous: true
+                }
                 Kirigami.Icon {
+                    visible: settings.effective.presence !== "subtle" && !characterPortrait.visible
                     source: services.profileIcon
                     Layout.preferredWidth: 36
                     Layout.preferredHeight: 36

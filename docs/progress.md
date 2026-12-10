@@ -52,6 +52,8 @@ The dev26 Hub previews Compact, Comfortable and Spacious density and applies the
 
 The dev27 Hub shows card text contrast beside the opacity control and keeps Plasma Colours near the top of Personalise. With Fluffy Neon, lowering opacity from 89% to 82% changed the estimated minimum from 13.04:1 to 10.22:1 before applying. The VM showed the installed desktop cards at 82% over the default artwork and solid white and black images. A deliberately low-contrast system palette triggered a 3.33:1 warning. In German at 800 × 600 with 14-point text, a keyboard adjustment updated the warning and a solid card preview raised the estimate to 4.60:1.
 
+The dev28 Hub applies Subtle, Signature, or Showcase to the live profile header and desktop help card. The VM kept Quiet desktop across a Hub restart and restored Showcase with one action. Exporting while quiet saved Showcase, and importing only the presence restored it while retaining the Ocean palette. Plasma’s desktop configuration matched before and after the presence-only import. In German with enlarged text and Fluffy High Contrast, the keyboard activated Restore my look, and the plain Desktop help button still opened the offline guide during quiet mode.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
