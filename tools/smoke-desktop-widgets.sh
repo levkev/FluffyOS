@@ -16,14 +16,15 @@ if [ "$widget_status" != "present" ]; then
     exit 1
 fi
 
-stock=
+mode=
 case "${1:-}" in
-    --default-neon) stock=true ;;
-    --composition-bounds) stock=false ;;
+    --default-neon) mode=stock ;;
+    --composition-bounds) mode=bounds ;;
+    --card-geometry) mode=geometry ;;
 esac
-if [ -n "$stock" ]; then
+if [ -n "$mode" ]; then
     layout_status=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-        function checkLayout(stock) {
+        function checkLayout(mode) {
             const activeDesktops = desktopsForActivity(currentActivity()).filter(item => item.screen >= 0);
             const desktop = activeDesktops.find(item => item.screen === 0);
             if (!desktop) {
@@ -31,7 +32,7 @@ if [ -n "$stock" ]; then
             }
             desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
             const image = desktop.readConfig("Image", "");
-            if (stock && image !== "" && !image.includes("FluffyNeonCity")) {
+            if (mode === "stock" && image !== "" && !image.includes("FluffyNeonCity")) {
                 return "default wallpaper missing";
             }
             const composition = ["org.fluffyos.identity", "org.fluffyos.navigation", "org.fluffyos.desktopcards"];
@@ -55,7 +56,12 @@ if [ -n "$stock" ]; then
                 && item.widgets().some(widget => composition.includes(widget.type)))) {
                 return "a secondary desktop contains part of the default FluffyOS composition";
             }
-            if (!stock) {
+            if (mode === "geometry") {
+                const cards = primaryWidgets.find(widget => widget.type === "org.fluffyos.desktopcards");
+                const rect = cards.geometry;
+                return "geometry " + [rect.x, rect.y, rect.width, rect.height].join(" ");
+            }
+            if (mode === "bounds") {
                 return "present";
             }
             const primaryPanels = panels().filter(panel => panel.screen === desktop.screen);
@@ -68,13 +74,18 @@ if [ -n "$stock" ]; then
             });
             return dock && status ? "present" : "dock or status panel missing from the primary display";
         }
-        print(checkLayout('"$stock"'));
+        print(checkLayout("'"$mode"'"));
     ')
+    if [ "$mode" = geometry ]; then
+        case "$layout_status" in
+            'geometry '*) printf '%s\n' "${layout_status#geometry }"; exit 0 ;;
+        esac
+    fi
     if [ "$layout_status" != "present" ]; then
         printf 'The FluffyOS desktop composition did not pass inspection (%s).\n' "$layout_status" >&2
         exit 1
     fi
-    if [ "$stock" = true ]; then
+    if [ "$mode" = stock ]; then
         theme=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
         defaults=$(kreadconfig6 --file /usr/share/plasma/look-and-feel/org.fluffyos.neon/contents/defaults --group Wallpaper --key Image)
         if [ "$theme" != "org.fluffyos.neon" ] || [ "$defaults" != "FluffyNeonCity" ] \

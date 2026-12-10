@@ -31,11 +31,15 @@ PlasmoidItem {
     readonly property var appletContainer: parent?.contentItem === root ? parent : null
     readonly property var desktopLayout: typeof appletContainer?.parent?.restoreItem === "function"
         ? appletContainer.parent : null
+    readonly property bool editingGrid: desktopLayout?.editMode === true || appletContainer?.editMode === true
+    readonly property bool canUseGrid: desktopLayout !== null && !layoutHidden
+        && !editingGrid && !desktopLayout.relayoutLock
+    // Remember how much work area the saved placement needs until the panel is undone.
+    property size restoreWhenGridFits: Qt.size(0, 0)
     readonly property bool needsGridRestore: {
         const item = appletContainer;
         const grid = desktopLayout;
-        if (!grid || layoutHidden || grid.editMode || grid.relayoutLock || item.editMode
-                || item.width <= 0 || item.height <= 0
+        if (!canUseGrid || item.width <= 0 || item.height <= 0
                 || item.width > grid.width || item.height > grid.height) {
             return false;
         }
@@ -47,14 +51,38 @@ PlasmoidItem {
             gridRestore.restart();
         }
     }
+    readonly property bool canReturnToStoredPosition: canUseGrid && restoreWhenGridFits.width > 0
+        && desktopLayout.width >= restoreWhenGridFits.width
+        && desktopLayout.height >= restoreWhenGridFits.height
+    onCanReturnToStoredPositionChanged: {
+        if (canReturnToStoredPosition) {
+            gridRestore.restart();
+        }
+    }
+    onDesktopLayoutChanged: restoreWhenGridFits = Qt.size(0, 0)
+    onEditingGridChanged: {
+        if (editingGrid) {
+            restoreWhenGridFits = Qt.size(0, 0);
+        }
+    }
 
     Timer {
         id: gridRestore
         interval: 250
         onTriggered: {
-            if (root.needsGridRestore) {
-                root.desktopLayout.restoreItem(root.appletContainer);
+            if (!root.canReturnToStoredPosition && !root.needsGridRestore) {
+                return;
             }
+            const item = root.appletContainer;
+            const grid = root.desktopLayout;
+            if (root.canReturnToStoredPosition) {
+                root.restoreWhenGridFits = Qt.size(0, 0);
+            } else if (root.restoreWhenGridFits.width === 0
+                       && (item.x + item.width > grid.width + 1 || item.y + item.height > grid.height + 1)) {
+                root.restoreWhenGridFits = Qt.size(Math.max(item.width, item.x + item.width),
+                                                   Math.max(item.height, item.y + item.height));
+            }
+            grid.restoreItem(item);
         }
     }
 
