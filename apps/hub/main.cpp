@@ -55,9 +55,9 @@ int main(int argc, char *argv[])
     MotionSettings motion;
     NativeProfileSettings nativeProfiles(motion);
     AppearanceProfiles profiles(appearance, &nativeProfiles);
-    QQmlApplicationEngine engine;
     const QString platform = QGuiApplication::platformName();
     OfflineGuide guide(platform);
+    QQmlApplicationEngine engine;
     engine.setInitialProperties({
         {QStringLiteral("baseName"), QSysInfo::prettyProductName()},
         {QStringLiteral("architecture"), QSysInfo::currentCpuArchitecture()},
