@@ -1474,6 +1474,18 @@ Anzeigeplattform: %5
             <translation>Kartenvorschau</translation>
         </message>
         <message>
+            <source>Card text contrast meets the target (%1:1).</source>
+            <translation>Der Kartentext erreicht den Zielkontrast (%1:1).</translation>
+        </message>
+        <message>
+            <source>Card text contrast is below the target (%1:1). Increase opacity or use a solid card.</source>
+            <translation>Der Kartentext unterschreitet den Zielkontrast (%1:1). Erhöhen Sie die Deckkraft oder verwenden Sie eine deckende Karte.</translation>
+        </message>
+        <message>
+            <source>Minimum estimate for card text over any wallpaper.</source>
+            <translation>Geschätzter Mindestkontrast des Kartentextes bei jedem Hintergrundbild.</translation>
+        </message>
+        <message>
             <source>Interface density</source>
             <translation>Oberflächendichte</translation>
         </message>

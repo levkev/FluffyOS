@@ -187,12 +187,15 @@ Controls.Dialog {
                     choice: editor.previewChoice
 
                     CardSurface {
+                        id: sampleCard
+                        appearance: editor.appearance
                         anchors.fill: parent
                         anchors.margins: metrics.smallSpacing
                         choice: editor.previewChoice
                         accent: editor.previewChoice.primary
 
                         Controls.Label {
+                            color: sampleCard.textStyle.foreground
                             anchors.centerIn: parent
                             text: qsTr("Card preview")
                         }

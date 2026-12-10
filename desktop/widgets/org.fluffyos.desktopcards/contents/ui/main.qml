@@ -25,10 +25,10 @@ PlasmoidItem {
     implicitHeight: cards.implicitHeight
 
     DesktopServices { id: services }
-    AppearanceSettings { id: appearance }
+    AppearanceSettings { id: settings }
     DensityMetrics {
         id: metrics
-        density: appearance.effective.density
+        density: settings.effective.density
     }
 
     PercentSensor {
@@ -82,9 +82,11 @@ PlasmoidItem {
             implicitHeight: systemCard.implicitHeight + 2 * metrics.largeSpacing
 
             CardSurface {
+                id: systemSurface
+                appearance: settings
                 anchors.fill: parent
-                accent: appearance.effective.primary
-                choice: appearance.effective
+                accent: settings.effective.primary
+                choice: settings.effective
             }
 
             ColumnLayout {
@@ -93,7 +95,11 @@ PlasmoidItem {
                 anchors.margins: metrics.largeSpacing
                 spacing: metrics.smallSpacing
 
-                Kirigami.Heading { text: qsTr("System"); level: 3 }
+                Kirigami.Heading {
+                    text: qsTr("System")
+                    level: 3
+                    color: systemSurface.textStyle.foreground
+                }
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -101,28 +107,33 @@ PlasmoidItem {
                     Metric {
                         Layout.fillWidth: true
                         title: qsTr("CPU")
-                        accent: appearance.effective.primary
+                        textColor: systemSurface.textStyle.foreground
+                        accent: settings.effective.primary
                         percent: cpu.reading
                     }
                     Metric {
                         Layout.fillWidth: true
                         title: qsTr("GPU")
+                        textColor: systemSurface.textStyle.foreground
                     }
                     Metric {
                         Layout.fillWidth: true
                         title: qsTr("RAM")
-                        accent: appearance.effective.secondary
+                        textColor: systemSurface.textStyle.foreground
+                        accent: settings.effective.secondary
                         percent: ram.reading
                     }
                 }
 
                 Controls.Label {
                     Layout.fillWidth: true
+                    color: systemSurface.textStyle.foreground
                     text: qsTr("System-wide CPU, updated about every 2 s. RAM is used out of total physical memory. GPU unavailable.")
                     wrapMode: Text.WordWrap
                 }
                 GamingModeControl {
                     Layout.fillWidth: true
+                    textColor: systemSurface.textStyle.foreground
                     gaming: GamingClient {}
                 }
                 Controls.Button {
@@ -141,9 +152,11 @@ PlasmoidItem {
             implicitHeight: gamesCard.implicitHeight + 2 * metrics.largeSpacing
 
             CardSurface {
+                id: gamesSurface
+                appearance: settings
                 anchors.fill: parent
-                accent: appearance.effective.secondary
-                choice: appearance.effective
+                accent: settings.effective.secondary
+                choice: settings.effective
             }
 
             ColumnLayout {
@@ -153,6 +166,7 @@ PlasmoidItem {
                 spacing: metrics.smallSpacing
 
                 Kirigami.Heading {
+                    color: gamesSurface.textStyle.foreground
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     text: qsTr("Game Library")
@@ -160,6 +174,7 @@ PlasmoidItem {
                 }
                 GameLibraryView {
                     Layout.fillWidth: true
+                    textColor: gamesSurface.textStyle.foreground
                     compact: true
                     density: metrics.density
                     library: LibraryClient {}
@@ -189,9 +204,11 @@ PlasmoidItem {
             implicitHeight: helpCard.implicitHeight + 2 * metrics.largeSpacing
 
             CardSurface {
+                id: helpSurface
+                appearance: settings
                 anchors.fill: parent
-                accent: appearance.effective.tertiary
-                choice: appearance.effective
+                accent: settings.effective.tertiary
+                choice: settings.effective
             }
 
             ColumnLayout {
@@ -201,6 +218,7 @@ PlasmoidItem {
                 spacing: metrics.smallSpacing
 
                 Kirigami.Heading {
+                    color: helpSurface.textStyle.foreground
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     text: qsTr("Fluffy Assistant")

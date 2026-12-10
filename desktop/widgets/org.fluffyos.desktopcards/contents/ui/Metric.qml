@@ -9,6 +9,7 @@ ColumnLayout {
     required property string title
     property var percent
     property color accent: Kirigami.Theme.highlightColor
+    property color textColor: Kirigami.Theme.textColor
     readonly property bool available: typeof percent === "number"
 
     spacing: Kirigami.Units.smallSpacing
@@ -52,6 +53,7 @@ ColumnLayout {
 
         Controls.Label {
             anchors.centerIn: parent
+            color: metric.textColor
             text: metric.available ? qsTr("%1%").arg(Math.round(metric.percent)) : "\u2014"
             Accessible.name: metric.available ? qsTr("%1: %2").arg(metric.title).arg(text)
                 : qsTr("%1 unavailable").arg(metric.title)
@@ -60,6 +62,7 @@ ColumnLayout {
 
     Controls.Label {
         Layout.alignment: Qt.AlignHCenter
+        color: metric.textColor
         text: metric.title
     }
 }

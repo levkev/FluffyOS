@@ -15,17 +15,19 @@ PlasmoidItem {
 
     DesktopServices { id: services }
 
-    AppearanceSettings { id: appearance }
+    AppearanceSettings { id: settings }
     DensityMetrics {
         id: metrics
-        density: appearance.effective.density
+        density: settings.effective.density
     }
 
     CardSurface {
+        id: surface
+        appearance: settings
         visible: !root.layoutHidden
         anchors.fill: parent
-        accent: appearance.effective.primary
-        choice: appearance.effective
+        accent: settings.effective.primary
+        choice: settings.effective
     }
 
     WidgetViewport {
@@ -51,6 +53,7 @@ PlasmoidItem {
                 }
                 Controls.Label {
                     text: services.profileName
+                    color: surface.textStyle.foreground
                     font.bold: true
                     elide: Text.ElideRight
                     Layout.fillWidth: true
@@ -85,6 +88,8 @@ PlasmoidItem {
                         }
                         Controls.Label {
                             text: shortcut.text
+                            color: shortcut.hovered || shortcut.down || shortcut.visualFocus
+                                ? Kirigami.Theme.textColor : surface.textStyle.foreground
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             Accessible.ignored: true

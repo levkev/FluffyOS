@@ -1,10 +1,12 @@
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 
 ColumnLayout {
     id: root
     required property var gaming
+    property color textColor: Kirigami.Theme.textColor
     readonly property var status: gaming.state
     spacing: 4
 
@@ -12,6 +14,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Controls.Label {
             text: qsTr("Gaming mode")
+            color: root.textColor
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
         }
@@ -27,6 +30,7 @@ ColumnLayout {
 
     Controls.Label {
         Layout.fillWidth: true
+        color: root.textColor
         wrapMode: Text.WordWrap
         visible: text.length > 0
         text: {

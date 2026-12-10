@@ -129,6 +129,7 @@ Kirigami.ApplicationWindow {
             Controls.TabBar {
                 id: tabs
                 background: CardSurface {
+                    appearance: window.appearance
                     accent: window.appearance.effective.primary
                     choice: window.appearance.effective
                 }

@@ -50,6 +50,8 @@ The dev25 Hub opens Couch mode from Games, the desktop Game Library card and the
 
 The dev26 Hub previews Compact, Comfortable and Spacious density and applies their spacing and control sizes to the live Hub and Plasma navigation and cards. In the VM, applying Compact and Spacious updated the desktop, Undo restored Compact, and an import selected only the Spacious density while keeping the Ocean palette. The direct Fonts route changed KDE’s general font from 10 to 14 points. At 800 × 600 in German with Fluffy High Contrast, navigation labels wrapped, Tab revealed off-screen controls, and the AT-SPI tree reported the expected names and focus order in the Hub and desktop cards.
 
+The dev27 Hub shows card text contrast beside the opacity control and keeps Plasma Colours near the top of Personalise. With Fluffy Neon, lowering opacity from 89% to 82% changed the estimated minimum from 13.04:1 to 10.22:1 before applying. The VM showed the installed desktop cards at 82% over the default artwork and solid white and black images. A deliberately low-contrast system palette triggered a 3.33:1 warning. In German at 800 × 600 with 14-point text, a keyboard adjustment updated the warning and a solid card preview raised the estimate to 4.60:1.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

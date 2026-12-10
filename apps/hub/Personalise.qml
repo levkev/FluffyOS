@@ -124,6 +124,7 @@ ColumnLayout {
 
                 CardSurface {
                     id: sampleCard
+                    appearance: editor.appearance
                     anchors.fill: parent
                     anchors.margins: metrics.largeSpacing
                     accent: editor.previewChoice.primary
@@ -131,6 +132,7 @@ ColumnLayout {
 
                     Controls.Label {
                         anchors.centerIn: parent
+                        color: sampleCard.textStyle.foreground
                         text: qsTr("Card preview")
                     }
                 }
@@ -178,6 +180,11 @@ ColumnLayout {
                 wrapMode: Text.WordWrap
                 visible: editor.appearance.highContrast
                 text: qsTr("High contrast uses opaque cards. Your palette and material choices return with another colour scheme.")
+            }
+
+            Controls.Button {
+                text: qsTr("Plasma colour schemes")
+                onClicked: editor.desktopActions.activate("kde-colours")
             }
 
             Flow {
@@ -278,6 +285,7 @@ ColumnLayout {
                 Controls.Label {
                     text: qsTr("Card material")
                     Layout.fillWidth: true
+                    Accessible.ignored: true
                 }
                 Controls.ComboBox {
                     Accessible.name: qsTr("Card material")
@@ -292,6 +300,7 @@ ColumnLayout {
                 Controls.Label {
                     text: qsTr("Card tint")
                     Layout.fillWidth: true
+                    Accessible.ignored: true
                 }
                 Controls.ComboBox {
                     Accessible.name: qsTr("Card tint")
@@ -303,7 +312,10 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
-                Controls.Label { text: qsTr("Tinted card opacity") }
+                Controls.Label {
+                    text: qsTr("Tinted card opacity")
+                    Accessible.ignored: true
+                }
                 Controls.Slider {
                     Accessible.name: qsTr("Tinted card opacity")
                     Layout.fillWidth: true
@@ -316,6 +328,25 @@ ColumnLayout {
                     onMoved: editor.stage("cardOpacity", value)
                 }
                 Controls.Label { text: qsTr("%1%").arg(Math.max(sampleCard.minimumOpacity, editor.draft.cardOpacity ?? 89)) }
+            }
+
+            Controls.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: {
+                    const style = sampleCard.textStyle;
+                    const ratio = Math.floor(style.ratio * 100) / 100;
+                    const estimate = ratio.toLocaleString(Qt.locale(), "f", 2);
+                    return style.meetsTarget ? qsTr("Card text contrast meets the target (%1:1).").arg(estimate)
+                        : qsTr("Card text contrast is below the target (%1:1). Increase opacity or use a solid card.").arg(estimate);
+                }
+            }
+
+            Controls.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                visible: editor.previewChoice.material === "tinted" && sampleCard.color.a < 1
+                text: qsTr("Minimum estimate for card text over any wallpaper.")
             }
 
             RowLayout {
@@ -343,11 +374,6 @@ ColumnLayout {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 text: qsTr("Applies to Fluffy Hub and the desktop cards.")
-            }
-
-            Controls.Button {
-                text: qsTr("Plasma colour schemes")
-                onClicked: editor.desktopActions.activate("kde-colours")
             }
 
             Controls.Button {

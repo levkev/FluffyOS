@@ -12,6 +12,39 @@ class AppearanceTest : public QObject
     Q_OBJECT
 
 private slots:
+    void cardTextContrastAccountsForTintAndOpacity()
+    {
+        QTemporaryDir config;
+        QVERIFY(config.isValid());
+        AppearanceSettings settings(config.path());
+        const auto card = [&settings](const QColor &text, const QColor &surface) {
+            return settings.cardTextStyle(text, surface);
+        };
+
+        const QColor native(QStringLiteral("#a49ab9"));
+        const QColor navy(QStringLiteral("#101c33"));
+        const auto opaque = card(native, navy);
+        QCOMPARE(opaque.value(QStringLiteral("foreground")).value<QColor>(), native);
+        QVERIFY(opaque.value(QStringLiteral("meetsTarget")).toBool());
+        QColor tint = navy;
+        tint.setAlphaF(0.82);
+        const auto translucent = card(Qt::white, tint);
+        QVERIFY(translucent.value(QStringLiteral("ratio")).toDouble()
+                < card(Qt::white, navy).value(QStringLiteral("ratio")).toDouble());
+        QCOMPARE(card(native, tint).value(QStringLiteral("foreground")).value<QColor>(), QColor(Qt::white));
+
+        const auto bright = card(Qt::white, Qt::white);
+        QCOMPARE(bright.value(QStringLiteral("foreground")).value<QColor>(), QColor(Qt::black));
+        QCOMPARE(bright.value(QStringLiteral("ratio")).toDouble(), 21.0);
+        const auto dark = card(Qt::black, Qt::black);
+        QCOMPARE(dark.value(QStringLiteral("foreground")).value<QColor>(), QColor(Qt::white));
+        QCOMPARE(dark.value(QStringLiteral("ratio")).toDouble(), 21.0);
+
+        const auto variable = card(QColor(QStringLiteral("#777777")), QColor(0, 0, 0, 0));
+        QCOMPARE(variable.value(QStringLiteral("ratio")).toDouble(), 1.0);
+        QVERIFY(!variable.value(QStringLiteral("meetsTarget")).toBool());
+    }
+
     void appliesAcrossInstancesAndUndoesAfterRestart()
     {
         QTemporaryDir config;

@@ -10,6 +10,8 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QUuid>
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -25,6 +27,17 @@ const QString radius = QStringLiteral("cardRadius");
 const QString tint = QStringLiteral("cardTint");
 const QString density = QStringLiteral("density");
 const QString systemTint = QStringLiteral("system");
+constexpr double cardTextTarget = 4.5;
+
+double linearChannel(double channel)
+{
+    return channel <= 0.04045 ? channel / 12.92 : std::pow((channel + 0.055) / 1.055, 2.4);
+}
+
+double luminance(double red, double green, double blue)
+{
+    return 0.2126 * linearChannel(red) + 0.7152 * linearChannel(green) + 0.0722 * linearChannel(blue);
+}
 
 bool isAccent(const QString &key)
 {
@@ -160,6 +173,36 @@ QVariantMap AppearanceSettings::effective() const
         values.insert(gradient, QStringLiteral("off"));
     }
     return values;
+}
+
+QVariantMap AppearanceSettings::cardTextStyle(const QColor &text, const QColor &surface) const
+{
+    const double opacity = surface.alphaF();
+    const double red = surface.redF() * opacity;
+    const double green = surface.greenF() * opacity;
+    const double blue = surface.blueF() * opacity;
+    const double backdrop = 1.0 - opacity;
+    // Black and white bound the luminance of every sRGB backdrop after blending.
+    const double darkest = luminance(red, green, blue);
+    const double lightest = luminance(red + backdrop, green + backdrop, blue + backdrop);
+    const auto minimumContrast = [darkest, lightest](const QColor &foreground) {
+        const double ink = luminance(foreground.redF(), foreground.greenF(), foreground.blueF());
+        const double background = std::clamp(ink, darkest, lightest);
+        return (std::max(ink, background) + 0.05) / (std::min(ink, background) + 0.05);
+    };
+
+    QColor foreground = text;
+    foreground.setAlpha(255);
+    double ratio = minimumContrast(foreground);
+    if (ratio < cardTextTarget) {
+        const double darkText = minimumContrast(Qt::black);
+        const double lightText = minimumContrast(Qt::white);
+        foreground = darkText >= lightText ? Qt::black : Qt::white;
+        ratio = std::max(darkText, lightText);
+    }
+    return {{QStringLiteral("foreground"), foreground},
+            {QStringLiteral("ratio"), ratio},
+            {QStringLiteral("meetsTarget"), ratio >= cardTextTarget}};
 }
 
 bool AppearanceSettings::highContrast() const

@@ -8,6 +8,7 @@ ColumnLayout {
     required property var library
     property bool compact: false
     property string density: "comfortable"
+    property color textColor: Kirigami.Theme.textColor
     spacing: metrics.smallSpacing
 
     DensityMetrics {
@@ -58,6 +59,7 @@ ColumnLayout {
 
     Controls.Label {
         visible: root.library.scanning || root.shownGames.length === 0
+        color: root.textColor
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         text: root.library.scanning ? qsTr("Checking installed games…")
@@ -84,6 +86,7 @@ ColumnLayout {
                 spacing: 0
                 Controls.Label {
                     Layout.fillWidth: true
+                    color: root.textColor
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                     text: row.modelData.title
@@ -110,6 +113,7 @@ ColumnLayout {
 
     Controls.Label {
         visible: root.library.message.length > 0
+        color: root.textColor
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         text: root.library.message

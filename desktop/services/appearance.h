@@ -1,6 +1,7 @@
 #pragma once
 
 #include <KConfigWatcher>
+#include <QColor>
 #include <QFileSystemWatcher>
 #include <QJsonObject>
 #include <QObject>
@@ -39,6 +40,7 @@ public:
     QString error() const;
 
     Q_INVOKABLE bool apply(const QString &expectedRevision, const QVariantMap &choice);
+    Q_INVOKABLE QVariantMap cardTextStyle(const QColor &text, const QColor &surface) const;
     Q_INVOKABLE bool undo(const QString &expectedRevision);
     Q_INVOKABLE void clearError();
 
