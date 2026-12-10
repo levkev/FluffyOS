@@ -92,10 +92,12 @@ Dev36 passed the exact image checks and completed a normal offline UEFI installa
 
 Dev37 keeps the card stack visible when a side dock shrinks the desktop work area. The exact image passed a fresh offline install, a Secure Boot live boot and the safe graphics path. All nine packages also upgraded from dev36 through the signed test repository. The standalone dock Undo action can leave a wider right margin. [Internal candidate](internal-candidate.md#dev37), [dock Undo follow-up](https://github.com/levkev/FluffyOS/issues/96)
 
+Dev38 restores the original card positions on dock Undo and preserves subsequent manual moves. The nine dev37 packages upgraded through the signed test repository. The i386 Vulkan probe opened Mesa llvmpipe and completed a queue submission in the test VM. [Internal candidate](internal-candidate.md#dev38), [Vulkan test](https://github.com/levkev/FluffyOS/pull/101)
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| 3 | Personalisation, accessibility and daily use | The combined profile and Studio dock tests passed in the VM. The dock Undo margin is tracked separately. |
-| 4 | Bootable live image, installer and recovery | Dev37 offline VM install verified. Physical boot and device coverage remain open. |
-| 5 | Release candidate, licensing, coverage and handoff | Dev37 staged for internal review. Native workload measurements and distribution rights remain open. |
+| 3 | Personalisation, accessibility and daily use | The combined profile, Studio dock and dock Undo tests passed in the VM. |
+| 4 | Bootable live image, installer and recovery | Dev38 passed the offline install and disk-only cold boot. Physical boot and device coverage remain open. |
+| 5 | Release candidate, licensing, coverage and handoff | Dev38 staged for internal review. Native workload measurements and distribution rights remain open. |

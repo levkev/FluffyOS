@@ -1,5 +1,28 @@
 # FluffyOS internal review builds
 
+## Dev38
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev38-amd64.iso` |
+| SHA-256 | `eb3db11d110b3519d9495b09f6ce63f97ccef94fc46740d6c4bd1a0d99fa9b84` |
+| Build checkout | `d4a56e89ff0c6b6b659701cfa55592156664be35` |
+| Base | Kubuntu 26.04.1 LTS, Resolute, amd64 |
+| Kernel in media | Linux 7.0.0-30-generic |
+| Inventory | 2,302 installed Debian packages and 10 distinct bundled Snap payload hashes |
+
+The internal review bundle contains the exact ISO, build inputs, all nine FluffyOS packages, the filesystem and package inventories, corresponding source and test evidence. The staged ISO and packages match their recorded SHA-256 digests. Every media checksum and sanitization check passed. The signed EFI files and kernel match the pinned Kubuntu base byte-for-byte. [Image qualification](https://github.com/levkev/FluffyOS/issues/100)
+
+All 17 package tests passed. The packaged desktop restored the original card rectangle when undoing a 76 px left dock in Studio. A separate trial verified that a manual card move kept its desktop-grid position through Undo. The default composition and six Hub routes also passed. [Dock Undo fix](https://github.com/levkev/FluffyOS/pull/99)
+
+The exact ISO reached the live desktop under Secure Boot in QEMU TCG with integrity lockdown. A separate QEMU WHPX safe graphics boot reached the live desktop with `nomodeset`.
+
+The normal offline installer created a 300 MiB FAT32 EFI partition and an ext4 system partition on a blank 40 GiB VirtIO disk. The installed system booted from that disk with the optical drive empty and reached Fluffy Neon on Wayland. All nine dev38 packages were present, the installer commands had been removed, and the package audit was clear. The six Hub routes rendered on Wayland and an unsupported route exited with status 1.
+
+The isolated signed APT repository verified both signatures, refreshed twice, upgraded all nine dev37 packages to dev38, and refused the repository with an unrelated key. An i386 executable also loaded the native 32-bit Vulkan runtime on the Kubuntu test guest and completed a Mesa llvmpipe graphics queue submission. [Signed repository](signed-repository.md), [Vulkan runtime](https://github.com/levkev/FluffyOS/pull/101)
+
+Physical boot, native performance, signed-in Steam coverage and public distribution decisions remain open. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
+
 ## Dev37
 
 | Item | Value |
