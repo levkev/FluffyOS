@@ -16,6 +16,7 @@
 namespace
 {
 const QString primary = QStringLiteral("primary");
+const QString accentKey = QStringLiteral("accent");
 const QString secondary = QStringLiteral("secondary");
 const QString tertiary = QStringLiteral("tertiary");
 const QString material = QStringLiteral("material");
@@ -91,23 +92,24 @@ bool validOverrides(const QJsonObject &overrides)
     return true;
 }
 
-QJsonObject readAccent(const QString &resource)
+QJsonObject readPalette(const QString &resource)
 {
     QFile preset(resource);
     if (!preset.open(QIODevice::ReadOnly)) {
         qFatal("A built-in FluffyOS palette is missing.");
     }
-    const auto values = QJsonDocument::fromJson(preset.readAll()).object().value(QStringLiteral("accent")).toObject();
+    const auto palette = QJsonDocument::fromJson(preset.readAll()).object();
+    const auto values = palette.value(accentKey).toObject();
     if (values.size() != 3 || !values.contains(primary) || !values.contains(secondary) || !values.contains(tertiary)
         || !validOverrides(values)) {
         qFatal("A built-in FluffyOS accent palette is invalid.");
     }
-    return values;
+    return palette;
 }
 
 QJsonObject presetDefaults()
 {
-    auto values = readAccent(QStringLiteral(":/fluffyos/fluffy-neon-palette.json"));
+    auto values = readPalette(QStringLiteral(":/fluffyos/fluffy-neon-palette.json")).value(accentKey).toObject();
     values.insert(material, tinted);
     values.insert(gradient, QStringLiteral("right"));
     values.insert(opacity, 89);
@@ -119,6 +121,20 @@ QJsonObject presetDefaults()
         qFatal("The built-in Fluffy Neon palette is invalid.");
     }
     return values;
+}
+
+QVariantMap dawnOverrides()
+{
+    const auto palette = readPalette(QStringLiteral(":/fluffyos/fluffy-dawn-palette.json"));
+    const auto paper = palette.value(QStringLiteral("surface")).toObject().value(QStringLiteral("base"));
+    const auto ink = palette.value(QStringLiteral("text")).toObject().value(primary);
+    if (!validValue(primary, paper) || !validValue(primary, ink)) {
+        qFatal("The built-in Fluffy Dawn card colours are invalid.");
+    }
+    auto overrides = palette.value(accentKey).toObject().toVariantMap();
+    overrides.insert(QStringLiteral("cardBackground"), paper.toString());
+    overrides.insert(QStringLiteral("cardForeground"), ink.toString());
+    return overrides;
 }
 }
 
@@ -138,7 +154,8 @@ AppearanceSettings::AppearanceSettings(const QString &directory, const QString &
     , m_directory(directory)
     , m_file(QDir(directory).filePath(QStringLiteral("appearance.json")))
     , m_defaults(presetDefaults())
-    , m_contrastAccent(readAccent(QStringLiteral(":/fluffyos/fluffy-high-contrast-palette.json")))
+    , m_contrastAccent(readPalette(QStringLiteral(":/fluffyos/fluffy-high-contrast-palette.json")).value(accentKey).toObject())
+    , m_lightOverrides(dawnOverrides())
     , m_schemeWatcher(KConfigWatcher::create(KSharedConfig::openConfig(schemeConfig)))
 {
     connect(m_schemeWatcher.get(), &KConfigWatcher::configChanged, this,
@@ -173,16 +190,26 @@ QVariantMap AppearanceSettings::effective() const
     if (quiet()) {
         values.insert(presence, QStringLiteral("subtle"));
     }
-    if (m_highContrast) {
-        const auto accents = m_contrastAccent.toVariantMap();
-        for (auto entry = accents.constBegin(); entry != accents.constEnd(); ++entry) {
-            values.insert(entry.key(), entry.value());
-        }
-        values.insert(material, solid);
-        values.insert(tint, systemTint);
-        values.insert(gradient, QStringLiteral("off"));
+    const auto overrides = schemeOverrides();
+    for (auto entry = overrides.constBegin(); entry != overrides.constEnd(); ++entry) {
+        values.insert(entry.key(), entry.value());
     }
     return values;
+}
+
+QVariantMap AppearanceSettings::schemeOverrides() const
+{
+    if (lightScheme()) {
+        return m_lightOverrides;
+    }
+    if (highContrast()) {
+        auto overrides = m_contrastAccent.toVariantMap();
+        overrides.insert(material, solid);
+        overrides.insert(tint, systemTint);
+        overrides.insert(gradient, QStringLiteral("off"));
+        return overrides;
+    }
+    return {};
 }
 
 QVariantMap AppearanceSettings::cardTextStyle(const QColor &text, const QColor &surface) const
@@ -217,7 +244,12 @@ QVariantMap AppearanceSettings::cardTextStyle(const QColor &text, const QColor &
 
 bool AppearanceSettings::highContrast() const
 {
-    return m_highContrast;
+    return m_scheme == Scheme::HighContrast;
+}
+
+bool AppearanceSettings::lightScheme() const
+{
+    return m_scheme == Scheme::Dawn;
 }
 
 bool AppearanceSettings::quiet() const
@@ -230,9 +262,11 @@ void AppearanceSettings::reloadScheme()
     const auto config = m_schemeWatcher->config();
     config->reparseConfiguration();
     const KConfigGroup general(config, QStringLiteral("General"));
-    const bool enabled = general.readEntry("ColorScheme", QString()) == QStringLiteral("FluffyHighContrast");
-    if (m_highContrast != enabled) {
-        m_highContrast = enabled;
+    const auto name = general.readEntry("ColorScheme", QString());
+    const auto scheme = name == QStringLiteral("FluffyDawn") ? Scheme::Dawn
+        : name == QStringLiteral("FluffyHighContrast") ? Scheme::HighContrast : Scheme::Default;
+    if (m_scheme != scheme) {
+        m_scheme = scheme;
         emit changed();
     }
 }

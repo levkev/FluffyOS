@@ -141,6 +141,43 @@ private slots:
         QCOMPARE(restored.effective(), normal);
     }
 
+    void dawnUsesLightRolesWithoutReplacingSavedAppearance()
+    {
+        QTemporaryDir config;
+        QVERIFY(config.isValid());
+        const auto schemePath = config.filePath(QStringLiteral("kdeglobals"));
+        KConfig native(schemePath, KConfig::SimpleConfig);
+        AppearanceSettings selected(config.path(), schemePath);
+
+        auto normal = selected.current();
+        normal[QStringLiteral("primary")] = QStringLiteral("#4DE0BC");
+        normal[QStringLiteral("cardTint")] = QStringLiteral("ice");
+        normal[QStringLiteral("cardOpacity")] = 93;
+        normal[QStringLiteral("density")] = QStringLiteral("compact");
+        QVERIFY(selected.apply(selected.revision(), normal));
+
+        native.group("General").writeEntry("ColorScheme", QStringLiteral("FluffyDawn"));
+        QVERIFY(native.sync());
+        AppearanceSettings light(config.path(), schemePath);
+        QVERIFY(light.lightScheme());
+        QVERIFY(!light.highContrast());
+        QCOMPARE(light.current(), normal);
+        auto expected = normal;
+        expected[QStringLiteral("primary")] = QStringLiteral("#8B2471");
+        expected[QStringLiteral("secondary")] = QStringLiteral("#593BA1");
+        expected[QStringLiteral("tertiary")] = QStringLiteral("#17627D");
+        expected[QStringLiteral("cardBackground")] = QStringLiteral("#F0E3EF");
+        expected[QStringLiteral("cardForeground")] = QStringLiteral("#251B32");
+        QCOMPARE(light.effective(), expected);
+        QCOMPARE(light.revision(), selected.revision());
+
+        native.group("General").writeEntry("ColorScheme", QStringLiteral("FluffyNeon"));
+        QVERIFY(native.sync());
+        AppearanceSettings restored(config.path(), schemePath);
+        QVERIFY(!restored.lightScheme());
+        QCOMPARE(restored.effective(), normal);
+    }
+
     void rejectsInvalidAndConflictingEdits()
     {
         QTemporaryDir config;

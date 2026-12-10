@@ -56,6 +56,8 @@ To change the wallpaper crop, right-click the desktop on the display you want to
 
 For high contrast, open **Plasma colour schemes** from Personalise and select **Fluffy High Contrast**. The Hub and desktop cards use opaque surfaces and the high-contrast accents while the scheme is active. Select your previous colour scheme to bring back your saved palette and material.
 
+Choose **Fluffy Dawn** in the same panel for warm light surfaces, dark plum text, and berry, violet, and teal accents. It uses light versions of the Ice blue, Plum, and Graphite card tints. The wallpaper, card material, opacity, density, and character presence remain independently adjustable. Switch back to Fluffy Neon to recover your saved accents.
+
 In **Personalise → Appearance profiles**, name and export the applied palette and card settings. Choose a folder and enter a file name in the save dialog. Open a `.fluffyprofile` file with **Import**, preview it, and select which groups to apply. **Restore previous profile** restores those groups even after reopening the Hub. The file is a local JSON document containing appearance settings and version metadata.
 
 In the same dialog, select **Fluffy Neon**, **Cyber Ice**, **Sakura Night** or **Midnight Stealth**, then choose **Preview preset**. Leave checked the palette, card and wallpaper settings you want to apply. After applying, refine the result under **Personalise**, including the tint used for cards with light text, or export it under a new profile name.

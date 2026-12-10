@@ -58,6 +58,8 @@ A separate dev28 VM overlay used two VirtIO displays. Changing the primary from 
 
 The customized dev25 guest upgraded all nine FluffyOS packages to dev28 and cold-booted back into Plasma. Ten sampled files matched byte-for-byte, including the appearance state, profile checkpoint, personal wallpaper, old export, Bridge shortcut and installed program, and Proton manifest. The left dock, extra panel, card order and visibility, focal point, reduced motion, game favorite, and Off gaming policy persisted. The native shortcut relaunched the installed Windows fixture in its existing bottle. The recovered checkpoint left the personal wallpaper and extra panel intact. Reimporting the dev25 export restored its supported groups while keeping Compact density and Showcase presence.
 
+Dev29 adds Fluffy Dawn, a native light scheme with warm neutral surfaces, plum text, and berry, violet, and teal accents. Plasma Colours applied it live to the Hub and the desktop cards. Dolphin showed the light scheme and selection, and the Bridge opened with the same system colours. The desktop logo and navigation remained visible over white, black, and the default wallpaper. With enlarged German text and 125% scaling, keyboard adjustments changed the minimum estimated card-text contrast from 10.34:1 at 89% opacity to 8.74:1 at 82%. Switching through Fluffy High Contrast back to Fluffy Neon restored the Ocean accents with an identical appearance file.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

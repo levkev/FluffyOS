@@ -25,7 +25,7 @@ ColumnLayout {
             ShapePath {
                 fillColor: "transparent"
                 strokeWidth: 3
-                strokeColor: Qt.alpha(Kirigami.Theme.textColor, 0.24)
+                strokeColor: Qt.alpha(metric.textColor, 0.24)
                 PathAngleArc {
                     centerX: 28.5
                     centerY: 28.5

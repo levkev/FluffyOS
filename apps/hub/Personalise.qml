@@ -29,9 +29,9 @@ ColumnLayout {
         {value: "showcase", label: qsTr("Showcase"), description: qsTr("Feature a static portrait from Fluffy Neon City beside your profile name.")}
     ]
     readonly property var presenceChoice: presenceOptions.find(option => option.value === draft.presence)
-    readonly property var previewChoice: appearance.highContrast ? appearance.effective : Object.assign({}, appearance.defaults, draft, {
+    readonly property var previewChoice: Object.assign({}, appearance.defaults, draft, {
         primary: swatch("primary"), secondary: swatch("secondary"), tertiary: swatch("tertiary")
-    })
+    }, appearance.schemeOverrides)
     readonly property bool editing: paletteRoles.concat(cardRoles, ["density", "presence"])
         .some(role => draft[role] !== appliedChoice[role])
     readonly property bool conflict: editing && editingRevision !== appearance.revision
@@ -193,6 +193,13 @@ ColumnLayout {
                 onClicked: editor.desktopActions.activate("kde-colours")
             }
 
+            Controls.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                visible: editor.appearance.lightScheme
+                text: qsTr("Fluffy Dawn uses its own accents. Your saved accents return with another colour scheme.")
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 Controls.Label {
@@ -249,6 +256,7 @@ ColumnLayout {
             Flow {
                 Layout.fillWidth: true
                 spacing: metrics.smallSpacing
+                visible: !editor.appearance.lightScheme
 
                 Controls.Button {
                     text: qsTr("Reset palette")
@@ -281,6 +289,7 @@ ColumnLayout {
 
             ColumnLayout {
                 Layout.fillWidth: true
+                visible: !editor.appearance.lightScheme
 
                 Repeater {
                     model: [

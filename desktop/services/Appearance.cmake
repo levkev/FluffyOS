@@ -9,5 +9,6 @@ function(target_fluffyos_appearance target)
         PREFIX "/fluffyos"
         BASE "${paletteDir}"
         FILES "${paletteDir}/fluffy-neon-palette.json"
+              "${paletteDir}/fluffy-dawn-palette.json"
               "${paletteDir}/fluffy-high-contrast-palette.json")
 endfunction()

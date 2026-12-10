@@ -10,8 +10,9 @@ def rgb_hex(value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Check the generated KDE high-contrast scheme.")
+    parser = argparse.ArgumentParser(description="Check contrast in a generated KDE colour scheme.")
     parser.add_argument("scheme", type=Path)
+    parser.add_argument("--minimum-text", type=float, default=7.0)
     args = parser.parse_args()
     config = ConfigParser()
     with args.scheme.open(encoding="ascii") as source:
@@ -23,7 +24,7 @@ def main():
             continue
         colors = config[section]
         for role, value in colors.items():
-            minimum = 7.0 if role.startswith("foreground") else 3.0
+            minimum = args.minimum_text if role.startswith("foreground") else 3.0
             if not role.startswith(("foreground", "decoration")):
                 continue
             ratio = min(contrast(rgb_hex(value), rgb_hex(colors[key]))

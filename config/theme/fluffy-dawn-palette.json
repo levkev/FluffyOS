@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "presetId": "fluffy-dawn",
+  "background": {
+    "deep": "#FEFAF5",
+    "base": "#F6EEF1"
+  },
+  "surface": {
+    "base": "#F0E3EF",
+    "raised": "#E9DAE9",
+    "opaque": "#FFF9EE"
+  },
+  "text": {
+    "primary": "#251B32",
+    "secondary": "#493952",
+    "muted": "#5B4862"
+  },
+  "accent": {
+    "primary": "#8B2471",
+    "secondary": "#593BA1",
+    "tertiary": "#17627D"
+  },
+  "focus": {
+    "ring": "#4F3B88"
+  },
+  "status": {
+    "success": "#255B48",
+    "warning": "#843D1D",
+    "error": "#A02F45"
+  }
+}

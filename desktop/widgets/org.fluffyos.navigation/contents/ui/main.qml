@@ -78,12 +78,14 @@ PlasmoidItem {
                     {label: qsTr("Games"), icon: "applications-games", route: "games"},
                     {label: qsTr("Apps"), icon: "system-search", route: "apps"},
                     {label: qsTr("Fluffy Tools"), icon: "applications-utilities", route: "tools"},
-                    {label: qsTr("Settings"), icon: "preferences-desktop", route: "settings"},
+                    {label: qsTr("Settings"), icon: "preferences-desktop", symbolic: "configure", route: "settings"},
                     {label: qsTr("Power"), icon: "system-shutdown", route: "power"}
                 ]
                 delegate: Controls.ItemDelegate {
                     id: shortcut
                     required property var modelData
+                    readonly property color ink: hovered || down || visualFocus
+                        ? Kirigami.Theme.textColor : surface.textStyle.foreground
                     text: modelData.label
                     Accessible.role: Accessible.Button
                     Accessible.name: text
@@ -93,15 +95,18 @@ PlasmoidItem {
                     contentItem: RowLayout {
                         spacing: metrics.smallSpacing
                         Kirigami.Icon {
-                            source: shortcut.icon.name
+                            source: settings.lightScheme
+                                ? (shortcut.modelData.symbolic ?? shortcut.icon.name) + "-symbolic" : shortcut.icon.name
+                            fallback: shortcut.icon.name
+                            isMask: settings.lightScheme
+                            color: shortcut.ink
                             Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                             Layout.preferredHeight: Layout.preferredWidth
                             Accessible.ignored: true
                         }
                         Controls.Label {
                             text: shortcut.text
-                            color: shortcut.hovered || shortcut.down || shortcut.visualFocus
-                                ? Kirigami.Theme.textColor : surface.textStyle.foreground
+                            color: shortcut.ink
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             Accessible.ignored: true

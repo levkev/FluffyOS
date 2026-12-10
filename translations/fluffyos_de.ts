@@ -1466,6 +1466,10 @@ Anzeigeplattform: %5
     <context>
         <name>Personalise</name>
         <message>
+            <source>Fluffy Dawn uses its own accents. Your saved accents return with another colour scheme.</source>
+            <translation>Fluffy Dawn verwendet eigene Akzentfarben. Bei einem anderen Farbschema erscheinen Ihre gespeicherten Akzente wieder.</translation>
+        </message>
+        <message>
             <source>Subtle</source>
             <translation>Dezent</translation>
         </message>

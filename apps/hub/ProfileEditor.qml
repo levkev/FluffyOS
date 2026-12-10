@@ -11,6 +11,7 @@ Controls.Dialog {
     required property var profiles
     readonly property bool hasPreview: profiles.name !== ""
     readonly property var previewChoice: hasPreview ? profiles.preview : appearance.current
+    readonly property var renderedChoice: Object.assign({}, appearance.current, previewChoice, appearance.schemeOverrides)
     readonly property var presetNames: ({"fluffy-neon": "Fluffy Neon", "cyber-ice": "Cyber Ice",
         "sakura-night": "Sakura Night", "midnight-stealth": "Midnight Stealth"})
     readonly property var presetIds: ["fluffy-neon", "cyber-ice", "sakura-night", "midnight-stealth"]
@@ -186,15 +187,15 @@ Controls.Dialog {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 58 + 2 * (metrics.largeSpacing - Kirigami.Units.largeSpacing)
                     radius: 6
-                    choice: editor.previewChoice
+                    choice: editor.renderedChoice
 
                     CardSurface {
                         id: sampleCard
                         appearance: editor.appearance
                         anchors.fill: parent
                         anchors.margins: metrics.smallSpacing
-                        choice: editor.previewChoice
-                        accent: editor.previewChoice.primary
+                        choice: editor.renderedChoice
+                        accent: editor.renderedChoice.primary
 
                         Controls.Label {
                             color: sampleCard.textStyle.foreground

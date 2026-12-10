@@ -39,6 +39,7 @@ function(add_fluffy_colorscheme preset scheme name)
 endfunction()
 
 add_fluffy_colorscheme(fluffy-neon FluffyNeon "Fluffy Neon")
+add_fluffy_colorscheme(fluffy-dawn FluffyDawn "Fluffy Dawn")
 add_fluffy_colorscheme(fluffy-high-contrast FluffyHighContrast "Fluffy High Contrast")
 
 if(BUILD_TESTING)
@@ -140,6 +141,9 @@ if(BUILD_TESTING)
         "${PROJECT_SOURCE_DIR}/tools/check-palette.py")
     add_test(NAME kde-high-contrast COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tools/check-kde-contrast.py" "${PROJECT_BINARY_DIR}/FluffyHighContrast.colors")
+    add_test(NAME kde-light-contrast COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tools/check-kde-contrast.py" "${PROJECT_BINARY_DIR}/FluffyDawn.colors"
+        --minimum-text 4.5)
 endif()
 
 install(DIRECTORY desktop/global-themes/org.fluffyos.neon
