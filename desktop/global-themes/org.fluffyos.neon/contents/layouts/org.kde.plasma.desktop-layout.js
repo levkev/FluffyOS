@@ -39,9 +39,14 @@ if (desktop) {
     const area = screenGeometry(desktop.screen);
     const margin = Math.round(gridUnit * 1.35);
     const compact = area.width < 1400 || area.height < 850;
-    const navigationWidth = compact ? 214 : 232;
-    const navigationHeight = 350;
-    const navigationTop = Math.max(64, Math.round((area.height - navigationHeight) / 2));
+    const smallWorkArea = area.width < 1000 || area.height < 700;
+    const cardsTop = Math.round(gridUnit * 4.5);
+    const availableHeight = Math.max(1, area.height - 2 * cardsTop);
+    const navigationWidth = compact ? Math.min(214, Math.floor(area.width * 0.35)) : 232;
+    // Leave room for the grid to place navigation below the desktop icons.
+    const compactNavigationHeight = Math.max(gridUnit * 4, availableHeight - gridUnit * 3);
+    const navigationHeight = smallWorkArea ? Math.min(350, compactNavigationHeight) : 350;
+    const navigationTop = smallWorkArea ? cardsTop : Math.max(64, Math.round((area.height - navigationHeight) / 2));
     desktop.addWidget("org.fluffyos.navigation", margin, navigationTop,
         navigationWidth, navigationHeight);
 
@@ -50,10 +55,10 @@ if (desktop) {
             navigationWidth, 64);
     }
 
-    if (area.width >= 1000 && area.height >= 700) {
-        const cardsWidth = compact ? 270 : 310;
-        const cardsTop = Math.round(gridUnit * 4.5);
-        const cardsHeight = Math.min(552, area.height - cardsTop - Math.round(gridUnit * 4.5));
+    const wantedCardsWidth = compact ? 270 : 310;
+    const cardsWidth = Math.min(wantedCardsWidth, area.width - navigationWidth - 3 * margin);
+    if (cardsWidth >= 224 && availableHeight >= gridUnit * 4) {
+        const cardsHeight = Math.min(552, availableHeight);
         desktop.addWidget("org.fluffyos.desktopcards", area.width - cardsWidth - margin,
             cardsTop, cardsWidth, cardsHeight);
     }

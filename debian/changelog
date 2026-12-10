@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev45) unstable; urgency=medium
+
+  * Keep the desktop cards reachable on a compact first login.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 17:44:00 +0000
+
 fluffyos (0.1.0~dev42) unstable; urgency=medium
 
   * Add optional desktop setup and an offline path from Plasma Welcome.

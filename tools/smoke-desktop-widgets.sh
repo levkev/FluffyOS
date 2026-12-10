@@ -21,6 +21,7 @@ case "${1:-}" in
     --default-neon) mode=stock ;;
     --composition-bounds) mode=bounds ;;
     --composition-sides) mode=sides ;;
+    --compact-startup) mode=compact ;;
     --card-geometry) mode=geometry ;;
 esac
 if [ -n "$mode" ]; then
@@ -37,11 +38,12 @@ if [ -n "$mode" ]; then
                 return "default wallpaper missing";
             }
             const composition = ["org.fluffyos.identity", "org.fluffyos.navigation", "org.fluffyos.desktopcards"];
+            const expectedWidgets = mode === "compact" ? composition.slice(1) : composition;
             const area = screenGeometry(desktop.screen);
             const primaryWidgets = desktop.widgets().filter(widget => composition.includes(widget.type));
             const bounds = primaryWidgets.map(widget => widget.geometry);
-            if (primaryWidgets.length !== composition.length
-                || !composition.every(type => primaryWidgets.some(widget => widget.type === type))
+            if (primaryWidgets.length !== expectedWidgets.length
+                || !expectedWidgets.every(type => primaryWidgets.some(widget => widget.type === type))
                 || !bounds.every(rect => rect.width > 0 && rect.height > 0
                     && rect.x >= 0 && rect.y >= 0
                     && rect.x + rect.width <= area.width && rect.y + rect.height <= area.height)) {
@@ -65,7 +67,11 @@ if [ -n "$mode" ]; then
             if (mode === "bounds") {
                 return "present";
             }
-            if (mode === "sides") {
+            if (mode === "compact" && area.height < 700 && bounds.some(rect =>
+                rect.y < 2 * gridUnit || rect.y + rect.height > area.height - 3 * gridUnit)) {
+                return "compact widgets intrude on the top status panel or dock";
+            }
+            if (mode === "sides" || mode === "compact") {
                 const nav = primaryWidgets.find(widget => widget.type === "org.fluffyos.navigation").geometry;
                 const cards = primaryWidgets.find(widget => widget.type === "org.fluffyos.desktopcards").geometry;
                 return nav.x + nav.width <= area.width / 2 && cards.x >= area.width / 2

@@ -110,6 +110,7 @@ PlasmoidItem {
         id: viewport
         visible: !root.layoutHidden
         anchors.fill: parent
+        keyboardScrolling: true
         contentHeight: cards.implicitHeight
 
         ColumnLayout {
