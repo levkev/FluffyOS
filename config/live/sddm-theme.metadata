@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=FluffyOS
+Description=Fluffy Neon branding for Kubuntu Breeze
+Type=sddm-theme
+Version=0.1.0
+Website=https://github.com/levkev/FluffyOS
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=fluffyos
+Theme-API=2.0
+QtVersion=6

@@ -148,6 +148,8 @@ build_image() {
     install -m 0644 -- "$root/usr/share/color-schemes/FluffyNeon.colors" "$path"
     printf '\n[KDE]\nLookAndFeelPackage=org.fluffyos.neon\n' >> "$path"
 
+    bash "$repo/tools/install-live-login-branding.sh" "$root"
+
     printf 'Compressing the live filesystem\n'
     mksquashfs "$root" "$stage/filesystem.squashfs" -noappend -comp zstd -Xcompression-level 8 \
         -b 131072 -processors 4 -mem 2G -no-progress

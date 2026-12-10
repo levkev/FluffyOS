@@ -20,7 +20,7 @@ bash tools/build-live-installer.sh "$installer_source" "$packages"
 sudo bash tools/build-live-image.sh "$base" "$packages" "$output"
 ```
 
-The builder installs the local packages in a separate mount and network namespace. It sets the Fluffy Neon desktop defaults, changes Calamares branding, and replays the source ISO's boot configuration. The output includes a SHA-256 file and a record of the build tools and package hashes. The ISO includes the installed package manifest at `/casper/filesystem.manifest`.
+The builder installs the local packages in a separate mount and network namespace. It sets the Fluffy Neon desktop defaults, adds FluffyOS branding to Calamares, SDDM and the Plasma lock screen, and replays the source ISO's boot configuration. The output includes a SHA-256 file and a record of the build tools and package hashes. The ISO includes the installed package manifest at `/casper/filesystem.manifest`.
 
 From the output directory, run `sha256sum -c FluffyOS-development-amd64.iso.sha256`. Boot the image in a new UEFI VM with 8 GiB RAM and an empty virtual disk or no disk. Confirm that GRUB offers **Try or Install FluffyOS** and **FluffyOS (safe graphics)**. Select the first entry, then choose **Try Kubuntu** in the live chooser. In Konsole, check the session and package version, then open Fluffy Hub.
 
