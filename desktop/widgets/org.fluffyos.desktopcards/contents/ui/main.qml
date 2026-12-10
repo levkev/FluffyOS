@@ -26,6 +26,10 @@ PlasmoidItem {
 
     DesktopServices { id: services }
     AppearanceSettings { id: appearance }
+    DensityMetrics {
+        id: metrics
+        density: appearance.effective.density
+    }
 
     PercentSensor {
         id: cpu
@@ -48,7 +52,7 @@ PlasmoidItem {
         ColumnLayout {
             id: cards
             width: viewport.viewportWidth
-            spacing: Kirigami.Units.largeSpacing
+            spacing: metrics.largeSpacing
 
             Repeater {
                 model: root.cardOrder
@@ -75,7 +79,7 @@ PlasmoidItem {
         id: systemComponent
         Item {
             Layout.fillWidth: true
-            implicitHeight: systemCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
+            implicitHeight: systemCard.implicitHeight + 2 * metrics.largeSpacing
 
             CardSurface {
                 anchors.fill: parent
@@ -86,13 +90,14 @@ PlasmoidItem {
             ColumnLayout {
                 id: systemCard
                 anchors.fill: parent
-                anchors.margins: Kirigami.Units.largeSpacing
+                anchors.margins: metrics.largeSpacing
+                spacing: metrics.smallSpacing
 
                 Kirigami.Heading { text: qsTr("System"); level: 3 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Kirigami.Units.smallSpacing
+                    spacing: metrics.smallSpacing
                     Metric {
                         Layout.fillWidth: true
                         title: qsTr("CPU")
@@ -121,6 +126,7 @@ PlasmoidItem {
                     gaming: GamingClient {}
                 }
                 Controls.Button {
+                    Layout.minimumHeight: metrics.rowHeight
                     text: qsTr("System Monitor")
                     onClicked: services.activate("monitor")
                 }
@@ -132,7 +138,7 @@ PlasmoidItem {
         id: gamesComponent
         Item {
             Layout.fillWidth: true
-            implicitHeight: gamesCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
+            implicitHeight: gamesCard.implicitHeight + 2 * metrics.largeSpacing
 
             CardSurface {
                 anchors.fill: parent
@@ -143,22 +149,31 @@ PlasmoidItem {
             ColumnLayout {
                 id: gamesCard
                 anchors.fill: parent
-                anchors.margins: Kirigami.Units.largeSpacing
+                anchors.margins: metrics.largeSpacing
+                spacing: metrics.smallSpacing
 
-                Kirigami.Heading { text: qsTr("Game Library"); level: 3 }
+                Kirigami.Heading {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Game Library")
+                    level: 3
+                }
                 GameLibraryView {
                     Layout.fillWidth: true
                     compact: true
+                    density: metrics.density
                     library: LibraryClient {}
                 }
                 Flow {
                     Layout.fillWidth: true
-                    spacing: Kirigami.Units.smallSpacing
+                    spacing: metrics.smallSpacing
                     Controls.Button {
+                        height: Math.max(implicitHeight, metrics.rowHeight)
                         text: qsTr("Open library")
                         onClicked: services.activate("library")
                     }
                     Controls.Button {
+                        height: Math.max(implicitHeight, metrics.rowHeight)
                         text: qsTr("Couch mode")
                         onClicked: services.activate("couch")
                     }
@@ -171,7 +186,7 @@ PlasmoidItem {
         id: helpComponent
         Item {
             Layout.fillWidth: true
-            implicitHeight: helpCard.implicitHeight + 2 * Kirigami.Units.largeSpacing
+            implicitHeight: helpCard.implicitHeight + 2 * metrics.largeSpacing
 
             CardSurface {
                 anchors.fill: parent
@@ -182,10 +197,17 @@ PlasmoidItem {
             ColumnLayout {
                 id: helpCard
                 anchors.fill: parent
-                anchors.margins: Kirigami.Units.largeSpacing
+                anchors.margins: metrics.largeSpacing
+                spacing: metrics.smallSpacing
 
-                Kirigami.Heading { text: qsTr("Fluffy Assistant"); level: 3 }
+                Kirigami.Heading {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Fluffy Assistant")
+                    level: 3
+                }
                 Controls.Button {
+                    Layout.minimumHeight: metrics.rowHeight
                     text: qsTr("Desktop help")
                     onClicked: services.activate("help")
                 }

@@ -91,6 +91,7 @@ private slots:
                  {QStringLiteral("cardOpacity"), 81},
                  {QStringLiteral("cardOpacity"), 89.5},
                  {QStringLiteral("cardOpacity"), QStringLiteral("89")},
+                 {QStringLiteral("density"), QStringLiteral("unknown")},
                  {QStringLiteral("cardRadius"), 25}}) {
             auto invalidChoice = first.current();
             invalidChoice.insert(invalid.first, invalid.second);

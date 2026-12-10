@@ -7,7 +7,13 @@ Controls.Dialog {
     id: couch
 
     required property var desktopActions
+    property string density: "comfortable"
     property bool showFeedback: false
+
+    DensityMetrics {
+        id: metrics
+        density: couch.density
+    }
 
     title: qsTr("Couch mode")
     parent: Controls.Overlay.overlay
@@ -36,7 +42,7 @@ Controls.Dialog {
         ColumnLayout {
             id: form
             width: viewport.viewportWidth
-            spacing: Kirigami.Units.smallSpacing
+            spacing: metrics.smallSpacing
 
             Controls.Button {
                 id: pairing

@@ -14,6 +14,46 @@ class AppearanceProfilesTest : public QObject
     Q_OBJECT
 
 private slots:
+    void roundTripsDensityAndPreservesItForOlderProfiles()
+    {
+        QTemporaryDir temporary;
+        QVERIFY(temporary.isValid());
+        AppearanceSettings appearance(temporary.path());
+        AppearanceProfiles profiles(appearance);
+        const QString density = QStringLiteral("density");
+        auto spacious = appearance.current();
+        spacious.insert(density, QStringLiteral("spacious"));
+        QVERIFY(appearance.apply(appearance.revision(), spacious));
+        const auto url = QUrl::fromLocalFile(temporary.filePath(QStringLiteral("density.fluffyprofile")));
+        QVERIFY(profiles.save(url, QStringLiteral("Spacious")));
+        QVERIFY(appearance.undo(appearance.revision()));
+        QCOMPARE(appearance.current().value(density).toString(), QStringLiteral("comfortable"));
+
+        QVERIFY(profiles.load(url));
+        QCOMPARE(profiles.preview().value(density).toString(), QStringLiteral("spacious"));
+        auto expected = appearance.current();
+        expected.insert(density, QStringLiteral("spacious"));
+        QVERIFY(profiles.apply(false, false, {}, true));
+        QCOMPARE(appearance.current(), expected);
+
+        QFile file(url.toLocalFile());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        auto data = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        QCOMPARE(data.value(QStringLiteral("schemaVersion")).toInt(), 4);
+        auto legacyGroups = data.value(QStringLiteral("groups")).toObject();
+        legacyGroups.remove(density);
+        data.insert(QStringLiteral("schemaVersion"), 3);
+        data.insert(QStringLiteral("groups"), legacyGroups);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QVERIFY(file.write(QJsonDocument(data).toJson()) > 0);
+        file.close();
+        QVERIFY(profiles.load(url));
+        QVERIFY(!profiles.preview().contains(density));
+        QVERIFY(profiles.apply(true, true));
+        QCOMPARE(appearance.current().value(density).toString(), QStringLiteral("spacious"));
+    }
+
     void plansLayoutPresetsWithoutReplacingWidgets()
     {
         const auto initial = QJsonDocument::fromJson(R"({
@@ -84,7 +124,9 @@ private slots:
         QVERIFY(profiles.load(url));
         QCOMPARE(profiles.preview().value(QStringLiteral("cardTint")).toString(), QStringLiteral("graphite"));
         QVERIFY(profiles.loadPreset(QStringLiteral("fluffy-neon")));
-        QCOMPARE(profiles.preview(), initial);
+        auto preset = initial;
+        preset.remove(QStringLiteral("density"));
+        QCOMPARE(profiles.preview(), preset);
         QVERIFY(!profiles.loadPreset(QStringLiteral("file:///home/someone/private.png")));
     }
 

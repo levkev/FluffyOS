@@ -26,6 +26,11 @@ Kirigami.ApplicationWindow {
     width: 700
     height: 460
     visible: true
+
+    DensityMetrics {
+        id: metrics
+        density: window.appearance.effective.density
+    }
     onClosing: close => {
         if (dockLayout.pending || dockLayout.busy || profiles.pending) {
             close.accepted = false;
@@ -43,6 +48,7 @@ Kirigami.ApplicationWindow {
     CouchDialog {
         id: couchDialog
         desktopActions: window.desktopActions
+        density: metrics.density
     }
 
     Controls.Dialog {
@@ -108,6 +114,7 @@ Kirigami.ApplicationWindow {
             GameLibraryView {
                 width: libraryScroll.availableWidth
                 library: window.library
+                density: metrics.density
             }
         }
     }
@@ -117,6 +124,7 @@ Kirigami.ApplicationWindow {
 
         ColumnLayout {
             anchors.fill: parent
+            spacing: metrics.smallSpacing
 
             Controls.TabBar {
                 id: tabs
@@ -181,12 +189,13 @@ Kirigami.ApplicationWindow {
 
     Component {
         id: games
-        Controls.ScrollView {
+        WidgetViewport {
             id: gameScroll
-            contentWidth: availableWidth
-            clip: true
+            contentHeight: gamingOptions.implicitHeight
             ColumnLayout {
-                width: gameScroll.availableWidth
+                id: gamingOptions
+                width: gameScroll.viewportWidth
+                spacing: metrics.largeSpacing
                 Component.onCompleted: desktopActions.refreshLaunchers()
                 RowLayout {
                     Layout.fillWidth: true
@@ -196,10 +205,12 @@ Kirigami.ApplicationWindow {
                         level: 2
                     }
                     Controls.Button {
+                        Layout.minimumHeight: metrics.rowHeight
                         text: qsTr("Game Library")
                         onClicked: libraryDialog.open()
                     }
                     Controls.Button {
+                        Layout.minimumHeight: metrics.rowHeight
                         text: qsTr("Gaming readiness")
                         onClicked: {
                             window.readiness.refresh()
@@ -213,6 +224,7 @@ Kirigami.ApplicationWindow {
                 }
 
                 Controls.Button {
+                    Layout.minimumHeight: metrics.rowHeight
                     text: qsTr("Couch mode")
                     icon.name: "applications-games"
                     onClicked: couchDialog.open()
@@ -244,6 +256,7 @@ Kirigami.ApplicationWindow {
                                 : parent.installed ? qsTr("Installed") : qsTr("Setup needed")
                         }
                         Controls.Button {
+                            Layout.minimumHeight: metrics.rowHeight
                             text: qsTr("Open %1").arg(parent.modelData.title)
                             enabled: parent.installed && !parent.checking
                             onClicked: desktopActions.activate(parent.modelData.route)
@@ -270,12 +283,15 @@ Kirigami.ApplicationWindow {
     Component {
         id: tools
         ColumnLayout {
+            spacing: metrics.largeSpacing
             Kirigami.Heading { text: qsTr("Fluffy Tools"); level: 2 }
             Controls.Button {
+                Layout.minimumHeight: metrics.rowHeight
                 text: qsTr("System Monitor")
                 onClicked: desktopActions.activate("monitor")
             }
             Controls.Button {
+                Layout.minimumHeight: metrics.rowHeight
                 text: qsTr("Search installed applications")
                 onClicked: desktopActions.activate("apps")
             }

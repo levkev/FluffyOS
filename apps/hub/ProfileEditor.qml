@@ -15,6 +15,11 @@ Controls.Dialog {
         "sakura-night": "Sakura Night", "midnight-stealth": "Midnight Stealth"})
     readonly property var presetIds: ["fluffy-neon", "cyber-ice", "sakura-night", "midnight-stealth"]
 
+    DensityMetrics {
+        id: metrics
+        density: editor.previewChoice.density ?? editor.appearance.current.density
+    }
+
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
     title: qsTr("Presets and profiles")
@@ -68,6 +73,7 @@ Controls.Dialog {
             if (editor.profiles.load(selectedFile)) {
                 paletteGroup.checked = true;
                 cardsGroup.checked = true;
+                densityGroup.checked = true;
             }
         }
     }
@@ -176,13 +182,13 @@ Controls.Dialog {
 
                 AccentGradient {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 58
+                    Layout.preferredHeight: 58 + 2 * (metrics.largeSpacing - Kirigami.Units.largeSpacing)
                     radius: 6
                     choice: editor.previewChoice
 
                     CardSurface {
                         anchors.fill: parent
-                        anchors.margins: 6
+                        anchors.margins: metrics.smallSpacing
                         choice: editor.previewChoice
                         accent: editor.previewChoice.primary
 
@@ -214,6 +220,13 @@ Controls.Dialog {
                     checked: true
                 }
 
+                Controls.CheckBox {
+                    id: densityGroup
+                    visible: editor.previewChoice.density !== undefined
+                    text: qsTr("Interface density · %1").arg(metrics.labelFor(editor.previewChoice.density))
+                    checked: true
+                }
+
                 Repeater {
                     id: nativeChoices
                     model: Object.keys(editor.profiles.nativePreview)
@@ -239,8 +252,10 @@ Controls.Dialog {
 
                     Controls.Button {
                         text: qsTr("Apply profile")
-                        enabled: paletteGroup.checked || cardsGroup.checked || editor.selectedNativeGroups().length > 0
-                        onClicked: editor.profiles.apply(paletteGroup.checked, cardsGroup.checked, editor.selectedNativeGroups())
+                        enabled: paletteGroup.checked || cardsGroup.checked || (densityGroup.visible && densityGroup.checked)
+                            || editor.selectedNativeGroups().length > 0
+                        onClicked: editor.profiles.apply(paletteGroup.checked, cardsGroup.checked,
+                            editor.selectedNativeGroups(), densityGroup.visible && densityGroup.checked)
                     }
                     Controls.Button {
                         text: qsTr("Discard preview")

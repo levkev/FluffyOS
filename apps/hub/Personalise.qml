@@ -26,7 +26,7 @@ ColumnLayout {
     readonly property var previewChoice: appearance.highContrast ? appearance.effective : Object.assign({}, appearance.defaults, draft, {
         primary: swatch("primary"), secondary: swatch("secondary"), tertiary: swatch("tertiary")
     })
-    readonly property bool editing: paletteRoles.concat(cardRoles)
+    readonly property bool editing: paletteRoles.concat(cardRoles, ["density"])
         .some(role => draft[role] !== appliedChoice[role])
     readonly property bool conflict: editing && editingRevision !== appearance.revision
     readonly property bool validDraft: ["primary", "secondary", "tertiary"]
@@ -61,6 +61,11 @@ ColumnLayout {
     }
 
     Component.onCompleted: loadApplied()
+
+    DensityMetrics {
+        id: metrics
+        density: editor.draft.density ?? "comfortable"
+    }
 
     Connections {
         target: editor.appearance
@@ -109,8 +114,7 @@ ColumnLayout {
         ColumnLayout {
             id: settingsContent
             width: scroll.viewportWidth
-            spacing: Kirigami.Units.largeSpacing
-
+            spacing: metrics.largeSpacing
 
             AccentGradient {
                 Layout.fillWidth: true
@@ -119,9 +123,9 @@ ColumnLayout {
                 choice: editor.previewChoice
 
                 CardSurface {
-                        id: sampleCard
+                    id: sampleCard
                     anchors.fill: parent
-                    anchors.margins: Kirigami.Units.largeSpacing
+                    anchors.margins: metrics.largeSpacing
                     accent: editor.previewChoice.primary
                     choice: editor.previewChoice
 
@@ -129,6 +133,43 @@ ColumnLayout {
                         anchors.centerIn: parent
                         text: qsTr("Card preview")
                     }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: metrics.smallSpacing
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Interface density")
+                    Accessible.ignored: true
+                }
+                Controls.ComboBox {
+                    Accessible.name: qsTr("Interface density")
+                    wheelEnabled: false
+                    model: metrics.choices
+                    textRole: "label"
+                    valueRole: "value"
+                    currentIndex: metrics.choices.findIndex(choice => choice.value === metrics.density)
+                    Layout.minimumHeight: metrics.rowHeight
+                    onActivated: editor.stage("density", currentValue)
+                }
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: metrics.smallSpacing
+                Controls.Button {
+                    height: Math.max(implicitHeight, metrics.rowHeight)
+                    text: qsTr("Reset density")
+                    enabled: metrics.density !== editor.appearance.defaults.density
+                    onClicked: editor.stage("density", editor.appearance.defaults.density)
+                }
+                Controls.Button {
+                    height: Math.max(implicitHeight, metrics.rowHeight)
+                    text: qsTr("Plasma font size")
+                    onClicked: editor.desktopActions.activate("kde-fonts")
                 }
             }
 
@@ -141,7 +182,7 @@ ColumnLayout {
 
             Flow {
                 Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
+                spacing: metrics.smallSpacing
 
                 Controls.Button {
                     text: qsTr("Reset palette")
@@ -336,9 +377,10 @@ ColumnLayout {
 
     Flow {
         Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
+        spacing: metrics.smallSpacing
 
         Controls.Button {
+            height: Math.max(implicitHeight, metrics.rowHeight)
             text: qsTr("Apply")
             enabled: editor.editing && editor.validDraft && !editor.conflict
             onClicked: {
@@ -348,6 +390,7 @@ ColumnLayout {
             }
         }
         Controls.Button {
+            height: Math.max(implicitHeight, metrics.rowHeight)
             text: editor.conflict ? qsTr("Reload preview") : qsTr("Discard preview")
             enabled: editor.editing
             onClicked: {
@@ -356,6 +399,7 @@ ColumnLayout {
             }
         }
         Controls.Button {
+            height: Math.max(implicitHeight, metrics.rowHeight)
             text: qsTr("Undo last apply")
             enabled: editor.appearance.canUndo && !editor.editing
             onClicked: editor.appearance.undo(editor.editingRevision)

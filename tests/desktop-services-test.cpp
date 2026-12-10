@@ -33,6 +33,7 @@ private slots:
             {QStringLiteral("kde-bluetooth"), "systemsettings:kcm_bluetooth\n"},
             {QStringLiteral("kde-controller"), "systemsettings:kcm_gamecontroller\n"},
             {QStringLiteral("kde-audio"), "systemsettings:kcm_pulseaudio\n"},
+            {QStringLiteral("kde-fonts"), "systemsettings:kcm_fonts\n"},
             {QStringLiteral("steam-big-picture"), "steam:steam://open/bigpicture\n"}
         };
         QByteArray expected;

@@ -158,6 +158,8 @@ void DesktopServices::activate(const QString &action)
         start(QStringLiteral("systemsettings"));
     } else if (action == QStringLiteral("kde-colours")) {
         start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_colors")});
+    } else if (action == QStringLiteral("kde-fonts")) {
+        start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_fonts")});
     } else if (action == QStringLiteral("kde-animations")) {
         start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_animations")});
     } else if (action == QStringLiteral("kde-bluetooth")) {

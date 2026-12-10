@@ -11,11 +11,15 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     readonly property bool layoutHidden: String(Plasmoid.configuration.layoutHidden) === "true"
     implicitWidth: 224
-    implicitHeight: content.implicitHeight + 2 * Kirigami.Units.largeSpacing
+    implicitHeight: content.implicitHeight + 2 * metrics.largeSpacing
 
     DesktopServices { id: services }
 
     AppearanceSettings { id: appearance }
+    DensityMetrics {
+        id: metrics
+        density: appearance.effective.density
+    }
 
     CardSurface {
         visible: !root.layoutHidden
@@ -28,17 +32,17 @@ PlasmoidItem {
         id: viewport
         visible: !root.layoutHidden
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
+        anchors.margins: metrics.largeSpacing
         contentHeight: content.implicitHeight
 
         ColumnLayout {
             id: content
             width: viewport.viewportWidth
-            spacing: Kirigami.Units.smallSpacing
+            spacing: metrics.smallSpacing
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.bottomMargin: Kirigami.Units.smallSpacing
+                Layout.bottomMargin: metrics.smallSpacing
 
                 Kirigami.Icon {
                     source: services.profileIcon
@@ -63,10 +67,29 @@ PlasmoidItem {
                     {label: qsTr("Power"), icon: "system-shutdown", route: "power"}
                 ]
                 delegate: Controls.ItemDelegate {
+                    id: shortcut
                     required property var modelData
                     text: modelData.label
+                    Accessible.role: Accessible.Button
+                    Accessible.name: text
                     icon.name: modelData.icon
                     Layout.fillWidth: true
+                    Layout.minimumHeight: metrics.rowHeight
+                    contentItem: RowLayout {
+                        spacing: metrics.smallSpacing
+                        Kirigami.Icon {
+                            source: shortcut.icon.name
+                            Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                            Layout.preferredHeight: Layout.preferredWidth
+                            Accessible.ignored: true
+                        }
+                        Controls.Label {
+                            text: shortcut.text
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            Accessible.ignored: true
+                        }
+                    }
                     onClicked: services.activate(modelData.route)
                 }
             }

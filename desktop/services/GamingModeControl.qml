@@ -16,6 +16,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
         }
         Controls.ComboBox {
+            wheelEnabled: false
             model: [qsTr("Off"), qsTr("Auto"), qsTr("On")]
             currentIndex: typeof root.status.policy === "number" ? root.status.policy : -1
             enabled: root.gaming.serviceAvailable

@@ -26,6 +26,7 @@ const QStringList paletteKeys{QStringLiteral("primary"), QStringLiteral("seconda
                               QStringLiteral("tertiary"), QStringLiteral("gradient")};
 const QStringList cardKeys{QStringLiteral("material"), QStringLiteral("cardOpacity"), QStringLiteral("cardRadius")};
 const QString tint = QStringLiteral("cardTint");
+const QString density = QStringLiteral("density");
 const QString systemTint = QStringLiteral("system");
 const QString wallpaper = QStringLiteral("wallpaper");
 const QString layout = QStringLiteral("layout");
@@ -142,7 +143,7 @@ bool AppearanceProfiles::pending() const
 
 QVariantMap AppearanceProfiles::preview() const
 {
-    return combine(m_palette, m_cards).toVariantMap();
+    return combine(combine(m_palette, m_cards), m_density).toVariantMap();
 }
 
 QString AppearanceProfiles::name() const
@@ -164,6 +165,7 @@ void AppearanceProfiles::clear()
 {
     m_palette = {};
     m_cards = {};
+    m_density = {};
     m_nativePreview = {};
     m_nativeBefore = {};
     m_name.clear();
@@ -201,19 +203,22 @@ bool AppearanceProfiles::load(const QUrl &url)
     }
     const auto root = QJsonDocument::fromJson(bytes).object();
     const auto source = root.value(QStringLiteral("source")).toObject();
-    const auto groups = root.value(QStringLiteral("groups")).toObject();
+    auto groups = root.value(QStringLiteral("groups")).toObject();
+    const auto spacing = groups.take(density);
     const auto palette = groups.value(QStringLiteral("palette")).toObject();
     const auto cards = groups.value(QStringLiteral("cards")).toObject();
     const auto displayName = root.value(QStringLiteral("displayName")).toString();
     const auto version = root.value(QStringLiteral("schemaVersion"));
     const auto native = groups.value(QStringLiteral("native")).toObject();
-    const bool currentFormat = version == QJsonValue(3);
+    const bool includesDensity = version == QJsonValue(4);
+    const bool currentFormat = version == QJsonValue(3) || includesDensity;
+    const bool validDensity = includesDensity ? validGroup(spacing.toObject(), {density}) : spacing.isUndefined();
     const bool baseOnly = (version == QJsonValue(1) || currentFormat) && groups.size() == 2;
     const bool withNative = (version == QJsonValue(2) || currentFormat) && groups.size() == 3
         && NativeProfileSettings::validPortable(native)
         && (currentFormat || !native.value(wallpaper).toObject().contains(artwork));
     const auto expectedCards = currentFormat && cards.contains(tint) ? cardKeys + QStringList{tint} : cardKeys;
-    if (root.size() != 6 || (!baseOnly && !withNative)
+    if (root.size() != 6 || (!baseOnly && !withNative) || !validDensity
         || QUuid::fromString(root.value(QStringLiteral("profileId")).toString()).isNull()
         || root.value(QStringLiteral("presetId")) != QJsonValue(preset) || !validName(displayName)
         || source.size() != 2 || !validVersion(source.value(QStringLiteral("fluffyOS")))
@@ -222,7 +227,7 @@ bool AppearanceProfiles::load(const QUrl &url)
         return fail(tr("This file does not match a supported FluffyOS appearance profile."));
     }
 
-    stage(displayName, palette, cards, withNative ? native : QJsonObject());
+    stage(displayName, palette, cards, withNative ? native : QJsonObject(), spacing.toObject());
     return true;
 }
 
@@ -284,7 +289,7 @@ bool AppearanceProfiles::applyLayout()
 }
 
 void AppearanceProfiles::stage(const QString &name, const QJsonObject &palette, const QJsonObject &cards,
-                               const QJsonObject &native)
+                               const QJsonObject &native, const QJsonObject &densityChoice)
 {
     m_nativePreview = native;
     if (m_native && !native.isEmpty()) {
@@ -295,6 +300,7 @@ void AppearanceProfiles::stage(const QString &name, const QJsonObject &palette, 
     }
     m_palette = palette;
     m_cards = cards;
+    m_density = densityChoice;
     if (!m_cards.contains(tint)) {
         m_cards.insert(tint, systemTint);
     }
@@ -325,16 +331,15 @@ bool AppearanceProfiles::save(const QUrl &url, const QString &name, bool include
     if (selectedTint != QJsonValue(systemTint)) {
         cards.insert(tint, selectedTint);
     }
-    QJsonObject groups{{QStringLiteral("palette"), select(values, paletteKeys)}, {QStringLiteral("cards"), cards}};
+    QJsonObject groups{{QStringLiteral("palette"), select(values, paletteKeys)}, {QStringLiteral("cards"), cards},
+                       {density, select(values, {density})}};
     if (includeNative && m_native) {
         const auto selected = m_native->portable(m_native->read());
         if (!selected.isEmpty()) {
             groups.insert(QStringLiteral("native"), selected);
         }
     }
-    const auto nativeWallpaper = groups.value(QStringLiteral("native")).toObject().value(wallpaper).toObject();
-    const bool extended = cards.contains(tint) || nativeWallpaper.contains(artwork);
-    const QJsonObject data{{QStringLiteral("schemaVersion"), extended ? 3 : groups.size() == 3 ? 2 : 1},
+    const QJsonObject data{{QStringLiteral("schemaVersion"), 4},
                            {QStringLiteral("profileId"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
                            {QStringLiteral("displayName"), displayName},
                            {QStringLiteral("presetId"), preset},
@@ -439,13 +444,16 @@ bool AppearanceProfiles::applyNative(const QJsonObject &values, const QJsonObjec
     return true;
 }
 
-bool AppearanceProfiles::apply(bool importPalette, bool importCards, const QStringList &nativeGroups)
+bool AppearanceProfiles::apply(bool importPalette, bool importCards, const QStringList &nativeGroups, bool importDensity)
 {
-    if (pending() || m_name.isEmpty() || (!importPalette && !importCards && nativeGroups.isEmpty())) {
+    if (pending() || m_name.isEmpty() || (importDensity && m_density.isEmpty())
+        || (!importPalette && !importCards && !importDensity && nativeGroups.isEmpty())) {
         return fail(tr("Open a profile and select at least one group."));
     }
-    const auto values = combine(importPalette ? m_palette : QJsonObject(),
-                                importCards ? m_cards : QJsonObject());
+    auto values = combine(importPalette ? m_palette : QJsonObject(), importCards ? m_cards : QJsonObject());
+    if (importDensity) {
+        values = combine(values, m_density);
+    }
     const auto selected = select(m_nativePreview, nativeGroups);
     if (!nativeGroups.isEmpty()) {
         if (selected.size() != nativeGroups.size() || !validName(m_name)) {

@@ -634,6 +634,21 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
         </message>
     </context>
     <context>
+        <name>DensityMetrics</name>
+        <message>
+            <source>Compact</source>
+            <translation>Kompakt</translation>
+        </message>
+        <message>
+            <source>Comfortable</source>
+            <translation>Komfortabel</translation>
+        </message>
+        <message>
+            <source>Spacious</source>
+            <translation>Geräumig</translation>
+        </message>
+    </context>
+    <context>
         <name>DesktopServices</name>
         <message>
             <source>Local user</source>
@@ -1459,6 +1474,18 @@ Anzeigeplattform: %5
             <translation>Kartenvorschau</translation>
         </message>
         <message>
+            <source>Interface density</source>
+            <translation>Oberflächendichte</translation>
+        </message>
+        <message>
+            <source>Reset density</source>
+            <translation>Dichte zurücksetzen</translation>
+        </message>
+        <message>
+            <source>Plasma font size</source>
+            <translation>Plasma-Schriftgröße</translation>
+        </message>
+        <message>
             <source>High contrast uses opaque cards. Your palette and material choices return with another colour scheme.</source>
             <translation>Der hohe Kontrast verwendet deckende Karten. Mit einem anderen Farbschema kehren Ihre Farb- und Materialeinstellungen zurück.</translation>
         </message>
@@ -1740,6 +1767,10 @@ Anzeigeplattform: %5
         <message>
             <source>Card material, opacity and radius</source>
             <translation>Kartenmaterial, Deckkraft und Eckenradius</translation>
+        </message>
+        <message>
+            <source>Interface density · %1</source>
+            <translation>Oberflächendichte · %1</translation>
         </message>
         <message>
             <source>%1 · unavailable here</source>

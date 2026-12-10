@@ -7,6 +7,13 @@ ColumnLayout {
     id: root
     required property var library
     property bool compact: false
+    property string density: "comfortable"
+    spacing: metrics.smallSpacing
+
+    DensityMetrics {
+        id: metrics
+        density: root.density
+    }
 
     readonly property var shownGames: {
         const text = compact ? "" : search.text.trim().toLocaleLowerCase()
@@ -27,20 +34,24 @@ ColumnLayout {
     RowLayout {
         visible: !root.compact
         Layout.fillWidth: true
+        spacing: metrics.smallSpacing
         Controls.TextField {
             id: search
             placeholderText: qsTr("Search installed games")
             Accessible.name: placeholderText
             Layout.fillWidth: true
+            Layout.minimumHeight: metrics.rowHeight
         }
         Controls.ComboBox {
             id: filter
             model: [qsTr("All installed"), qsTr("Favorites"), qsTr("Recent")]
             Accessible.name: qsTr("Filter games")
+            Layout.minimumHeight: metrics.rowHeight
         }
         Controls.Button {
             text: qsTr("Refresh")
             enabled: !root.library.scanning
+            Layout.minimumHeight: metrics.rowHeight
             onClicked: root.library.refresh()
         }
     }
@@ -62,6 +73,7 @@ ColumnLayout {
             required property var modelData
             id: row
             Layout.fillWidth: true
+            spacing: metrics.smallSpacing
             Kirigami.Icon {
                 source: row.modelData.icon
                 Layout.preferredWidth: root.compact ? 22 : 32
@@ -83,10 +95,12 @@ ColumnLayout {
             }
             Controls.Button {
                 visible: !root.compact
+                Layout.minimumHeight: metrics.rowHeight
                 text: row.modelData.favorite ? qsTr("Remove favorite") : qsTr("Favorite")
                 onClicked: root.library.setFavorite(row.modelData.id, !row.modelData.favorite)
             }
             Controls.Button {
+                Layout.minimumHeight: metrics.rowHeight
                 text: !root.compact && row.modelData.provider === "steam" ? qsTr("Open in Steam") : qsTr("Play")
                 Accessible.name: qsTr("Play %1").arg(row.modelData.title)
                 onClicked: root.library.launch(row.modelData.id)

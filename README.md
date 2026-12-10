@@ -38,6 +38,8 @@ The desktop widget context menu opens the native Plasma settings for card visibi
 
 In Fluffy Hub, open **Personalise** to preview three accents, gradient direction, card material, tinted opacity and corner radius. The Ocean and Ember palettes leave card settings in place. **Reset palette** and **Reset cards** restore their own defaults in the preview. **Apply** updates the Hub and FluffyOS desktop cards, and **Undo last apply** restores the preceding appearance. Use KDE System Settings for the rest of the desktop.
 
+Use **Interface density** to preview Compact, Comfortable or Spacious spacing and control heights. Apply the choice to Fluffy Hub and the desktop cards. **Reset density** stages Comfortable, and **Plasma font size** opens KDE’s system-wide font settings. Appearance profiles can apply density on its own.
+
 Under **Personalise → Dock settings**, preview the dock edge and thickness. After applying, choose **Keep change** within 15 seconds or the dock reverts. **Undo last apply** restores the prior dock settings while the Hub is open. For pins and widget positioning, use Plasma Edit Mode.
 
 Under **Personalise → Desktop layout**, preview Fluffy Desktop, Classic, Studio or Minimal. Classic aligns the launcher and tasks with the tray and clock along the bottom, with optional desktop widgets. Studio adds a workspace switcher to the compact top bar. Minimal hides the FluffyOS desktop widgets. Choose **Try layout**, then **Keep changes** within 15 seconds. **Restore previous layout** brings back the saved arrangement. Reopening the Hub recovers an interrupted trial.

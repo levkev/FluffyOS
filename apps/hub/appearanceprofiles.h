@@ -45,7 +45,8 @@ public:
     Q_INVOKABLE bool loadLayout(const QString &identifier, bool showClassicWidgets);
     Q_INVOKABLE bool applyLayout();
     Q_INVOKABLE bool save(const QUrl &url, const QString &name, bool includeNative = false);
-    Q_INVOKABLE bool apply(bool importPalette, bool importCards, const QStringList &nativeGroups = {});
+    Q_INVOKABLE bool apply(bool importPalette, bool importCards, const QStringList &nativeGroups = {},
+                           bool importDensity = false);
     Q_INVOKABLE bool restore(const QString &expectedRevision);
     Q_INVOKABLE void clear();
     Q_INVOKABLE void keep();
@@ -56,7 +57,8 @@ signals:
 private:
     bool fail(const QString &message);
     void finish(const QString &message);
-    void stage(const QString &name, const QJsonObject &palette, const QJsonObject &cards, const QJsonObject &native);
+    void stage(const QString &name, const QJsonObject &palette, const QJsonObject &cards, const QJsonObject &native,
+               const QJsonObject &density = {});
 
     QJsonObject checkpoint() const;
     bool writeCheckpoint(const QJsonObject &state);
@@ -70,6 +72,7 @@ private:
     QTimer m_confirmation;
     QJsonObject m_palette;
     QJsonObject m_cards;
+    QJsonObject m_density;
     QString m_name;
     QString m_revision;
     QString m_message;
