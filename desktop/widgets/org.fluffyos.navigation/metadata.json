@@ -3,6 +3,8 @@
   "KPlugin": {
     "Id": "org.fluffyos.navigation",
     "Name": "Fluffy Navigation",
+    "Name[de]": "Fluffy-Navigation",
+    "Description[de]": "Profil und Schnellzugriff auf Desktop, Anwendungen und Sitzungsfunktionen.",
     "Description": "Profile and shortcuts to the desktop, applications and session.",
     "Category": "Utilities"
   },

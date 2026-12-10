@@ -40,6 +40,8 @@ Profiles can also include dock placement and size, card order and visibility, bu
 
 Fluffy Hub Help searches eight bundled topics, including accessibility, game setup, Windows app recovery and desktop recovery. The support-report preview exports the displayed version and display metadata on request. In the VM with NetworkManager disabled, keyword search opened recovery, an unmatched query showed an empty result and the report saved locally.
 
+The dev22 packages include 422 German translations for the Hub, Bridge, Plasma desktop widgets, wallpaper settings and offline guide. In a separate Plasma account, German labels fit at 125% scale, and the lower Navigation and Desktop Help actions were reachable by scrolling at 800 × 600. Searching for `kontrast` opened the German accessibility article. The same session used Swiss number formatting, British date and time formatting, and the existing America/New_York timezone. Switching from the US to the Swiss German keyboard produced the expected QWERTZ keys without changing interface language.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

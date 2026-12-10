@@ -4,6 +4,18 @@ project(FluffyOS VERSION 0.1.0 LANGUAGES CXX)
 include(GNUInstallDirs)
 include(CTest)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+find_package(Qt6 6.6 REQUIRED COMPONENTS LinguistTools)
+
+set(germanCatalog "${CMAKE_CURRENT_SOURCE_DIR}/translations/fluffyos_de.ts")
+set(germanTranslations "${CMAKE_CURRENT_BINARY_DIR}/fluffyos_de.qm")
+add_custom_command(
+    OUTPUT "${germanTranslations}"
+    COMMAND Qt6::lrelease -nounfinished "${germanCatalog}" -qm "${germanTranslations}"
+    DEPENDS "${germanCatalog}"
+    VERBATIM
+)
+add_custom_target(fluffyos-translations ALL DEPENDS "${germanTranslations}")
+install(FILES "${germanTranslations}" DESTINATION "${CMAKE_INSTALL_DATADIR}/fluffyos/translations")
 
 add_subdirectory(apps/hub)
 add_subdirectory(apps/bridge)
@@ -32,6 +44,19 @@ add_fluffy_colorscheme(fluffy-high-contrast FluffyHighContrast "Fluffy High Cont
 if(BUILD_TESTING)
     find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml Quick)
     find_package(KF6Config REQUIRED)
+
+    add_executable(localization-test tests/localization-test.cpp)
+    set_target_properties(localization-test PROPERTIES AUTOMOC ON)
+    target_include_directories(localization-test PRIVATE desktop/services)
+    target_compile_definitions(localization-test PRIVATE FLUFFYOS_TRANSLATION_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+    target_link_libraries(localization-test PRIVATE Qt6::Test)
+    add_dependencies(localization-test fluffyos-translations)
+    add_test(NAME german-localization COMMAND localization-test languageFallback)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_test(NAME english-language-priority COMMAND localization-test preferEnglish)
+        set_tests_properties(english-language-priority PROPERTIES
+            ENVIRONMENT "LANG=en_US.UTF-8;LANGUAGE=en_US:de")
+    endif()
 
     add_executable(offline-guide-test tests/offline-guide-test.cpp
         apps/hub/offlineguide.cpp apps/hub/offlineguide.h)

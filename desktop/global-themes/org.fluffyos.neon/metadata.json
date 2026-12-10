@@ -3,6 +3,7 @@
   "KPlugin": {
     "Id": "org.fluffyos.neon",
     "Name": "Fluffy Neon",
+    "Description[de]": "FluffyOS-Farbschema, zentriertes Dock und Statusleiste.",
     "Description": "FluffyOS colour scheme, centered dock and desktop status panel."
   },
   "X-Plasma-APIVersion": "2"

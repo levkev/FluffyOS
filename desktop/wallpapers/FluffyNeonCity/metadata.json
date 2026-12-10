@@ -2,6 +2,7 @@
   "KPlugin": {
     "Id": "FluffyNeonCity",
     "Name": "Fluffy Neon City",
+    "Description[de]": "Das ursprüngliche FluffyOS-Stadtmotiv als Hintergrundbild.",
     "Description": "The original FluffyOS city wallpaper."
   }
 }

@@ -3,6 +3,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import FluffyOS.Desktop 1.0
 
 ColumnLayout {
     id: settings

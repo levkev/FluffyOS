@@ -3,6 +3,8 @@
   "KPlugin": {
     "Id": "org.fluffyos.desktopcards",
     "Name": "Fluffy Desktop Cards",
+    "Name[de]": "Fluffy-Desktop-Karten",
+    "Description[de]": "Systemwerte, Zugriff auf die Spielebibliothek und Desktop-Hilfe.",
     "Description": "System readings, game library access and desktop help.",
     "Category": "Utilities"
   },

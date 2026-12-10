@@ -2,6 +2,7 @@
 #include "games.h"
 #include "jobs.h"
 #include "payload.h"
+#include "translations.h"
 #include "windowsfile.h"
 
 #include <QApplication>
@@ -62,6 +63,8 @@ CommandResult runOwnedFile(const QString &id, const QJsonObject &record)
 
 class BridgeWindow : public QDialog
 {
+    Q_OBJECT
+
 public:
     BridgeWindow()
     {
@@ -744,6 +747,7 @@ int main(int argc, char **argv)
     app.setOrganizationName(QStringLiteral("FluffyOS"));
     app.setApplicationName(QStringLiteral("Fluffy Bridge"));
     app.setDesktopFileName(QStringLiteral("org.fluffyos.Bridge"));
+    installFluffyTranslations(app);
     QCommandLineParser parser;
     parser.addHelpOption();
     const QCommandLineOption launch(QStringLiteral("launch"), QStringLiteral("Open a saved application."), QStringLiteral("id"));
@@ -763,3 +767,5 @@ int main(int argc, char **argv)
     window.exec();
     return 0;
 }
+
+#include "main.moc"

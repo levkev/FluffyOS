@@ -8,6 +8,7 @@
 #include "nativeprofilesettings.h"
 #include "offlineguide.h"
 #include "readiness.h"
+#include "translations.h"
 
 #include <QCommandLineParser>
 #include <QDebug>
@@ -26,6 +27,7 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QStringLiteral("FluffyOS"));
 
     app.setDesktopFileName(QStringLiteral("org.fluffyos.Hub"));
+    installFluffyTranslations(app);
 
     QCommandLineParser parser;
     parser.addHelpOption();

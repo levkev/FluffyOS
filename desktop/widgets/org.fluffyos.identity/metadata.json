@@ -3,6 +3,8 @@
   "KPlugin": {
     "Id": "org.fluffyos.identity",
     "Name": "FluffyOS Identity",
+    "Name[de]": "FluffyOS-Logo",
+    "Description[de]": "FluffyOS-Logo mit Wolf, Stern und Schriftzug.",
     "Description": "The FluffyOS wolf-and-star mark and wordmark.",
     "Category": "Appearance"
   },

@@ -2,6 +2,7 @@
 Type=Application
 Name=Fluffy Hub
 Comment=View FluffyOS desktop and system information
+Comment[de]=FluffyOS-Desktop und Systeminformationen anzeigen
 Exec=fluffy-hub
 Icon=org.fluffyos.Hub
 Terminal=false

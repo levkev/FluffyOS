@@ -2,6 +2,7 @@
 Type=Application
 Name=Fluffy Bridge
 Comment=Open a standalone Windows application with Bottles
+Comment[de]=Eine eigenständige Windows-Anwendung mit Bottles öffnen
 Exec=fluffy-bridge -- %f
 Icon=org.fluffyos.Hub
 Categories=Utility;

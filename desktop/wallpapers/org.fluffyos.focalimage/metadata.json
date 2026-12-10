@@ -3,6 +3,8 @@
     "KPlugin": {
         "Id": "org.fluffyos.focalimage",
         "Name": "FluffyOS Focal Image",
+        "Name[de]": "FluffyOS-Hintergrund mit Fokuspunkt",
+        "Description[de]": "Ein statisches Hintergrundbild um einen gewählten Fokuspunkt zuschneiden.",
         "Description": "Crop a static wallpaper around a chosen focal point.",
         "Icon": "preferences-desktop-wallpaper"
     },

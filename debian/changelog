@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev22) unstable; urgency=medium
+
+  * Ship German interface, launcher, Plasma and offline guide translations.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 00:26:14 +0000
+
 fluffyos (0.1.0~dev21) unstable; urgency=medium
 
   * Add searchable offline help and a support report preview to Fluffy Hub.

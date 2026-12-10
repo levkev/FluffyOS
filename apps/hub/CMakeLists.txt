@@ -28,8 +28,9 @@ target_sources(fluffy-hub PRIVATE
     ../../desktop/services/libraryclient.cpp
     ../../desktop/services/libraryclient.h)
 target_include_directories(fluffy-hub PRIVATE ../../desktop/services)
-target_compile_definitions(fluffy-hub PRIVATE FLUFFYOS_VERSION="${PROJECT_VERSION}")
-target_link_libraries(fluffy-hub PRIVATE Qt6::Quick Qt6::DBus Qt6::Concurrent KF6::ConfigCore)
 include(GNUInstallDirs)
+target_compile_definitions(fluffy-hub PRIVATE FLUFFYOS_VERSION="${PROJECT_VERSION}"
+    FLUFFYOS_TRANSLATION_DIR="${CMAKE_INSTALL_FULL_DATADIR}/fluffyos/translations")
+target_link_libraries(fluffy-hub PRIVATE Qt6::Quick Qt6::DBus Qt6::Concurrent KF6::ConfigCore)
 install(TARGETS fluffy-hub RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 install(FILES org.fluffyos.Hub.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")

@@ -12,13 +12,15 @@ Build-Depends: debhelper-compat (= 13),
  python3,
  qml6-module-qtquick-controls,
  qt6-base-dev,
- qt6-declarative-dev
+ qt6-declarative-dev,
+ qt6-tools-dev
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
 
 Package: fluffyos-hub
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends},
+ fluffyos-translations (= ${binary:Version}),
  qml6-module-org-kde-kirigami,
  qml6-module-qtquick,
  qml6-module-qtquick-controls, qml6-module-qtquick-dialogs
@@ -49,7 +51,8 @@ Description: supplied FluffyOS brand identity for Plasma
 
 Package: fluffyos-wallpapers
 Architecture: all
-Depends: ${misc:Depends}, qml6-module-qtquick-dialogs
+Depends: ${misc:Depends}, fluffyos-desktop-widgets (= ${binary:Version}),
+ qml6-module-qtquick-dialogs
 Description: original Fluffy Neon desktop wallpapers
  Static cinematic city artwork for FluffyOS.
 
@@ -64,11 +67,18 @@ Description: install the FluffyOS desktop components
 
 Package: fluffyos-bridge
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, file, flatpak
+Depends: ${shlibs:Depends}, ${misc:Depends}, fluffyos-translations (= ${binary:Version}), file, flatpak
 Recommends: fluffyos-branding
 Description: standalone Windows application assistant for FluffyOS
  Recognises Windows executables and installers and opens them with Bottles
  using the Flatpak document portal. Bottles is installed separately.
+
+Package: fluffyos-translations
+Architecture: all
+Depends: ${misc:Depends}
+Description: German translations for FluffyOS
+ German interface and help translations for Fluffy Hub, Windows Bridge,
+ and the FluffyOS Plasma widgets and wallpaper settings.
 
 Package: fluffyos-gaming
 Architecture: any
