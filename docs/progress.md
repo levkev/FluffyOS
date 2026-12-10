@@ -54,6 +54,8 @@ The dev27 Hub shows card text contrast beside the opacity control and keeps Plas
 
 The dev28 Hub applies Subtle, Signature, or Showcase to the live profile header and desktop help card. The VM kept Quiet desktop across a Hub restart and restored Showcase with one action. Exporting while quiet saved Showcase, and importing only the presence restored it while retaining the Ocean palette. Plasma’s desktop configuration matched before and after the presence-only import. In German with enlarged text and Fluffy High Contrast, the keyboard activated Restore my look, and the plain Desktop help button still opened the offline guide during quiet mode.
 
+A separate dev28 VM overlay used two VirtIO displays. Changing the primary from 1280 × 800 to the 1920 × 1080 output at 125% scale moved the composition to the new primary. Plasma settled the widgets within the rotated 864 × 1536 logical desktop. A packaged Hub import reordered cards on the primary and preserved a different order on a secondary test widget. SuperTux ran fullscreen at 2560 × 1080, Alt+Tab brought the Hub forward, and disabling that output in Plasma moved the game to the remaining display. The stock desktop smoke check now verifies primary widget bounds, overlaps, panel placement and absence of duplicates on secondary outputs.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

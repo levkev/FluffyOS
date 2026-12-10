@@ -20,24 +20,55 @@ if [ "${1:-}" = "--default-neon" ]; then
     theme=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
     defaults=$(kreadconfig6 --file /usr/share/plasma/look-and-feel/org.fluffyos.neon/contents/defaults --group Wallpaper --key Image)
     layout_status=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-        const desktop = desktopsForActivity(currentActivity()).find(item => item.screen === 0);
-        desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-        const image = desktop.readConfig("Image", "");
-        const identity = desktop.widgets().some(widget => widget.type === "org.fluffyos.identity");
-        const dock = panels().some(panel => panel.location === "bottom"
-            && panel.widgets().some(widget => widget.type === "org.kde.plasma.icontasks"));
-        const status = panels().some(panel => {
-            const widgets = panel.widgets().map(widget => widget.type);
-            return panel.location === "top" && widgets.includes("org.kde.plasma.systemtray")
-                && widgets.includes("org.kde.plasma.digitalclock");
-        });
-        print((image === "" || image.includes("FluffyNeonCity")) && identity && dock && status ? "present" : "missing");
+        function checkLayout() {
+            const activeDesktops = desktopsForActivity(currentActivity()).filter(item => item.screen >= 0);
+            const desktop = activeDesktops.find(item => item.screen === 0);
+            if (!desktop) {
+                return "primary desktop missing";
+            }
+            desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+            const image = desktop.readConfig("Image", "");
+            if (image !== "" && !image.includes("FluffyNeonCity")) {
+                return "default wallpaper missing";
+            }
+            const composition = ["org.fluffyos.identity", "org.fluffyos.navigation", "org.fluffyos.desktopcards"];
+            const area = screenGeometry(desktop.screen);
+            const primaryWidgets = desktop.widgets().filter(widget => composition.includes(widget.type));
+            const bounds = primaryWidgets.map(widget => widget.geometry);
+            if (primaryWidgets.length !== composition.length
+                || !composition.every(type => primaryWidgets.some(widget => widget.type === type))
+                || !bounds.every(rect => rect.width > 0 && rect.height > 0
+                    && rect.x >= 0 && rect.y >= 0
+                    && rect.x + rect.width <= area.width && rect.y + rect.height <= area.height)) {
+                return "primary desktop widgets missing or outside the display";
+            }
+            const overlap = bounds.some((first, index) => bounds.slice(index + 1).some(second =>
+                first.x < second.x + second.width && second.x < first.x + first.width
+                && first.y < second.y + second.height && second.y < first.y + first.height));
+            if (overlap) {
+                return "primary desktop widgets overlap";
+            }
+            if (activeDesktops.some(item => item.screen !== desktop.screen
+                && item.widgets().some(widget => composition.includes(widget.type)))) {
+                return "a secondary desktop contains part of the default FluffyOS composition";
+            }
+            const primaryPanels = panels().filter(panel => panel.screen === desktop.screen);
+            const dock = primaryPanels.some(panel => panel.location === "bottom"
+                && panel.widgets().some(widget => widget.type === "org.kde.plasma.icontasks"));
+            const status = primaryPanels.some(panel => {
+                const widgets = panel.widgets().map(widget => widget.type);
+                return panel.location === "top" && widgets.includes("org.kde.plasma.systemtray")
+                    && widgets.includes("org.kde.plasma.digitalclock");
+            });
+            return dock && status ? "present" : "dock or status panel missing from the primary display";
+        }
+        print(checkLayout());
     ')
     if [ "$theme" != "org.fluffyos.neon" ] || [ "$defaults" != "FluffyNeonCity" ] \
         || [ "$layout_status" != "present" ] \
         || [ ! -s /usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png ] \
         || [ ! -s /usr/share/pixmaps/org.fluffyos.Hub.png ]; then
-        printf '%s\n' 'The default Fluffy Neon wallpaper, identity, dock or status panel is missing.' >&2
+        printf 'The default Fluffy Neon desktop did not pass inspection (%s).\n' "$layout_status" >&2
         exit 1
     fi
 fi
