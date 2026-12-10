@@ -31,9 +31,11 @@ dpkg-query --admindir="$stage/root/var/lib/dpkg" -W \
     while IFS=$'\t' read -r state package arch version source source_version; do
         [[ $state == installed ]] || continue
         notice=/usr/share/doc/${package%:*}/copyright
-        [[ -s $stage/root$notice ]] || notice=
+        resolved=$(realpath -e -- "$stage/root$notice" 2>/dev/null || true)
+        [[ $resolved == "$stage/root/"* && -f $resolved && -s $resolved ]] || notice=
         printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$package" "$arch" "$version" "$source" "$source_version" "$notice"
     done | sort >> "$report/packages.tsv"
+python3 "$(dirname -- "$0")/collect-image-licenses.py" "$stage/root" "$report"
 
 printf 'payload\tsha256\n' > "$report/snaps.tsv"
 for directory in "$stage/root/var/lib/snapd" "$stage/media"; do

@@ -13,6 +13,8 @@
 
 The local bundle contains the exact ISO, nine FluffyOS packages, build inputs, filesystem and package inventories, corresponding source and verification evidence. The ISO passed SHA-256, media integrity and sanitization checks. The kernel and signed EFI files match the pinned Kubuntu base. All staged package and source hashes were checked. [Image qualification](https://github.com/levkev/FluffyOS/issues/110)
 
+The license index covers all 2,302 Debian packages. It distinguishes 2,011 machine-readable DEP-5 notices and 291 free-form notices. The archive preserves 1,270 distinct notices and 17 shared license text entries. Every package maps to an archived notice whose SHA-256 was checked. [License inventory qualification](https://github.com/levkev/FluffyOS/issues/115)
+
 The exact ISO booted through the safe graphics entry with Secure Boot enabled under QEMU TCG. The live console reported integrity lockdown and `nomodeset`.
 
 In a separate QEMU boot of the same ISO, one-time GRUB arguments disabled DRM and the firmware framebuffer. Plymouth waited for a renderer, then automatically showed the text splash on tty1 in its boot trace. The live initramfs resolved `text.plymouth` to the FluffyOS theme. Readability on a physical display and interaction with disk-unlock prompts remain open. [Text fallback qualification](https://github.com/levkev/FluffyOS/issues/112)

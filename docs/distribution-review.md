@@ -22,6 +22,8 @@ Canonical’s policy lists Ubuntu and Kubuntu as trademarks and describes how mo
 
 Record notices and source availability for all binaries in the final media manifest. The base image includes Snap payloads, which need their own inventory and review. Steam, Heroic, Bottles and proprietary game payloads use their respective installation channels. Compare the image and its package inventory with those requirements before sharing it.
 
+Use the internal candidate bundle's `licenses.tsv` to locate the full notice in `license-notices.tar.gz`. For a DEP-5 notice, the listed expressions help locate relevant terms. Review the notice itself to see which files the terms cover. [Inventory procedure](live-image.md)
+
 ## Approval record
 
 Before public distribution, record project license choices, permissions and origin for supplied and derived artwork, a product-name review, and the approved plan for the base image, source obligations and any proprietary payloads. Keep the exact reviewed image hash with these decisions. [Release review issue](https://github.com/levkev/FluffyOS/issues/79)
