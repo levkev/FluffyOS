@@ -17,7 +17,7 @@ All 17 package tests passed. In a disposable Plasma Wayland session, the System 
 
 An isolated signed APT repository upgraded all nine dev35 packages to dev36 and passed the installed-package and dependency checks. The test verified both release signatures, refreshed the index twice, and rejected the same repository when it was scoped to an unrelated key. [Signed repository](signed-repository.md)
 
-The exact dev36 media reached the live Fluffy Neon desktop under Secure Boot in QEMU TCG. The console reported Secure Boot enabled and integrity lockdown. A separate QEMU WHPX boot via the safe graphics entry reached the live desktop with `nomodeset` on the kernel command line.
+The exact dev36 media reached the live Fluffy Neon desktop under Secure Boot in QEMU TCG. The console reported Secure Boot enabled and integrity lockdown. A separate QEMU WHPX boot via the safe graphics entry reached the live desktop with `nomodeset` on the kernel command line. The packaged Plymouth text theme rendered its FluffyOS title and progress dots when explicitly selected in a disposable live session. Automatic selection on hardware without a graphics path remains open.
 
 Dev36 completed a normal, offline guided installation in QEMU WHPX on a blank 40 GiB VirtIO disk. The installer created a 300 MiB FAT32 EFI partition and an ext4 system partition. A cold boot with the optical drive empty reached branded sign-in and Fluffy Neon. All nine dev36 packages were installed, Calamares and the live installer prompt were absent, and `dpkg --audit` returned no findings. The six Hub routes passed their smoke checks and an unknown route was rejected. [Image qualification](https://github.com/levkev/FluffyOS/issues/90)
 
