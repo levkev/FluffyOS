@@ -20,6 +20,7 @@ mode=
 case "${1:-}" in
     --default-neon) mode=stock ;;
     --composition-bounds) mode=bounds ;;
+    --composition-sides) mode=sides ;;
     --card-geometry) mode=geometry ;;
 esac
 if [ -n "$mode" ]; then
@@ -63,6 +64,12 @@ if [ -n "$mode" ]; then
             }
             if (mode === "bounds") {
                 return "present";
+            }
+            if (mode === "sides") {
+                const nav = primaryWidgets.find(widget => widget.type === "org.fluffyos.navigation").geometry;
+                const cards = primaryWidgets.find(widget => widget.type === "org.fluffyos.desktopcards").geometry;
+                return nav.x + nav.width <= area.width / 2 && cards.x >= area.width / 2
+                    ? "present" : "default navigation or cards on the wrong side";
             }
             const primaryPanels = panels().filter(panel => panel.screen === desktop.screen);
             const dock = primaryPanels.find(panel => panel.location === "bottom"

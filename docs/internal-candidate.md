@@ -16,6 +16,8 @@ The exact image completed an offline ext4 install on a fresh 40 GiB VirtIO disk 
 
 Hardware qualification, native workload measurements and signed-in Steam remain open. The image is for internal review. [Hardware qualification](https://github.com/levkev/FluffyOS/issues/55), [performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
 
+The installed dev43 desktop was checked at 1920 × 1080, 3440 × 1440 and 800 × 600 at 125% scale in a disposable overlay. The default ultrawide composition kept the right card stack clear of the center, and the dock opened Fluffy Hub. KMahjongg launched from the card, and Gaming Mode paused and resumed the card readings when the game opened and closed. At compact size, scrolling reached offline Help. Expanding from compact to an unsaved wide mode left the cards near the left edge. Returning to a saved ultrawide mode restored its right-hand composition. [Display qualification](https://github.com/levkev/FluffyOS/issues/137), [resize defect](https://github.com/levkev/FluffyOS/issues/138)
+
 ## Dev42
 
 | Item | Value |
