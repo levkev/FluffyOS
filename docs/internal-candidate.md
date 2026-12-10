@@ -1,5 +1,17 @@
 # FluffyOS internal review builds
 
+## Dev43
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev43-amd64.iso` |
+| SHA-256 | `e33eb666986566cde32960b2f081611c0550659f8085da92224e8c6c1abf55fc` |
+| Image recipe checkout | `55b8a6bdc3173e9ace9e8769b37497a9f6ff693d` |
+| FluffyOS components | Nine unchanged `0.1.0~dev42` packages |
+| Welcome Center | `6.6.7-0ubuntu0.1+fluffyos1` with matching Kubuntu Plasma runtime libraries |
+
+The full build passed after staging the three matching Plasma runtime packages. The writer failure regression also passed with the same package inputs. The packaged Welcome page opened native Wi-Fi & Networking with Tab and Space in a disconnected Wayland guest. Its German text and action fit at 800 × 600 and 125% scale. Fresh-media verification is in progress. [Dev43 qualification](https://github.com/levkev/FluffyOS/issues/135)
+
 ## Dev42
 
 | Item | Value |
