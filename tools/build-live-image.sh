@@ -177,6 +177,7 @@ build_image() {
     grep -Fq 'Kubuntu (safe graphics)' "$iso/boot/grub/grub.cfg"
     sed -e 's/Try or Install Kubuntu/Try or Install FluffyOS/' \
         -e 's/Kubuntu (safe graphics)/FluffyOS (safe graphics)/' \
+        -e '/^[[:space:]]*grub_platform[[:space:]]*$/d' \
         "$iso/boot/grub/grub.cfg" > "$stage/grub.cfg"
     sed -E '/  \.\/(casper\/filesystem\.squashfs|casper\/initrd|boot\/grub\/grub\.cfg)$/d' \
         "$iso/md5sum.txt" > "$stage/md5sum.txt"
