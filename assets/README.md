@@ -12,4 +12,4 @@ These originals were supplied by the project owner.
 
 For the desktop, use the layout from the composition reference and the wolf-and-star identity from the supplied logo. The concept images depict sample interface content.
 
-The optional terminal summary uses the supplied ANSI file. The terminal concept (V05) and the terminal view in the second meme informed the colour choices.
+The optional terminal summary uses a 36-column, 14-row rendition of the supplied ANSI artwork. The terminal concept (V05) and the terminal view in the second meme informed the colour choices.

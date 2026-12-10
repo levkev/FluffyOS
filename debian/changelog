@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev34) unstable; urgency=medium
+
+  * Fit the terminal artwork and summary within a standard terminal window.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 12:30:00 +0000
+
 fluffyos (0.1.0~dev33) unstable; urgency=medium
 
   * Add the Fluffy Neon Konsole palette and optional Fastfetch summary.

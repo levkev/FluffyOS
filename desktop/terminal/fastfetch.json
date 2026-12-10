@@ -1,7 +1,7 @@
 {
   "logo": {
     "type": "file-raw",
-    "source": "/usr/share/fluffyos/fluffyos-ascii.ansi",
+    "source": "/usr/share/fluffyos/fluffyos-compact.ansi",
     "position": "top",
     "padding": { "bottom": 1 }
   },

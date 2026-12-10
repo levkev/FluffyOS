@@ -23,7 +23,7 @@ add_subdirectory(desktop/services)
 add_subdirectory(desktop/gaming)
 
 install(PROGRAMS desktop/terminal/fluffy-summary DESTINATION "${CMAKE_INSTALL_BINDIR}")
-install(FILES desktop/terminal/fastfetch.json assets/reference/terminal/fluffyos-ascii.ansi
+install(FILES desktop/terminal/fastfetch.json desktop/terminal/fluffyos-compact.ansi
         DESTINATION "${CMAKE_INSTALL_DATADIR}/fluffyos")
 install(FILES desktop/terminal/FluffyNeon.colorscheme DESTINATION "${CMAKE_INSTALL_DATADIR}/konsole")
 
