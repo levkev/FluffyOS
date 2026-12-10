@@ -1,5 +1,36 @@
 # FluffyOS internal review builds
 
+## Dev45
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev45-amd64.iso` |
+| SHA-256 | `01b222a17bb44318b69c5f840190bfc32583f09fe48d7aef0eb52b72f37f30ab` |
+| Image recipe checkout | `a159c1c88b81c4cf45390b92f5fabff9a17cfe82` |
+| FluffyOS package checkout | `59c3d8110908ac3c66174bb92102fb5b33016f2e` |
+| FluffyOS components | Nine `0.1.0~dev45` packages |
+
+The package build passed all 17 checks. All 42 staged package inputs match the recorded SHA-256 hashes. The installed manifest differs from dev44 only in the nine FluffyOS package versions, and the Snap payload hashes match. The ISO passed its SHA-256 and media MD5 checks. Its EFI files and kernel match the pinned Kubuntu base, and its GRUB configuration matches the checked transform. The image contains the compact layout and keyboard scrolling changes. [Dev45 qualification](https://github.com/levkev/FluffyOS/issues/145)
+
+The live Wayland session passed the desktop layout check at 800 × 600 with 100% and 125% scaling and after its first transition to 2560 × 1080. All seven Hub routes opened at each size. From the compact desktop, keyboard navigation opened the offline Desktop Help page. The regular and Safe Graphics boot logs both show the GRUB menu without the platform-command warning. [Compact startup](https://github.com/levkev/FluffyOS/pull/143), [GRUB warning](https://github.com/levkev/FluffyOS/pull/144)
+
+In a separate QEMU TCG boot of the staged ISO, Safe Graphics reached the live Wayland desktop. `mokutil --sb-state` reported `SecureBoot enabled`, and `/proc/cmdline` contained `nomodeset`.
+
+The graphical installer completed an offline ext4 installation on a fresh 40 GiB virtual disk. QEMU WHPX paused with a virtual-CPU error during the installer-requested restart. With the installation media detached, a new QEMU process booted the same disk into the branded sign-in and the Fluffy Neon Wayland desktop. Welcome opened native Wi-Fi & Networking. All nine installed FluffyOS packages reported `0.1.0~dev45`. `dpkg --audit` returned no findings and `apt-get check` passed. The session passed the stock layout check at 1280 × 800, the bounds check after shrinking to 800 × 600 at 125%, and the side placement check on the first transition to 2560 × 1080. All seven Hub routes opened at each size.
+
+Dev45 is for internal review. Physical hardware qualification, native workload measurements and the signed-in Steam Proton flow remain open. [Hardware qualification](https://github.com/levkev/FluffyOS/issues/55), [performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
+
+## Dev44
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev44-amd64.iso` |
+| SHA-256 | `e483b72abda4e3f7825d04adde016f6c820982325e508e81fcccdc35d1600475` |
+| Image recipe checkout | `7b8ec3d3f6b32d0c1d305c21a1180ff35927e7a2` |
+| Plasma Workspace | `4:6.6.6-0ubuntu0.1+fluffyos1` |
+
+The exact ISO passed an offline ext4 VM install and the first-login Network Settings action. The live and installed Wayland desktops restored right-hand card placement when expanding from 800 × 600 at 125% scale to a new 2560 × 1080 layout. The installation restored a saved custom card position and width at 3440 × 1440. Safe Graphics reached the live desktop with Secure Boot enabled. A compact first login omitted the cards, and GRUB printed a warning before the live menu. [Display resize](https://github.com/levkev/FluffyOS/pull/140), [compact startup](https://github.com/levkev/FluffyOS/issues/141), [GRUB warning](https://github.com/levkev/FluffyOS/issues/142)
+
 ## Dev43
 
 | Item | Value |
