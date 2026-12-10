@@ -1,4 +1,31 @@
-# FluffyOS dev34 internal review build
+# FluffyOS internal review builds
+
+## Dev36
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev36-amd64.iso` |
+| SHA-256 | `c9e725e1c78be239a8ba80f9e342bedbc47afd5d9cc9a24b05444930ea56ea77` |
+| Build checkout | `a43218bf65ba509f5a7796079b754faa681bd5e2` |
+| Base | Kubuntu 26.04.1 LTS, Resolute, amd64 |
+| Kernel in media | Linux 7.0.0-30-generic |
+| Inventory | 2,302 installed Debian packages and 10 distinct bundled Snap payload hashes |
+
+The internal review bundle contains the exact ISO, input and output hashes, the nine FluffyOS Debian packages, the filesystem manifest, the Debian and Snap inventories, and the corresponding source archive with project patches and pinned Ubuntu sources. The image passed every media checksum and the sanitization checks. The kernel and signed EFI components match the verified Kubuntu base byte-for-byte.
+
+All 17 package tests passed. In a disposable Plasma Wayland session, the System card stopped its CPU and RAM subscriptions in effective Gaming Mode and when the session was locked. Unlocking during a tracked KMines session left the readings paused until the game exited. In the dev35 game test, System Monitor continued to display CPU and RAM. [Gaming Mode verification](https://github.com/levkev/FluffyOS/pull/88), [screen lock verification](https://github.com/levkev/FluffyOS/pull/89)
+
+An isolated signed APT repository upgraded all nine dev35 packages to dev36 and passed the installed-package and dependency checks. The test verified both release signatures, refreshed the index twice, and rejected the same repository when it was scoped to an unrelated key. [Signed repository](signed-repository.md)
+
+The exact dev35 media reached Fluffy Neon in QEMU with Secure Boot enabled and integrity lockdown active. Its image SHA-256 was `2980be558bc6449313a568a09e0c46efcc8209ced18edfe793d2fc8afe5d0ef4`.
+
+Dev36 completed a normal, offline guided installation in QEMU WHPX on a blank 40 GiB VirtIO disk. The installer created a 300 MiB FAT32 EFI partition and an ext4 system partition. A cold boot with the optical drive empty reached branded sign-in and Fluffy Neon. All nine dev36 packages were installed, Calamares and the live installer prompt were absent, and `dpkg --audit` returned no findings. [Image qualification](https://github.com/levkev/FluffyOS/issues/90)
+
+The matched QEMU WHPX run used three one-minute samples with KMines open in effective Gaming Mode and both card subscriptions paused. Median guest CPU was 0.32% of one vCPU and median process PSS was 1354.14 MiB. The virtual run covers desktop overhead in this configuration. Native game frame times and power measurements remain open. [Performance baseline](https://github.com/levkev/FluffyOS/pull/85)
+
+The owner requested internal review. Physical GPU, display, controller, audio, frame-time and power qualification remain open. Code and artwork distribution terms and the public distribution route remain undecided. [Hardware qualification](https://github.com/levkev/FluffyOS/issues/55), [performance qualification](https://github.com/levkev/FluffyOS/issues/84), [distribution review](distribution-review.md)
+
+## Dev34
 
 | Item | Value |
 | --- | --- |

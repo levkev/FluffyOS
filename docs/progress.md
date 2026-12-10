@@ -88,10 +88,12 @@ Dev34 includes the optional Konsole palette and system summary, verified in Plas
 
 The distribution review records image provenance and the approvals needed for external distribution. Retained-kernel recovery returned the dev34 VM from Ubuntu kernel 7.0.0-48 to 7.0.0-30 and restored the regular Plasma session. Physical hardware and workload performance remain open qualification items. [Distribution review](distribution-review.md), [test matrix](test-matrix.md)
 
+Dev36 passed the exact image checks and completed a normal offline UEFI installation to a disposable 40 GiB disk. With the ISO detached, the installed system reached Fluffy Neon on Wayland and passed the package audit. All nine packages also upgraded from dev35 through a signed test repository. The desktop card stopped and resumed its CPU and RAM subscriptions during tracked gaming and across session lock. [Internal candidate](internal-candidate.md#dev36)
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | 3 | Personalisation, accessibility and daily use | In progress |
-| 4 | Bootable live image, installer and recovery | In progress |
-| 5 | Release candidate, licensing, coverage and handoff | In progress |
+| 4 | Bootable live image, installer and recovery | Dev36 offline VM install verified. Physical boot and device coverage remain open. |
+| 5 | Release candidate, licensing, coverage and handoff | Dev36 staged for internal review. Native workload measurements and distribution rights remain open. |
