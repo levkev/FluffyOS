@@ -12,7 +12,11 @@
 
 The clean package build passed all 17 tests. The signed dev41-to-dev42 APT test verified both release signatures, refreshed the index twice, upgraded all nine packages and rejected an unrelated signing key. A regression test forced the ISO writer to fail with status 73 and checked that the builder left no staging directory or output. The subsequent full image build succeeded.
 
-The first-run setup and the updated read-only encrypted recovery guide are included in this build. Fresh-media first-login qualification is in progress. [Dev42 qualification](https://github.com/levkev/FluffyOS/issues/128)
+The staged image passed SHA-256, media integrity and sanitization checks. Its signed EFI files and kernel match the pinned Kubuntu base. Checks also covered all nine package inputs, six source files and archived notices for all 2,302 Debian packages. The ten bundled Snap payloads and their digests match dev41.
+
+The image contains the first-run setup and the updated read-only encrypted recovery guide. The exact ISO completed a normal offline ext4 installation to a blank 40 GiB VirtIO disk under QEMU WHPX. With the optical drive empty, the first sign-in reached Fluffy Neon on Wayland and opened branded Plasma Welcome automatically. Its Fluffy Hub action opened setup. The disconnected guest reported optional downloads as deferred, and Tab and Space opened the offline guide. After skipping setup, reopening Hub from the dock kept the prompt dismissed and Tools still offered Desktop setup. All nine installed packages passed `dpkg --audit` and `apt-get check`. [Dev42 qualification](https://github.com/levkev/FluffyOS/issues/128)
+
+Physical boot, native performance and signed-in Steam remain open. The ISO is for internal review. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
 
 ## Dev41
 
