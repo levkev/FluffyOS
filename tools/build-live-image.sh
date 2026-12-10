@@ -12,9 +12,9 @@ die() {
 [[ $(dpkg --print-architecture) == amd64 ]] || die "An amd64 Debian-family build host is required"
 
 build_image() {
-    local repo base packages output stage iso squash root audit identity name version arch
+    local repo base packages output iso squash root audit identity name version arch
     local expected actual file package_version="" installer_version chooser_version path hash
-    local -a debs=() install_paths=() mounted=()
+    local -a debs=() install_paths=()
     local -A wanted=() seen=()
     repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
     base=$(realpath -e -- "$1")
@@ -77,7 +77,6 @@ build_image() {
         exit "$result"
     }
     trap cleanup EXIT
-    # The EXIT trap needs these locals while the function is still active.
     trap 'exit 130' INT
     trap 'exit 143' TERM
     iso=$stage/iso
@@ -216,4 +215,7 @@ if [[ ${FLUFFYOS_IMAGE_NAMESPACE:-} != 1 ]]; then
     exec unshare --mount --net --propagation private -- \
         env FLUFFYOS_IMAGE_NAMESPACE=1 bash "${shell_options[@]}" "$0" "$@"
 fi
+# The EXIT trap can run after Bash has unwound build_image's local variables.
+declare -a mounted=()
+stage=''
 build_image "$@"
