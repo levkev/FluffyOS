@@ -1,5 +1,23 @@
 # FluffyOS internal review builds
 
+## Dev46
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev46-amd64.iso` |
+| SHA-256 | `600a2cac2db41c391f12f641fc0099d978a84579d9dea29cdc38cda2ee2b2ac5` |
+| Image recipe checkout | `338f307423f36f6bf1b53a3085ba4f4c9817a22b` |
+| FluffyOS package checkout | `59c3d8110908ac3c66174bb92102fb5b33016f2e` |
+| FluffyOS components | Nine unchanged `0.1.0~dev45` packages |
+
+The builder disables Calamares’s fallback overwrite so the installed EFI system partition keeps Ubuntu’s signed shim. The writer failure regression verified the generated setting and confirmed that a failed write cleans up the output. The exact ISO passed its SHA-256 and media MD5 checks. Its live EFI files, kernel and GRUB menu match the verified inputs. The 42 package digests, filesystem manifest, package inventory, license index and Snap payload digests match dev45. [Fallback issue](https://github.com/levkev/FluffyOS/issues/147), [installer change](https://github.com/levkev/FluffyOS/pull/148)
+
+The exact dev46 ISO completed a guided offline ext4 install to a blank 40 GiB VirtIO disk under QEMU WHPX. With the installation media detached and fresh Microsoft-enrolled OVMF variables, QEMU TCG booted the disk automatically into Fluffy Neon on Wayland. The guest reported Secure Boot and integrity lockdown. The EFI fallback file matched the installed signed shim, and the recreated FluffyOS entry for that shim was first in the boot order. The installed system detected the VirtIO graphics module. All nine FluffyOS packages were present, the four Calamares packages and live chooser were absent, and the package audits passed.
+
+A separate QEMU TCG live boot reached the Wayland desktop through Safe Graphics. The guest reported Secure Boot enabled and the kernel command line contained nomodeset.
+
+Dev46 is for internal review. Physical hardware qualification, native workload measurements and the signed-in Steam Proton flow remain open. [Hardware qualification](https://github.com/levkev/FluffyOS/issues/55), [performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
+
 ## Dev45
 
 | Item | Value |
