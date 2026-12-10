@@ -1,5 +1,28 @@
 # FluffyOS internal review builds
 
+## Dev40
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev40-amd64.iso` |
+| SHA-256 | `476b4cbd759e398b22073875a1704fb7e321bedc76ce428f7bb638acbce23ada` |
+| Build checkout | `bada6e72c7b461e63a147c27a939e09585169344` |
+| Base | Kubuntu 26.04.1 LTS, Resolute, amd64 |
+| Kernel in media | Linux 7.0.0-30-generic |
+| Inventory | 2,302 installed Debian packages and 10 distinct bundled Snap payload hashes |
+
+The local bundle contains the exact ISO, nine FluffyOS packages, build inputs, filesystem and package inventories, corresponding source and verification evidence. The ISO passed SHA-256, media integrity and sanitization checks. The kernel and signed EFI files match the pinned Kubuntu base. All staged package and source hashes were checked. [Image qualification](https://github.com/levkev/FluffyOS/issues/110)
+
+The exact ISO booted through the safe graphics entry with Secure Boot enabled under QEMU TCG. The live console reported integrity lockdown and `nomodeset`.
+
+The normal offline install on an empty 40 GiB VirtIO disk created a FAT32 EFI partition and an ext4 system partition. A cold boot with no media in the optical drive reached Fluffy Neon on Wayland. All nine dev40 packages were present and the package audit returned no findings. All six Hub routes rendered on Wayland, and the unsupported route exited with status 1.
+
+All 17 package tests passed. The isolated signed APT repository upgraded all nine dev39 packages to dev40, verified both release signatures, refreshed the index twice and rejected an unrelated signing key. [Signed repository](signed-repository.md)
+
+The offline guide supports Tab through its search results, Enter or Space to open the selected article, and focus restoration on return. At 800 × 600, the view scrolled to reveal the focused result. Orca sent the expected control names to Speech Dispatcher. The installed guest produced a nonzero PCM capture through emulated HDA during the keyboard and Orca checks. Spoken-word intelligibility and physical audio remain unverified. [Keyboard fix](https://github.com/levkev/FluffyOS/pull/109), [screen-reader qualification](https://github.com/levkev/FluffyOS/issues/107)
+
+Physical boot, native performance, signed-in Steam and public distribution decisions remain open. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
+
 ## Dev39
 
 | Item | Value |
