@@ -11,6 +11,8 @@
 
 The internal handoff includes the exact input hashes, media manifest, Debian source package names and versions, copyright file paths and Snap hashes. Regenerate the inventory in a disposable build VM after verifying the image checksum.
 
+The handoff's `corresponding-source` directory contains the dev34 Git source archive and the pinned Ubuntu source packages for Calamares and the live chooser. The Git archive includes the patches and build helpers. The Ubuntu archives were verified against the SHA-256 digests in their source descriptors. Their descriptor hashes match the image build helpers. The directory includes its own `SHA256SUMS` file.
+
 ```sh
 sudo bash tools/collect-image-inventory.sh FluffyOS-0.1.0-dev34-amd64.iso dev34-inventory
 ```
