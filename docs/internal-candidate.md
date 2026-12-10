@@ -15,6 +15,8 @@ The local bundle contains the exact ISO, nine FluffyOS packages, build inputs, f
 
 The exact ISO booted through the safe graphics entry with Secure Boot enabled under QEMU TCG. The live console reported integrity lockdown and `nomodeset`.
 
+In a separate QEMU boot of the same ISO, one-time GRUB arguments disabled DRM and the firmware framebuffer. Plymouth waited for a renderer, then automatically showed the text splash on tty1 in its boot trace. The live initramfs resolved `text.plymouth` to the FluffyOS theme. Readability on a physical display and interaction with disk-unlock prompts remain open. [Text fallback qualification](https://github.com/levkev/FluffyOS/issues/112)
+
 The normal offline install on an empty 40 GiB VirtIO disk created a FAT32 EFI partition and an ext4 system partition. A cold boot with no media in the optical drive reached Fluffy Neon on Wayland. All nine dev40 packages were present and the package audit returned no findings. All six Hub routes rendered on Wayland, and the unsupported route exited with status 1.
 
 All 17 package tests passed. The isolated signed APT repository upgraded all nine dev39 packages to dev40, verified both release signatures, refreshed the index twice and rejected an unrelated signing key. [Signed repository](signed-repository.md)
