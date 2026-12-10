@@ -94,10 +94,12 @@ Dev37 keeps the card stack visible when a side dock shrinks the desktop work are
 
 Dev38 restores the original card positions on dock Undo and preserves subsequent manual moves. The nine dev37 packages upgraded through the signed test repository. The i386 Vulkan probe opened Mesa llvmpipe and completed a queue submission in the test VM. [Internal candidate](internal-candidate.md#dev38), [Vulkan test](https://github.com/levkev/FluffyOS/pull/101)
 
+Dev39 applies the Files, browser and Fluffy Hub pins to new docks and reads back Steam when installed. The signed dev38-to-dev39 upgrade passed with all nine packages. A separate desktop upgrade preserved the custom pin list. [Internal candidate](internal-candidate.md#dev39), [dock fix](https://github.com/levkev/FluffyOS/pull/105)
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | 3 | Personalisation, accessibility and daily use | The combined profile, Studio dock and dock Undo tests passed in the VM. |
-| 4 | Bootable live image, installer and recovery | Dev38 passed the offline install and disk-only cold boot. Physical boot and device coverage remain open. |
-| 5 | Release candidate, licensing, coverage and handoff | Dev38 staged for internal review. Native workload measurements and distribution rights remain open. |
+| 4 | Bootable live image, installer and recovery | Dev39 passed the offline install and disk-only cold boot. Physical boot and device coverage remain open. |
+| 5 | Release candidate, licensing, coverage and handoff | Dev39 staged for internal review. Native workload measurements and distribution rights remain open. |

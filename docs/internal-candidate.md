@@ -1,5 +1,28 @@
 # FluffyOS internal review builds
 
+## Dev39
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev39-amd64.iso` |
+| SHA-256 | `6004754138808d75ee03aef40e69b29d4e5ee007d9313ce4626027e0587dee6e` |
+| Build checkout | `ea822a0d4c301fa6cdb82946d9aca95b9e8b786a` |
+| Base | Kubuntu 26.04.1 LTS, Resolute, amd64 |
+| Kernel in media | Linux 7.0.0-30-generic |
+| Inventory | 2,302 installed Debian packages and 10 distinct bundled Snap payload hashes |
+
+The local review bundle contains the exact ISO, build inputs, the nine FluffyOS packages, filesystem manifest, Debian and Snap inventories, corresponding source and verification evidence. The image passed its SHA-256 and every media checksum, retained the signed Kubuntu EFI and kernel files byte-for-byte, and passed the sanitization check. [Image qualification](https://github.com/levkev/FluffyOS/issues/104)
+
+All 17 package tests passed. A fresh account showed Files, Firefox and Fluffy Hub in the dock, and opened the Hub from its pin. Creating a dock in a separate guest with native Steam installed added its launcher. An existing custom pin list and its dock ID survived the dev38-to-dev39 upgrade. [Default dock fix](https://github.com/levkev/FluffyOS/pull/105)
+
+The exact ISO reached the live desktop in QEMU under Secure Boot with integrity lockdown. Its separate safe graphics boot entered Plasma with `nomodeset`.
+
+The normal offline installer created a FAT32 EFI partition and an ext4 system partition on a blank 40 GiB VirtIO disk. A cold boot with the ISO detached reached the branded sign-in and Fluffy Neon on Wayland. The installed system kept the intended dock pins and all nine dev39 packages, and `dpkg --audit` returned no findings. Fluffy Hub opened from the dock, all six routes rendered on Wayland, and an unsupported route exited with status 1.
+
+The isolated signed APT repository upgraded all nine dev38 packages to dev39, verified both release signatures, refreshed the index twice and rejected access using an unrelated signing key. [Signed repository](signed-repository.md)
+
+Physical boot, native performance, signed-in Steam and public distribution decisions remain open. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
+
 ## Dev38
 
 | Item | Value |
