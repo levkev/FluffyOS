@@ -1,5 +1,20 @@
 # FluffyOS internal review builds
 
+## Dev41
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev41-amd64.iso` |
+| SHA-256 | `42710bb871951db93c179dd70bf996d087c73ed7d35ec57748def8ceec58ac64` |
+| Build checkout | `87fe77f3cffbe0d4bb68294d9cf4866dc0e2ea7f` |
+| Base and kernel | Kubuntu 26.04.1 LTS, amd64, Linux 7.0.0-30-generic |
+
+The internal bundle passed image integrity and sanitization checks. The EFI components and kernel match the pinned Kubuntu base. The live initramfs and squashfs contain the same revised Plymouth configuration. The bundle contains nine verified package inputs, six verified source files, 2,302 indexed Debian notices and ten distinct Snap payload hashes. The Snap paths and hashes match dev40, so the same per-payload license review applies.
+
+All 17 package tests and the Debian license collector regression passed. The signed dev40-to-dev41 APT upgrade verified both signatures, upgraded all nine packages and rejected an unrelated signing key.
+
+The exact dev41 ISO reached Calamares in the offline Secure Boot VM. The installer presented the guided ext4 and LUKS2 layout for its empty virtual disk and started installation. Disk-only unlock and live recovery checks for this image are in progress. [Dev41 qualification](https://github.com/levkev/FluffyOS/issues/122)
+
 ## Dev40
 
 | Item | Value |
