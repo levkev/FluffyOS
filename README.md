@@ -6,6 +6,8 @@ See the [master specification](docs/FluffyOS_Master_Prompt.txt), [project progre
 
 See the [package upgrade verification guide](docs/package-upgrades.md) for saved-state ownership and how to test a local update with a customised profile.
 
+Plasma Welcome opens the Fluffy Hub setup from its FluffyOS page. In the Hub, choose **Continue setup** on Home or **Desktop setup** in Tools. Setup lets you preview appearance, check network and launcher state, and open native settings and offline recovery. Choose **Done** or **Skip setup** to dismiss the Home guidance.
+
 ## Build the Fluffy Hub foundation probe
 
 Use a disposable Kubuntu 26.04 VM. Install the development packages in that guest and run these commands from the checkout.

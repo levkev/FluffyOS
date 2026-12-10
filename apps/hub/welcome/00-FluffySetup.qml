@@ -1,11 +1,15 @@
 import QtQuick
-import org.kde.plasma.welcome
+import QtQuick.Controls as Controls
+import org.kde.plasma.welcome as Welcome
 
-GenericPage {
+Welcome.Page {
     heading: "FluffyOS"
+    description: ""
 
-    ApplicationIcon {
+    Controls.Button {
         anchors.centerIn: parent
-        application: "org.fluffyos.Setup"
+        text: "Fluffy Hub"
+        icon.name: "org.fluffyos.Hub"
+        onClicked: Welcome.Utils.runCommand("fluffy-hub --page setup")
     }
 }

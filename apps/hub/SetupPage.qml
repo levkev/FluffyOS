@@ -30,7 +30,7 @@ ColumnLayout {
         case "full":
             return qsTr("NetworkManager reports internet access.");
         case "none":
-            return qsTr("Offline. Download Steam, Heroic and optional tools when you reconnect.");
+            return qsTr("Offline. Optional downloads can wait until you reconnect.");
         case "limited":
         case "portal":
             return qsTr("The connection has limited access. Connect to the internet before downloading.");

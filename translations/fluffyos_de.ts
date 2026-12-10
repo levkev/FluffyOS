@@ -2174,8 +2174,8 @@ Anzeigeplattform: %5
             <translation>NetworkManager meldet Internetzugang.</translation>
         </message>
         <message>
-            <source>Offline. Download Steam, Heroic and optional tools when you reconnect.</source>
-            <translation>Offline. Lade Steam, Heroic und optionale Werkzeuge herunter, sobald du wieder online bist.</translation>
+            <source>Offline. Optional downloads can wait until you reconnect.</source>
+            <translation>Offline. Optionale Downloads können warten, bis du wieder online bist.</translation>
         </message>
         <message>
             <source>The connection has limited access. Connect to the internet before downloading.</source>
