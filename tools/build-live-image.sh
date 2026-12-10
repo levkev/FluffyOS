@@ -13,7 +13,7 @@ die() {
 
 build_image() {
     local repo base packages output iso squash root audit identity name version arch
-    local expected actual file package_version="" installer_version chooser_version path hash
+    local expected actual file package_version="" installer_version chooser_version workspace_version path hash
     local -a debs=() install_paths=()
     local -A wanted=() seen=()
     repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -46,6 +46,11 @@ build_image() {
     wanted[kubuntu-installer-prompt]=$chooser_version+fluffyos1
     wanted[plasma-welcome]=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["plasma-welcome"])' \
         "$repo/config/base-manifest.json")
+    workspace_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["plasma-workspace"])' \
+        "$repo/config/base-manifest.json")
+    while IFS= read -r name; do
+        wanted[$name]=$workspace_version
+    done < "$repo/config/live/plasma-workspace-runtime.txt"
     shopt -s nullglob
     debs=("$packages"/*.deb)
     [[ ${#debs[@]} == "${#wanted[@]}" ]] || die "Expected exactly ${#wanted[@]} .deb inputs"

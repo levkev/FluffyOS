@@ -1,0 +1,12 @@
+libbatterycontrol6
+libkfontinst6
+libkfontinstui6
+libklipper6
+libklookandfeel6
+libkmpris6
+libkworkspace6-6
+libnotificationmanager1
+libtaskmanager6
+plasma-session-wayland
+plasma-workspace
+plasma-workspace-data
