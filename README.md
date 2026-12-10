@@ -72,6 +72,8 @@ The **Help** tab contains a searchable offline guide and desktop recovery steps.
 
 See the [live-image build and verification guide](docs/live-image.md).
 
+The [offline recovery guide](docs/recovery.md) covers desktop and boot problems, file backup from the live session, and interrupted updates.
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

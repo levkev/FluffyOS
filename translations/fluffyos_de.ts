@@ -1439,6 +1439,30 @@ If the Hub is hard to read, open KDE System Settings through KRunner and choose 
 Wenn Fluffy Hub schwer lesbar ist, öffnen Sie die KDE-Systemeinstellungen über KRunner und wählen Sie unter „Farben &amp; Designs“ ein gut lesbares Farbschema. Ein störendes Miniprogramm können Sie im Plasma-Bearbeitungsmodus verschieben. Ein globales Design mit zurückgesetztem Layout ersetzt die aktuelle Anordnung der Kontrollleisten und Miniprogramme. Nutzen Sie deshalb zuerst die einzelnen Wiederherstellungsfunktionen.</translation>
         </message>
         <message>
+            <source>Recover from a boot problem</source>
+            <translation>Ein Startproblem beheben</translation>
+        </message>
+        <message>
+            <source>If a kernel update causes a boot problem, reveal the GRUB menu at startup and choose the previous installed kernel under Advanced options. Keep the working kernel while you investigate.
+
+If you cannot start the installed system, boot the FluffyOS media and choose Try FluffyOS. The offline guide at /usr/share/fluffyos/recovery.md explains how to mount the installed ext4 partition read-only, inspect the package log and copy files to another drive.</source>
+            <translation>Wenn ein Kernel-Update Startprobleme verursacht, öffnen Sie beim Start das GRUB-Menü und wählen Sie unter „Erweiterte Optionen“ den zuvor installierten Kernel. Behalten Sie den funktionierenden Kernel bei, während Sie das Problem untersuchen.
+
+Wenn das installierte System nicht startet, starten Sie vom FluffyOS-Medium und wählen Sie „FluffyOS ausprobieren“. Die Offline-Anleitung unter /usr/share/fluffyos/recovery.md erklärt, wie Sie die installierte ext4-Partition schreibgeschützt einhängen, das Paketprotokoll lesen und Dateien auf ein anderes Laufwerk kopieren.</translation>
+        </message>
+        <message>
+            <source>Recover an interrupted package update</source>
+            <translation>Ein unterbrochenes Paket-Update fortsetzen</translation>
+        </message>
+        <message>
+            <source>If Discover or automatic updates are running, wait for them to finish before retrying. Keep the package-manager lock files in place. If a source is unavailable, retry when it returns.
+
+Check available storage before resuming. The offline guide at /usr/share/fluffyos/recovery.md lists the checks and commands for completing pending package configuration.</source>
+            <translation>Wenn Discover oder automatische Updates gerade laufen, warten Sie, bis der Vorgang abgeschlossen ist. Lassen Sie die Sperrdateien der Paketverwaltung bestehen. Ist eine Paketquelle nicht erreichbar, versuchen Sie es erneut, sobald sie wieder verfügbar ist.
+
+Prüfen Sie vor dem Fortsetzen den freien Speicherplatz. Die Offline-Anleitung unter /usr/share/fluffyos/recovery.md nennt die Prüfschritte und Befehle, mit denen Sie eine ausstehende Paketkonfiguration abschließen können.</translation>
+        </message>
+        <message>
             <source>FluffyOS support report
 FluffyOS version: %1
 Base system: %2

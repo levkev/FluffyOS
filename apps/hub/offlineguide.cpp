@@ -51,6 +51,12 @@ OfflineGuide::OfflineGuide(const QString &displayPlatform, QObject *parent)
     topic(tr("Restore a usable desktop"),
           tr("If an imported profile is hard to use, open Personalise, choose Appearance profiles and use Restore previous profile. An unconfirmed dock move reverts automatically while Fluffy Hub is running.\n\n"
              "If the Hub is hard to read, open KDE System Settings through KRunner and choose a readable colour scheme under Colours & Themes. If a widget is in the way, use Plasma Edit Mode to move it. Applying a global theme with a layout reset replaces the active panel and widget arrangement, so use the individual recovery controls first."));
+    topic(tr("Recover from a boot problem"),
+          tr("If a kernel update causes a boot problem, reveal the GRUB menu at startup and choose the previous installed kernel under Advanced options. Keep the working kernel while you investigate.\n\n"
+             "If you cannot start the installed system, boot the FluffyOS media and choose Try FluffyOS. The offline guide at /usr/share/fluffyos/recovery.md explains how to mount the installed ext4 partition read-only, inspect the package log and copy files to another drive."));
+    topic(tr("Recover an interrupted package update"),
+          tr("If Discover or automatic updates are running, wait for them to finish before retrying. Keep the package-manager lock files in place. If a source is unavailable, retry when it returns.\n\n"
+             "Check available storage before resuming. The offline guide at /usr/share/fluffyos/recovery.md lists the checks and commands for completing pending package configuration."));
     m_report = tr("FluffyOS support report\nFluffyOS version: %1\nBase system: %2\nArchitecture: %3\nQt version: %4\nDisplay platform: %5\n")
         .arg(QCoreApplication::applicationVersion(), QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(),
              QString::fromLatin1(qVersion()), displayPlatform);

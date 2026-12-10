@@ -38,6 +38,19 @@ private slots:
         QCOMPARE(report.readAll(), guide.report().toUtf8());
         QVERIFY(guide.report().contains(QStringLiteral("Display platform: wayland")));
     }
+
+    void findsOfflineRecoveryInstructions()
+    {
+        OfflineGuide guide(QStringLiteral("wayland"));
+        for (const auto &query : {QStringLiteral("boot kernel ext4"),
+                                  QStringLiteral("interrupted lock package")}) {
+            const auto matches = guide.search(query);
+            QCOMPARE(matches.size(), 1);
+            const auto topic = matches.first().toMap();
+            QVERIFY(topic.value(QStringLiteral("body")).toString().contains(
+                QStringLiteral("/usr/share/fluffyos/recovery.md")));
+        }
+    }
 };
 
 QTEST_GUILESS_MAIN(OfflineGuideTest)
