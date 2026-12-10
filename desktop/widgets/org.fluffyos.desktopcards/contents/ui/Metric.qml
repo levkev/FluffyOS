@@ -8,9 +8,10 @@ ColumnLayout {
     id: metric
     required property string title
     property var percent
+    property bool paused: false
     property color accent: Kirigami.Theme.highlightColor
     property color textColor: Kirigami.Theme.textColor
-    readonly property bool available: typeof percent === "number"
+    readonly property bool available: !paused && typeof percent === "number"
 
     spacing: Kirigami.Units.smallSpacing
 
@@ -56,7 +57,7 @@ ColumnLayout {
             color: metric.textColor
             text: metric.available ? qsTr("%1%").arg(Math.round(metric.percent)) : "\u2014"
             Accessible.name: metric.available ? qsTr("%1: %2").arg(metric.title).arg(text)
-                : qsTr("%1 unavailable").arg(metric.title)
+                : metric.paused ? qsTr("%1 updates paused").arg(metric.title) : qsTr("%1 unavailable").arg(metric.title)
         }
     }
 

@@ -1238,6 +1238,10 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <source>%1 unavailable</source>
             <translation>%1 nicht verfügbar</translation>
         </message>
+        <message>
+            <source>%1 updates paused</source>
+            <translation>Aktualisierung von %1 pausiert</translation>
+        </message>
     </context>
     <context>
         <name>MotionEditor</name>
@@ -2089,6 +2093,10 @@ Anzeigeplattform: %5
         <message>
             <source>System-wide CPU, updated about every 2 s. RAM is used out of total physical memory. GPU unavailable.</source>
             <translation>CPU-Auslastung des gesamten Systems, etwa alle 2 Sekunden aktualisiert. RAM zeigt den belegten Anteil am physischen Speicher. GPU-Daten sind nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>CPU and RAM updates paused during Gaming Mode. GPU unavailable.</source>
+            <translation>CPU- und RAM-Aktualisierung im Gaming-Modus pausiert. GPU-Daten sind nicht verfügbar.</translation>
         </message>
         <message>
             <source>System Monitor</source>

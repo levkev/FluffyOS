@@ -14,6 +14,8 @@ PlasmoidItem {
     readonly property bool showSystem: String(Plasmoid.configuration.showSystem) !== "false"
     readonly property bool showGames: String(Plasmoid.configuration.showGames) !== "false"
     readonly property bool showHelp: String(Plasmoid.configuration.showHelp) !== "false"
+    readonly property bool metricsPaused: gamingClient.state.effective === true
+    readonly property bool sampleMetrics: visible && !layoutHidden && showSystem && !metricsPaused
     readonly property var cardOrder: {
         const defaults = ["system", "games", "help"];
         const stored = (Plasmoid.configuration.order || "").split(",");
@@ -25,6 +27,7 @@ PlasmoidItem {
     implicitHeight: cards.implicitHeight
 
     DesktopServices { id: services }
+    GamingClient { id: gamingClient }
     AppearanceSettings { id: settings }
     DensityMetrics {
         id: metrics
@@ -33,13 +36,13 @@ PlasmoidItem {
 
     PercentSensor {
         id: cpu
-        enabled: root.visible && !root.layoutHidden && root.showSystem
+        enabled: root.sampleMetrics
         sensorId: "cpu/all/usage"
     }
 
     PercentSensor {
         id: ram
-        enabled: root.visible && !root.layoutHidden && root.showSystem
+        enabled: root.sampleMetrics
         sensorId: "memory/physical/usedPercent"
     }
 
@@ -110,6 +113,7 @@ PlasmoidItem {
                         textColor: systemSurface.textStyle.foreground
                         accent: settings.effective.primary
                         percent: cpu.reading
+                        paused: root.metricsPaused
                     }
                     Metric {
                         Layout.fillWidth: true
@@ -122,19 +126,22 @@ PlasmoidItem {
                         textColor: systemSurface.textStyle.foreground
                         accent: settings.effective.secondary
                         percent: ram.reading
+                        paused: root.metricsPaused
                     }
                 }
 
                 Controls.Label {
                     Layout.fillWidth: true
                     color: systemSurface.textStyle.foreground
-                    text: qsTr("System-wide CPU, updated about every 2 s. RAM is used out of total physical memory. GPU unavailable.")
+                    text: root.metricsPaused
+                        ? qsTr("CPU and RAM updates paused during Gaming Mode. GPU unavailable.")
+                        : qsTr("System-wide CPU, updated about every 2 s. RAM is used out of total physical memory. GPU unavailable.")
                     wrapMode: Text.WordWrap
                 }
                 GamingModeControl {
                     Layout.fillWidth: true
                     textColor: systemSurface.textStyle.foreground
-                    gaming: GamingClient {}
+                    gaming: gamingClient
                 }
                 Controls.Button {
                     Layout.minimumHeight: metrics.rowHeight
