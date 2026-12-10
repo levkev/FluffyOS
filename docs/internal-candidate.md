@@ -17,9 +17,9 @@ All 17 package tests passed. In a disposable Plasma Wayland session, the System 
 
 An isolated signed APT repository upgraded all nine dev35 packages to dev36 and passed the installed-package and dependency checks. The test verified both release signatures, refreshed the index twice, and rejected the same repository when it was scoped to an unrelated key. [Signed repository](signed-repository.md)
 
-The exact dev35 media reached Fluffy Neon in QEMU with Secure Boot enabled and integrity lockdown active. Its image SHA-256 was `2980be558bc6449313a568a09e0c46efcc8209ced18edfe793d2fc8afe5d0ef4`.
+The exact dev36 media reached the live Fluffy Neon desktop under Secure Boot in QEMU TCG. The console reported Secure Boot enabled and integrity lockdown. A separate QEMU WHPX boot via the safe graphics entry reached the live desktop with `nomodeset` on the kernel command line.
 
-Dev36 completed a normal, offline guided installation in QEMU WHPX on a blank 40 GiB VirtIO disk. The installer created a 300 MiB FAT32 EFI partition and an ext4 system partition. A cold boot with the optical drive empty reached branded sign-in and Fluffy Neon. All nine dev36 packages were installed, Calamares and the live installer prompt were absent, and `dpkg --audit` returned no findings. [Image qualification](https://github.com/levkev/FluffyOS/issues/90)
+Dev36 completed a normal, offline guided installation in QEMU WHPX on a blank 40 GiB VirtIO disk. The installer created a 300 MiB FAT32 EFI partition and an ext4 system partition. A cold boot with the optical drive empty reached branded sign-in and Fluffy Neon. All nine dev36 packages were installed, Calamares and the live installer prompt were absent, and `dpkg --audit` returned no findings. The six Hub routes passed their smoke checks and an unknown route was rejected. [Image qualification](https://github.com/levkev/FluffyOS/issues/90)
 
 The matched QEMU WHPX run used three one-minute samples with KMines open in effective Gaming Mode and both card subscriptions paused. Median guest CPU was 0.32% of one vCPU and median process PSS was 1354.14 MiB. The virtual run covers desktop overhead in this configuration. Native game frame times and power measurements remain open. [Performance baseline](https://github.com/levkev/FluffyOS/pull/85)
 
