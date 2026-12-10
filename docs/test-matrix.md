@@ -5,7 +5,7 @@
 | Base image | Valid signed checksum and boot to graphical installer | Passed |
 | Installed guest | Kubuntu boots from its virtual disk and the session reports Wayland | Passed |
 | Hub foundation | The Qt/Kirigami probe builds and reports its first frame on Wayland | Passed |
-| First-run setup | Open Fluffy Hub from the branded Plasma Welcome page. In a disconnectable VM, check online and offline status, follow Tab to offline Help, preview the Minimal layout and dismiss setup. Reopen Home to check persistence. Repeat with German at 800 × 600 and 125% scale. | [Setup qualification](https://github.com/levkev/FluffyOS/issues/126) |
+| First-run setup | Open Fluffy Hub from the branded Plasma Welcome page. In a disconnectable VM, check online and offline status, follow Tab to offline Help, preview the Minimal layout and dismiss setup. Reopen Home to check persistence. Repeat with German at 800 × 600 and 125% scale. | The packaged dev42 flow passed in the Kubuntu Wayland VM with English and German. Disconnected startup deferred downloads and the offline Help route worked. Additional Drivers opened through native authentication and cancellation left the tool closed. Fresh ISO first-login verification remains pending. [Setup qualification](https://github.com/levkev/FluffyOS/issues/126) |
 | Palette baseline | Palette schema and solid-background contrast checks pass. The generated KDE scheme applies successfully and Dolphin renders the result | Passed |
 | Initial packages | Hub and colour scheme build, install, run and remove on the dev guest | Passed |
 | Plasma panels | Global theme applies the centered dock and top-right floating tray and clock. Read back both containments from the running shell | Passed |
