@@ -31,13 +31,43 @@
     }
   ],
   "source": "Project owner",
-  "redistributionReview": "Pending before inclusion in release packages",
+  "redistributionReview": "Pending before public distribution",
   "productionArtwork": [
     {
       "path": "desktop/wallpapers/FluffyNeonCity/contents/images/1672x941.png",
       "role": "Fluffy Neon default wallpaper",
       "sha256": "aca3a72a60f8bb59fb0ee18de66afa1c57f0871843a7a98d1421446254795e0d",
       "provenance": "docs/design/fluffy-neon-city.md"
+    },
+    {
+      "path": "desktop/wallpapers/FluffyOSPresets/cyber-ice.webp",
+      "role": "Cyber Ice preset wallpaper",
+      "sha256": "8051799be6d1b3700736a0a8d75de21d34185def5a6525a94072963c7059bc9a",
+      "provenance": "docs/design/preset-wallpapers.md"
+    },
+    {
+      "path": "desktop/wallpapers/FluffyOSPresets/sakura-night.webp",
+      "role": "Sakura Night preset wallpaper",
+      "sha256": "db2bdbbdc4bac7e40e415bce0f1c0b0f917d46a902953a920d15b463eab81e39",
+      "provenance": "docs/design/preset-wallpapers.md"
+    },
+    {
+      "path": "desktop/wallpapers/FluffyOSPresets/midnight-stealth.webp",
+      "role": "Midnight Stealth preset wallpaper",
+      "sha256": "1b8db97f9f61332c6d7f9e9906342458c19399c9605e1b263ed5f66f6dfd085c",
+      "provenance": "docs/design/preset-wallpapers.md"
+    },
+    {
+      "path": "config/live/plymouth-watermark.png",
+      "role": "Boot splash watermark",
+      "sha256": "5f298f9041c9baffc64af42eb21590288074ca684c81917052c4ed7daad01bc0",
+      "provenance": "assets/brand/FluffyOS.png"
+    },
+    {
+      "path": "desktop/terminal/fluffyos-compact.ansi",
+      "role": "Packaged compact ANSI wolf and star",
+      "sha256": "6c2450621dd15bda80d5b190e058af042bc29f70e768f292769b7e6901935eac",
+      "provenance": "assets/reference/terminal/fluffyos-ascii.ansi"
     }
   ],
   "missingReferences": [

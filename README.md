@@ -78,6 +78,8 @@ See the [live-image build and verification guide](docs/live-image.md).
 
 The [offline recovery guide](docs/recovery.md) covers desktop and boot problems, file backup from the live session, and interrupted updates.
 
+See the [dev34 internal review build](docs/internal-candidate.md) for its checksum, verification and outstanding qualification.
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.
