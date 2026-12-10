@@ -65,14 +65,28 @@ if [ -n "$mode" ]; then
                 return "present";
             }
             const primaryPanels = panels().filter(panel => panel.screen === desktop.screen);
-            const dock = primaryPanels.some(panel => panel.location === "bottom"
-                && panel.widgets().some(widget => widget.type === "org.kde.plasma.icontasks"));
+            const dockTasks = primaryPanels.filter(panel => panel.location === "bottom")
+                .flatMap(panel => panel.widgets()).find(widget => widget.type === "org.kde.plasma.icontasks");
             const status = primaryPanels.some(panel => {
                 const widgets = panel.widgets().map(widget => widget.type);
                 return panel.location === "top" && widgets.includes("org.kde.plasma.systemtray")
                     && widgets.includes("org.kde.plasma.digitalclock");
             });
-            return dock && status ? "present" : "dock or status panel missing from the primary display";
+            if (!dockTasks || !status) {
+                return "dock or status panel missing from the primary display";
+            }
+            dockTasks.currentConfigGroup = ["General"];
+            const launchers = String(dockTasks.readConfig("launchers", "")).split(",");
+            const steam = ["steam.desktop", "com.valvesoftware.Steam.desktop"].find(id => applicationExists(id));
+            const expected = ["applications:org.kde.dolphin.desktop", "applications:org.fluffyos.Hub.desktop"];
+            if (defaultApplication("browser")) {
+                expected.push("preferred://browser");
+            }
+            if (steam) {
+                expected.push("applications:" + steam);
+            }
+            return expected.every(launcher => launchers.includes(launcher))
+                ? "present" : "default dock pins missing";
         }
         print(checkLayout("'"$mode"'"));
     ')

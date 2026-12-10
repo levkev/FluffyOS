@@ -10,11 +10,16 @@ dock.writeConfig("role", "dock");
 dock.addWidget("org.kde.plasma.kickoff");
 const tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", [
-    "applications:org.fluffyos.Hub.desktop",
-    "applications:org.kde.dolphin.desktop",
-    "applications:systemsettings.desktop"
-]);
+const launchers = ["applications:org.kde.dolphin.desktop"];
+if (defaultApplication("browser")) {
+    launchers.push("preferred://browser");
+}
+const steam = ["steam.desktop", "com.valvesoftware.Steam.desktop"].find(id => applicationExists(id));
+if (steam) {
+    launchers.push("applications:" + steam);
+}
+launchers.push("applications:org.fluffyos.Hub.desktop");
+tasks.writeConfig("launchers", launchers.join(","));
 
 const status = new Panel;
 status.location = "top";
