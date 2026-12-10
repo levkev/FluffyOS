@@ -1,0 +1,31 @@
+--- a/components/containmentlayoutmanager/appletslayout.cpp
++++ b/components/containmentlayoutmanager/appletslayout.cpp
+@@ -23,0 +24 @@
++#include <utility>
+@@ -69,0 +71,6 @@
++        // The screen change can be reported after the work area has already resized.
++        // Keep the first geometry in the coalesced resize, and use it for a screen change only.
++        const QRectF beforeResize = std::exchange(m_geometryBeforePendingResize, QRectF());
++        const QRectF reportedOrigin = std::exchange(m_geometryBeforeResolutionChange, QRectF());
++        const QRectF resolutionOrigin = reportedOrigin.isEmpty() || beforeResize.isEmpty() ? reportedOrigin : beforeResize;
++
+@@ -75 +82 @@
+-                    if (m_geometryBeforeResolutionChange.isEmpty()) {
++                    if (resolutionOrigin.isEmpty()) {
+@@ -78 +85 @@
+-                        m_layoutManager->resetLayoutFromConfig(QRectF(x(), y(), width(), height()), m_geometryBeforeResolutionChange);
++                        m_layoutManager->resetLayoutFromConfig(QRectF(x(), y(), width(), height()), resolutionOrigin);
+@@ -90,3 +97,2 @@
+-            } else if (!m_geometryBeforeResolutionChange.isEmpty()) {
+-                m_layoutManager->layoutGeometryChanged(newGeom, m_geometryBeforeResolutionChange);
+-                m_geometryBeforeResolutionChange = QRectF();
++            } else if (!resolutionOrigin.isEmpty()) {
++                m_layoutManager->layoutGeometryChanged(newGeom, resolutionOrigin);
+@@ -504,0 +511,3 @@
++        if (m_geometryBeforePendingResize.isEmpty() && !oldGeometry.isEmpty()) {
++            m_geometryBeforePendingResize = oldGeometry;
++        }
+--- a/components/containmentlayoutmanager/appletslayout.h
++++ b/components/containmentlayoutmanager/appletslayout.h
+@@ -242,0 +243 @@
++    QRectF m_geometryBeforePendingResize;
