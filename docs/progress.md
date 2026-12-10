@@ -98,10 +98,12 @@ Dev39 applies the Files, browser and Fluffy Hub pins to new docks and reads back
 
 Dev40 makes offline guide search results reachable by Tab. Enter and Space open the selected article, and Back restores focus. The focused result scrolls into view at 800 × 600. [Internal candidate](internal-candidate.md#dev40), [keyboard fix](https://github.com/levkev/FluffyOS/pull/109)
 
+The exact dev41 image completed a guided LUKS2 installation offline. At 800 × 600, the installed system displayed the rejection and retry field separately under Secure Boot. A successful unlock reached Plasma Wayland. A separate live boot recovered a test document byte for byte while keeping the source disk, mapping and filesystem read-only. [Internal candidate](internal-candidate.md#dev41)
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | 3 | Personalisation, accessibility and daily use | The combined profile, Studio dock and dock Undo tests passed in the VM. |
-| 4 | Bootable live image, installer and recovery | Dev40 passed the offline install and disk-only cold boot. Physical boot and device coverage remain open. |
-| 5 | Release candidate, licensing, coverage and handoff | Dev40 staged for internal review. Native workload measurements and distribution rights remain open. |
+| 4 | Bootable live image, installer and recovery | Dev41 passed the offline encrypted install, disk-only cold boot and read-only file recovery. Physical boot and device coverage remain open. |
+| 5 | Release candidate, licensing, coverage and handoff | Dev41 staged for internal review. Native workload measurements and distribution rights remain open. |
