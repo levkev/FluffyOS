@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
     const bool openLibrary = parser.isSet(libraryOption);
     const QString page = openLibrary ? QStringLiteral("games") : parser.value(pageOption);
     const QStringList sections{QStringLiteral("home"), QStringLiteral("games"), QStringLiteral("tools"),
-                               QStringLiteral("settings"), QStringLiteral("help")};
+                               QStringLiteral("settings"), QStringLiteral("help"), QStringLiteral("couch")};
     if (!sections.contains(page)) {
         qCritical().noquote() << "Unknown Hub section:" << page;
         return 1;

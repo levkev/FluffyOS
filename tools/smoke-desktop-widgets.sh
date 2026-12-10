@@ -42,7 +42,7 @@ if [ "${1:-}" = "--default-neon" ]; then
     fi
 fi
 
-for section in home games tools settings help; do
+for section in home games tools settings help couch; do
     QT_QPA_PLATFORM=wayland fluffy-hub --page "$section" --smoke-test
 done
 

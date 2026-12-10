@@ -19,6 +19,9 @@ private slots:
         QCOMPARE(results.first().toMap().value(QStringLiteral("title")).toString(),
                  QStringLiteral("Restore a usable desktop"));
         QVERIFY(!guide.search(QStringLiteral("fluffy-track-game steam")).isEmpty());
+        const auto couch = guide.search(QStringLiteral("couch bluetooth"));
+        QCOMPARE(couch.size(), 1);
+        QCOMPARE(couch.first().toMap().value(QStringLiteral("action")).toString(), QStringLiteral("games"));
         QVERIFY(guide.search(QStringLiteral("unknownqwerty")).isEmpty());
     }
 

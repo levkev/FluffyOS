@@ -33,8 +33,16 @@ Kirigami.ApplicationWindow {
     }
 
     Component.onCompleted: {
-        if (openLibrary)
-            libraryDialog.open()
+        if (initialSection === "couch") {
+            couchDialog.open();
+        } else if (openLibrary) {
+            libraryDialog.open();
+        }
+    }
+
+    CouchDialog {
+        id: couchDialog
+        desktopActions: window.desktopActions
     }
 
     Controls.Dialog {
@@ -117,7 +125,8 @@ Kirigami.ApplicationWindow {
                     choice: window.appearance.effective
                 }
                 Layout.fillWidth: true
-                currentIndex: ["home", "games", "tools", "settings", "help"].indexOf(window.initialSection)
+                currentIndex: ["home", "games", "tools", "settings", "help"]
+                    .indexOf(window.initialSection === "couch" ? "games" : window.initialSection)
 
                 Controls.TabButton { text: qsTr("Home") }
                 Controls.TabButton { text: qsTr("Games") }
@@ -203,6 +212,12 @@ Kirigami.ApplicationWindow {
                     gaming: window.gaming
                 }
 
+                Controls.Button {
+                    text: qsTr("Couch mode")
+                    icon.name: "applications-games"
+                    onClicked: couchDialog.open()
+                }
+
                 Repeater {
                     model: [
                         { title: qsTr("Steam"), route: "steam" },
@@ -276,6 +291,7 @@ Kirigami.ApplicationWindow {
             dockLayout: window.dockLayout
             motion: window.motion
             desktopActions: window.desktopActions
+            onCouchRequested: couchDialog.open()
         }
     }
 

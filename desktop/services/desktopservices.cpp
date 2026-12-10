@@ -144,7 +144,7 @@ void DesktopServices::activate(const QString &action)
     setError({});
     if (action == QStringLiteral("home") || action == QStringLiteral("games")
         || action == QStringLiteral("tools") || action == QStringLiteral("settings")
-        || action == QStringLiteral("help")) {
+        || action == QStringLiteral("help") || action == QStringLiteral("couch")) {
         start(QStringLiteral("fluffy-hub"), {QStringLiteral("--page"), action});
     } else if (action == QStringLiteral("apps")) {
         callSession(QStringLiteral("org.kde.krunner"), QStringLiteral("/App"),
@@ -160,6 +160,12 @@ void DesktopServices::activate(const QString &action)
         start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_colors")});
     } else if (action == QStringLiteral("kde-animations")) {
         start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_animations")});
+    } else if (action == QStringLiteral("kde-bluetooth")) {
+        start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_bluetooth")});
+    } else if (action == QStringLiteral("kde-controller")) {
+        start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_gamecontroller")});
+    } else if (action == QStringLiteral("kde-audio")) {
+        start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_pulseaudio")});
     } else if (action == QStringLiteral("discover")) {
         start(QStringLiteral("plasma-discover"));
     } else if (action == QStringLiteral("library")) {
@@ -168,6 +174,8 @@ void DesktopServices::activate(const QString &action)
         start(QStringLiteral("fluffy-bridge"));
     } else if (action == QStringLiteral("steam")) {
         start(QStringLiteral("steam"));
+    } else if (action == QStringLiteral("steam-big-picture")) {
+        start(QStringLiteral("steam"), {QStringLiteral("steam://open/bigpicture")});
     } else if (const QString id = flatpakId(action); !id.isEmpty()) {
         if (flatpakLauncherInstalled(action)) {
             start(QStringLiteral("flatpak"), {QStringLiteral("run"), id});

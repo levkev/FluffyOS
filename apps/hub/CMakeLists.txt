@@ -16,7 +16,7 @@ set_source_files_properties(../../desktop/services/GamingModeControl.qml PROPERT
 set_source_files_properties(../../desktop/services/GameLibraryView.qml PROPERTIES QT_RESOURCE_ALIAS GameLibraryView.qml)
 qt_add_qml_module(fluffy-hub
     URI FluffyOS.Hub
-    QML_FILES Main.qml HelpPage.qml Personalise.qml AccentGradient.qml DockEditor.qml LayoutEditor.qml MotionEditor.qml ProfileEditor.qml ../../desktop/services/CardSurface.qml
+    QML_FILES Main.qml HelpPage.qml Personalise.qml AccentGradient.qml CouchDialog.qml DockEditor.qml LayoutEditor.qml MotionEditor.qml ProfileEditor.qml ../../desktop/services/CardSurface.qml
         ../../desktop/services/WidgetViewport.qml
         ../../desktop/services/GamingModeControl.qml
         ../../desktop/services/GameLibraryView.qml

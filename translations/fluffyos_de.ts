@@ -599,6 +599,41 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
         </message>
     </context>
     <context>
+        <name>CouchDialog</name>
+        <message>
+            <source>Couch mode</source>
+            <translation>Couch-Modus</translation>
+        </message>
+        <message>
+            <source>Pair a Bluetooth controller</source>
+            <translation>Bluetooth-Controller koppeln</translation>
+        </message>
+        <message>
+            <source>Test a game controller</source>
+            <translation>Gamecontroller testen</translation>
+        </message>
+        <message>
+            <source>Choose an audio device</source>
+            <translation>Audiogerät auswählen</translation>
+        </message>
+        <message>
+            <source>Open Steam Big Picture</source>
+            <translation>Steam Big Picture öffnen</translation>
+        </message>
+        <message>
+            <source>Find Steam in Discover</source>
+            <translation>Steam in Discover suchen</translation>
+        </message>
+        <message>
+            <source>To return to the desktop, open Steam’s Power menu and choose Exit Big Picture Mode. Before sign-in, choose Minimize Steam or Exit Steam.</source>
+            <translation>Öffnen Sie in Steam das Menü „Power“ und wählen Sie „Big-Picture-Modus beenden“, um zum Desktop zurückzukehren. Vor der Anmeldung können Sie „Steam minimieren“ oder „Steam beenden“ wählen.</translation>
+        </message>
+        <message>
+            <source>Install Steam, then reopen Couch mode.</source>
+            <translation>Installieren Sie Steam und öffnen Sie den Couch-Modus erneut.</translation>
+        </message>
+    </context>
+    <context>
         <name>DesktopServices</name>
         <message>
             <source>Local user</source>
@@ -1011,6 +1046,10 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <source>Restore previous layout</source>
             <translation>Vorheriges Layout wiederherstellen</translation>
         </message>
+        <message>
+            <source>Couch mode</source>
+            <translation>Couch-Modus</translation>
+        </message>
     </context>
     <context>
         <name>LibraryClient</name>
@@ -1100,6 +1139,10 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
         <message>
             <source>Gaming and Windows apps</source>
             <translation>Spiele und Windows-Anwendungen</translation>
+        </message>
+        <message>
+            <source>Couch mode</source>
+            <translation>Couch-Modus</translation>
         </message>
         <message>
             <source>Steam</source>
@@ -1327,6 +1370,18 @@ Automatic Gaming mode follows tracked launches. On keeps the FluffyOS GameMode r
             <translation>Die Spielebibliothek findet installierte Desktop-Spiele und Steam-Spiele in bekannten Bibliotheken. Aktualisieren Sie die Ansicht nach der Installation oder Entfernung eines Spiels. Markieren Sie Spiele als Favoriten, um sie schneller zu finden.
 
 Der automatische Spielmodus folgt den erfassten Sitzungen. „Ein“ hält die GameMode-Anfrage von FluffyOS aktiv, „Aus“ beendet sie. Um die Sitzung eines Steam-Spiels zu erfassen, setzen Sie dessen Startoptionen auf fluffy-track-game %command%.</translation>
+        </message>
+        <message>
+            <source>Play from the couch</source>
+            <translation>Vom Sofa aus spielen</translation>
+        </message>
+        <message>
+            <source>Open Couch mode from Games or the desktop game library card. Use the Bluetooth, controller test and audio buttons to prepare your setup. Then open Steam Big Picture on the display you want to use. Steam handles its own sign-in and controller settings.
+
+To return to the desktop, open Steam’s menu, choose Power, then Exit Big Picture Mode. Before signing in, choose Minimize Steam or Exit Steam in the same menu.</source>
+            <translation>Öffnen Sie den Couch-Modus unter „Spiele“ oder über die Spielebibliothek auf dem Desktop. Bereiten Sie Bluetooth, Controller und Audio über die jeweiligen Schaltflächen vor. Öffnen Sie dann Steam Big Picture auf dem gewünschten Bildschirm. Anmeldung und Controller-Einstellungen verwaltet Steam.
+
+Um zum Desktop zurückzukehren, öffnen Sie das Steam-Menü, wählen Sie „Power“ und dann „Big-Picture-Modus beenden“. Vor der Anmeldung können Sie im selben Menü „Steam minimieren“ oder „Steam beenden“ wählen.</translation>
         </message>
         <message>
             <source>Open and recover Windows applications</source>
@@ -1919,6 +1974,10 @@ Anzeigeplattform: %5
         <message>
             <source>Open library</source>
             <translation>Bibliothek öffnen</translation>
+        </message>
+        <message>
+            <source>Couch mode</source>
+            <translation>Couch-Modus</translation>
         </message>
         <message>
             <source>Fluffy Assistant</source>

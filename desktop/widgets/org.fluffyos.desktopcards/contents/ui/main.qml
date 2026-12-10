@@ -151,9 +151,17 @@ PlasmoidItem {
                     compact: true
                     library: LibraryClient {}
                 }
-                Controls.Button {
-                    text: qsTr("Open library")
-                    onClicked: services.activate("library")
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.smallSpacing
+                    Controls.Button {
+                        text: qsTr("Open library")
+                        onClicked: services.activate("library")
+                    }
+                    Controls.Button {
+                        text: qsTr("Couch mode")
+                        onClicked: services.activate("couch")
+                    }
                 }
             }
         }

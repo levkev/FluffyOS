@@ -40,6 +40,9 @@ OfflineGuide::OfflineGuide(const QString &displayPlatform, QObject *parent)
     topic(tr("Gaming mode and installed games"),
           tr("Game Library finds installed desktop games and Steam games in known libraries. Refresh after installing or removing a game. Pin favorites to make them easier to find.\n\n"
              "Automatic Gaming mode follows tracked launches. On keeps the FluffyOS GameMode request active, and Off releases it. For a Steam title, set its launch options to fluffy-track-game %command% to track that game's session."), QStringLiteral("games"));
+    topic(tr("Play from the couch"),
+          tr("Open Couch mode from Games or the desktop game library card. Use the Bluetooth, controller test and audio buttons to prepare your setup. Then open Steam Big Picture on the display you want to use. Steam handles its own sign-in and controller settings.\n\n"
+             "To return to the desktop, open Steam’s menu, choose Power, then Exit Big Picture Mode. Before signing in, choose Minimize Steam or Exit Steam in the same menu."), QStringLiteral("games"));
     topic(tr("Open and recover Windows applications"),
           tr("Open a standalone EXE or MSI in Dolphin or Fluffy Bridge with Bottles installed. Choose Portable application or Installer for an EXE. For installers that need additional files, select the companion files from the same folder.\n\n"
              "If setup is interrupted, open Manage Windows applications in Bridge and resume the job after closing the earlier Windows process. Use Show log for errors. For a Steam, Heroic or Lutris game, open its helpers through the game launcher that owns the installation."), QStringLiteral("bridge"));

@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev25) unstable; urgency=medium
+
+  * Add Couch mode with Steam Big Picture and native setup controls.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 01:13:00 +0000
+
 fluffyos (0.1.0~dev24) unstable; urgency=medium
 
   * Add timed trials for the Classic, Studio and Minimal Plasma layouts.

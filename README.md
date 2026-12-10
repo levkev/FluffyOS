@@ -34,7 +34,7 @@ In the disposable Plasma session, apply Fluffy Neon with its wallpaper, branding
 plasma-apply-lookandfeel -a org.fluffyos.neon --resetLayout
 ```
 
-The desktop widget context menu opens the native Plasma settings for card visibility and order. Use desktop Edit Mode to reposition the widget. In the test session, run `sh tools/smoke-desktop-widgets.sh` after applying the layout to check the navigation, cards and five Hub routes. With the default layout and wallpaper still in place on a screen of at least 1200 × 700, add `--default-neon` to also check the wallpaper, identity widget and native panels.
+The desktop widget context menu opens the native Plasma settings for card visibility and order. Use desktop Edit Mode to reposition the widget. In the test session, run `sh tools/smoke-desktop-widgets.sh` after applying the layout to check the navigation, cards and six Hub routes. With the default layout and wallpaper still in place on a screen of at least 1200 × 700, add `--default-neon` to also check the wallpaper, identity widget and native panels.
 
 In Fluffy Hub, open **Personalise** to preview three accents, gradient direction, card material, tinted opacity and corner radius. The Ocean and Ember palettes leave card settings in place. **Reset palette** and **Reset cards** restore their own defaults in the preview. **Apply** updates the Hub and FluffyOS desktop cards, and **Undo last apply** restores the preceding appearance. Use KDE System Settings for the rest of the desktop.
 

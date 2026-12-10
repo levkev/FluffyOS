@@ -13,6 +13,8 @@ ColumnLayout {
     required property var motion
     required property var desktopActions
 
+    signal couchRequested()
+
     property var appliedChoice: ({})
     property var draft: ({})
     property string editingRevision
@@ -78,6 +80,7 @@ ColumnLayout {
         id: layoutEditor
         appearance: editor.appearance
         profiles: editor.profiles
+        onCouchRequested: editor.couchRequested()
     }
 
     MotionEditor {

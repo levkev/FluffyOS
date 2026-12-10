@@ -46,6 +46,8 @@ The dev23 packages add Cyber Ice, Sakura Night and Midnight Stealth, each with a
 
 The dev24 Hub previews and tries Classic, Studio and Minimal layouts with timed confirmation. Classic aligns the existing launcher and tasks with the original tray and clock along the bottom. Studio shows a native workspace switcher in the compact top bar, and Minimal hides the FluffyOS desktop widgets while keeping their settings. In the VM, Classic timed out and returned the visible tray to the top-right panel. Studio switched between two workspaces and survived logout and login after confirmation. Reopening the Hub after terminating a Minimal trial restored the previous layout. The unrelated left panel and its applet kept their instance IDs.
 
+The dev25 Hub opens Couch mode from Games, the desktop Game Library card and the Desktop layout dialog. In the VM, keyboard navigation reached all setup actions, the Bluetooth panel reported the absent adapter, the Game Controller panel registered a virtual Xbox 360 button press and the Sound panel switched between two virtual outputs. The packaged button opened the signed-out Steam Big Picture interface, where the virtual controller moved menu focus. Steam’s Power menu returned to the Hub. German labels and the return instructions were checked at 800 × 600 and 125% scale with Fluffy High Contrast. With Steam absent from the Hub’s executable search path, the setup action opened Discover. Physical USB and Bluetooth controller qualification and signed-in Steam coverage remain pending.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

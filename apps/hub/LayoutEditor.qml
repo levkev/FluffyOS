@@ -8,6 +8,7 @@ Controls.Dialog {
 
     required property var appearance
     required property var profiles
+    signal couchRequested()
     readonly property string selected: choices.currentValue ?? "fluffy"
     readonly property bool classic: selected === "classic"
     readonly property bool studio: selected === "studio"
@@ -143,6 +144,14 @@ Controls.Dialog {
                     enabled: editor.profiles.canRestoreLayout
                     text: editor.profiles.pending ? qsTr("Revert now") : qsTr("Restore previous layout")
                     onClicked: editor.profiles.restore(editor.appearance.revision)
+                }
+                Controls.Button {
+                    visible: !editor.profiles.pending
+                    text: qsTr("Couch mode")
+                    onClicked: {
+                        editor.close();
+                        editor.couchRequested();
+                    }
                 }
             }
 

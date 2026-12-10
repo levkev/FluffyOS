@@ -9,6 +9,43 @@ class DesktopServicesTest : public QObject
     Q_OBJECT
 
 private slots:
+    void opensCouchWithTheNativeSetupModules()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        qputenv("PATH", directory.path().toUtf8());
+        QFile log(directory.filePath("launch.log"));
+        qputenv("FLUFFY_TEST_LAUNCH_LOG", log.fileName().toUtf8());
+
+        DesktopServices services;
+        services.activate("steam-big-picture");
+        QVERIFY(!services.error().isEmpty());
+        const QStringList executables{QStringLiteral("fluffy-hub"), QStringLiteral("systemsettings"), QStringLiteral("steam")};
+        for (const auto &name : executables) {
+            QFile executable(directory.filePath(name));
+            QVERIFY(executable.open(QIODevice::WriteOnly));
+            QVERIFY(executable.write("#!/bin/sh\nprintf '%s:%s\\n' \"${0##*/}\" \"$*\" >> \"$FLUFFY_TEST_LAUNCH_LOG\"\n") > 0);
+            QVERIFY(executable.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        }
+
+        const QList<QPair<QString, QByteArray>> launches{
+            {QStringLiteral("couch"), "fluffy-hub:--page couch\n"},
+            {QStringLiteral("kde-bluetooth"), "systemsettings:kcm_bluetooth\n"},
+            {QStringLiteral("kde-controller"), "systemsettings:kcm_gamecontroller\n"},
+            {QStringLiteral("kde-audio"), "systemsettings:kcm_pulseaudio\n"},
+            {QStringLiteral("steam-big-picture"), "steam:steam://open/bigpicture\n"}
+        };
+        QByteArray expected;
+        for (const auto &[action, arguments] : launches) {
+            services.activate(action);
+            QVERIFY(services.error().isEmpty());
+            expected.append(arguments);
+            QTRY_COMPARE(log.size(), expected.size());
+        }
+        QVERIFY(log.open(QIODevice::ReadOnly));
+        QCOMPARE(log.readAll(), expected);
+    }
+
     void detectsAndOpensSupportedLaunchers()
     {
         QTemporaryDir directory;

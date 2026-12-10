@@ -30,6 +30,12 @@ Open **Games** in Fluffy Hub, then choose **Refresh launcher status** after inst
 - [Heroic installation options](https://www.heroicgameslauncher.com/downloads)
 - [Bottles installation documentation](https://docs.usebottles.com/getting-started/installation)
 
+## Play from the couch
+
+Open **Couch mode** from Games in Fluffy Hub, the desktop Game Library card or the Desktop layout dialog. Open **Pair a Bluetooth controller**, **Test a game controller** or **Choose an audio device** to prepare your setup in KDE System Settings. Then choose **Open Steam Big Picture**. Use Tab or the arrow keys to move between the setup actions in the Hub.
+
+Steam handles sign-in, Steam Input and the controller interface. In Steam’s Power menu, choose **Exit Big Picture Mode** to return to the desktop. While signed out, use **Minimize Steam** or **Exit Steam**. [Steam Big Picture support](https://help.steampowered.com/en/faqs/view/3725-76D3-3F31-FB63)
+
 ## Track a game session
 
 Fluffy Hub’s **Games** tab and the Plasma System card share the same Gaming mode selector. **Auto** is the default and follows game sessions started through `fluffy-track-game`. **On** holds the FluffyOS request even with no game running. **Off** releases that request and keeps tracking sessions. Games and other apps may have their own GameMode requests.
