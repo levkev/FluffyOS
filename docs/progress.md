@@ -70,6 +70,8 @@ The live-image recipe layers all nine FluffyOS packages onto the verified Kubunt
 
 The dev31 image with SHA-256 `c287f87c11ee717000f333adc816f14bd4b2de4c85bbecb82e2fad72a21462a1` passed the media checksum and sanitization checks. Its UEFI live boot in QEMU 11.1.4 showed the FluffyOS GRUB options, launched Fluffy Neon and the Hub in Plasma Wayland, and opened the branded Calamares welcome page. The initial offline installer probe completed a guided ext4 installation in a 40 GiB VirtIO disk after a slideshow adjustment in the live overlay. With the ISO detached, the VM booted into Fluffy Neon with all nine packages, a machine ID and the upstream signed APT sources. Calamares and the Kubuntu installer prompt had been removed from the installed system.
 
+The partition contrast build uses four matching packages from Ubuntu Calamares 3.3.14 with a palette patch. Its ISO SHA-256 is `2389b1891d0f73ebe60ea260535d303e392b3a29e542de9c9ae852622204ba6a`. In the Secure Boot guest, the partition and summary screens showed the blank 40 GiB target and the proposed FAT32 EFI and ext4 system partitions with readable names, sizes and filesystem labels.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

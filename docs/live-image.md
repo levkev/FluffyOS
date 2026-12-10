@@ -4,15 +4,18 @@ Use an amd64 Kubuntu 26.04 build VM with at least 20 GiB free on a Linux filesys
 
 1. Download the Kubuntu image in [the base manifest](../config/base-manifest.json). Verify the Kubuntu release checksum manifest signature with the listed signer fingerprint and confirm the ISO checksum. The builder also rejects an ISO whose SHA-256 differs from the pinned value.
 2. [Build the matching FluffyOS Debian packages](../README.md#build-local-debian-packages). Put the nine component packages from one build into an empty directory.
-3. Add the pinned dependencies from the configured Kubuntu APT repositories. Run the following from the repository root. Replace the three paths with the paths to your build inputs and output.
+3. Enable the official Kubuntu APT source entries in the disposable build VM. Fetch the pinned Calamares source into a build directory with `apt-get source --download-only calamares=3.3.14-0ubuntu25`. From that directory, install its build dependencies with `sudo apt-get build-dep ./calamares_3.3.14-0ubuntu25.dsc`. The FluffyOS helper verifies the source descriptor, applies a palette fix to the installer partition legend and stages the four matching Calamares runtime packages.
+4. Add the pinned runtime dependencies from the configured Kubuntu APT repositories. Run the following from the repository root. Set the paths to your build inputs and output.
 
 ```sh
 sudo apt update
 sudo apt install xorriso squashfs-tools
 checkout=$PWD
 packages=/path/to/deb-inputs
+installer_source=/path/to/calamares_3.3.14-0ubuntu25.dsc
 base=/path/to/kubuntu-26.04.1-desktop-amd64.iso
 output=/path/to/FluffyOS-development-amd64.iso
+bash tools/build-live-installer.sh "$installer_source" "$packages"
 (cd "$packages" && xargs -r apt-get download < "$checkout/config/live-dependencies.txt")
 sudo bash tools/build-live-image.sh "$base" "$packages" "$output"
 ```

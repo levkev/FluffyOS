@@ -1,0 +1,17 @@
+Description: Use the widget palette for partition labels
+ The installed partition labels and sizes share the palette's Window
+ background. Draw both with WindowText so the legend remains readable
+ with light and dark installer themes.
+Forwarded: no
+
+--- a/src/modules/partition/gui/PartitionLabelsView.cpp
++++ b/src/modules/partition/gui/PartitionLabelsView.cpp
+@@ -363 +363,2 @@
+-    painter->setPen( Qt::black );
++    painter->save();
++    painter->setPen( palette().color( QPalette::WindowText ) );
+@@ -372 +372,0 @@
+-        painter->setPen( Qt::gray );
+@@ -385 +385 @@
+-    painter->setPen( Qt::black );
++    painter->restore();
