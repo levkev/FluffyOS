@@ -10,6 +10,7 @@
 #include <QRegularExpression>
 #include <QStringList>
 #include <QUrl>
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -17,6 +18,10 @@ namespace
 const QString dock = QStringLiteral("dock");
 const QString widgets = QStringLiteral("widgets");
 const QString wallpaper = QStringLiteral("wallpaper");
+const QString artwork = QStringLiteral("artwork");
+const QString wallpaperDirectory = QStringLiteral("file:///usr/share/wallpapers/FluffyOSPresets/");
+const QStringList wallpaperIds{QStringLiteral("cyber-ice"), QStringLiteral("sakura-night"),
+                               QStringLiteral("midnight-stealth")};
 const QString motion = QStringLiteral("motion");
 const QString focal = QStringLiteral("org.fluffyos.focalimage");
 const QString id = QStringLiteral("id");
@@ -81,13 +86,22 @@ bool NativeProfileSettings::validPortable(const QJsonObject &groups)
         const auto group = entry.key();
         const auto values = entry.value().toObject();
         const bool valid = (group == dock && validDock(values)) || (group == widgets && validWidgets(values))
-            || (group == wallpaper && values.size() == 2 && validFocus(values))
+            || (group == wallpaper && validFocus(values)
+                && (values.size() == 2 || (values.size() == 3 && wallpaperIds.contains(values.value(artwork).toString()))))
             || (group == motion && values.size() == 1 && duration(values.value(factor)));
         if (!valid) {
             return false;
         }
     }
     return !groups.isEmpty();
+}
+
+QString NativeProfileSettings::bundledWallpaperUrl(const QString &identifier)
+{
+    if (identifier.isEmpty()) {
+        return QStringLiteral("file:///usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png");
+    }
+    return wallpaperIds.contains(identifier) ? wallpaperDirectory + identifier + QStringLiteral(".webp") : QString();
 }
 
 bool NativeProfileSettings::validSnapshot(const QJsonObject &groups)
@@ -153,8 +167,18 @@ QJsonObject NativeProfileSettings::portable(const QJsonObject &snapshot) const
         auto values = entry.value().toObject();
         values.remove(id);
         if (entry.key() == wallpaper) {
-            if (values.value(plugin) != QJsonValue(focal) || values.value(image) != QJsonValue(QString())) {
+            if (values.value(plugin) != QJsonValue(focal)) {
                 continue;
+            }
+            const QString location = values.value(image).toString();
+            if (!location.isEmpty()) {
+                const auto matched = std::find_if(wallpaperIds.cbegin(), wallpaperIds.cend(), [&location](const QString &key) {
+                    return bundledWallpaperUrl(key) == location;
+                });
+                if (matched == wallpaperIds.cend()) {
+                    continue;
+                }
+                values.insert(artwork, *matched);
             }
             values.remove(plugin);
             values.remove(image);
@@ -182,9 +206,14 @@ QJsonObject NativeProfileSettings::applyValues(const QJsonObject &portable, cons
             values.insert(id, original.value(id));
         }
         if (entry.key() == wallpaper) {
+            const QString identifier = values.take(artwork).toString();
+            const QString location = identifier.isEmpty() ? QString() : bundledWallpaperUrl(identifier);
+            if (!identifier.isEmpty() && (location.isEmpty() || !QFile::exists(QUrl(location).toLocalFile()))) {
+                return {};
+            }
             values.insert(activity, original.value(activity));
             values.insert(plugin, focal);
-            values.insert(image, QString());
+            values.insert(image, location);
         }
         result.insert(entry.key(), values);
     }

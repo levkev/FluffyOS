@@ -13,6 +13,36 @@ class AppearanceProfilesTest : public QObject
     Q_OBJECT
 
 private slots:
+    void stagesBuiltInPresetsAndRoundTripsCardTint()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        AppearanceSettings appearance(temp.path());
+        AppearanceProfiles profiles(appearance);
+        const auto initial = appearance.current();
+        for (const QString &identifier : {QStringLiteral("cyber-ice"), QStringLiteral("sakura-night"),
+                                          QStringLiteral("midnight-stealth")}) {
+            QVERIFY2(profiles.loadPreset(identifier), qPrintable(profiles.message()));
+            QCOMPARE(appearance.current(), initial);
+            QCOMPARE(profiles.nativePreview().value(QStringLiteral("wallpaper")).toMap()
+                         .value(QStringLiteral("artwork")).toString(), identifier);
+            QCOMPARE(profiles.availableNativeGroups(), QStringList());
+        }
+
+        QVERIFY(profiles.apply(false, true));
+        QCOMPARE(appearance.current().value(QStringLiteral("primary")), initial.value(QStringLiteral("primary")));
+        QCOMPARE(appearance.current().value(QStringLiteral("cardTint")).toString(), QStringLiteral("graphite"));
+        const auto url = QUrl::fromLocalFile(temp.filePath(QStringLiteral("Stealth.fluffyprofile")));
+        QVERIFY(profiles.save(url, QStringLiteral("Stealth")));
+        QVERIFY(profiles.restore(appearance.revision()));
+        QCOMPARE(appearance.current(), initial);
+        QVERIFY(profiles.load(url));
+        QCOMPARE(profiles.preview().value(QStringLiteral("cardTint")).toString(), QStringLiteral("graphite"));
+        QVERIFY(profiles.loadPreset(QStringLiteral("fluffy-neon")));
+        QCOMPARE(profiles.preview(), initial);
+        QVERIFY(!profiles.loadPreset(QStringLiteral("file:///home/someone/private.png")));
+    }
+
     void roundTripsAndRestoresOnlyTheImportedGroups()
     {
         QTemporaryDir temp;
@@ -76,6 +106,14 @@ private slots:
         QVERIFY(NativeProfileSettings::validPortable(choices));
         QVERIFY(!NativeProfileSettings::validSnapshot(choices));
         auto invalid = choices;
+        const auto focus = choices.value(QStringLiteral("wallpaper")).toObject();
+        auto named = focus;
+        named.insert(QStringLiteral("artwork"), QStringLiteral("sakura-night"));
+        invalid[QStringLiteral("wallpaper")] = named;
+        QVERIFY(NativeProfileSettings::validPortable(invalid));
+        named.insert(QStringLiteral("artwork"), QStringLiteral("../../private"));
+        invalid[QStringLiteral("wallpaper")] = named;
+        QVERIFY(!NativeProfileSettings::validPortable(invalid));
         invalid[QStringLiteral("wallpaper")] = QJsonObject{{QStringLiteral("x"), 30}, {QStringLiteral("y"), 70},
             {QStringLiteral("image"), QStringLiteral("file:///home/someone/private.png")}};
         QVERIFY(!NativeProfileSettings::validPortable(invalid));

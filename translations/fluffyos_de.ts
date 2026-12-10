@@ -16,6 +16,10 @@
             <translation>Die Datei ist kein unterstütztes FluffyOS-Erscheinungsprofil.</translation>
         </message>
         <message>
+            <source>This appearance preset is unavailable.</source>
+            <translation>Diese Darstellungsvorlage ist nicht verfügbar.</translation>
+        </message>
+        <message>
             <source>Enter a profile name of 1 to 64 characters.</source>
             <translation>Geben Sie einen Profilnamen mit 1 bis 64 Zeichen ein.</translation>
         </message>
@@ -1393,6 +1397,26 @@ Anzeigeplattform: %5
             <translation>Deckend</translation>
         </message>
         <message>
+            <source>Card tint</source>
+            <translation>Kartentönung</translation>
+        </message>
+        <message>
+            <source>System colour</source>
+            <translation>Systemfarbe</translation>
+        </message>
+        <message>
+            <source>Ice blue</source>
+            <translation>Eisblau</translation>
+        </message>
+        <message>
+            <source>Plum</source>
+            <translation>Pflaume</translation>
+        </message>
+        <message>
+            <source>Graphite</source>
+            <translation>Graphit</translation>
+        </message>
+        <message>
             <source>Tinted card opacity</source>
             <translation>Deckkraft getönter Karten</translation>
         </message>
@@ -1460,10 +1484,6 @@ Anzeigeplattform: %5
     <context>
         <name>ProfileEditor</name>
         <message>
-            <source>Appearance profiles</source>
-            <translation>Erscheinungsprofile</translation>
-        </message>
-        <message>
             <source>Top</source>
             <translation>Oben</translation>
         </message>
@@ -1504,10 +1524,6 @@ Anzeigeplattform: %5
             <translation>Keine</translation>
         </message>
         <message>
-            <source>Fluffy Neon City · Focus %1%, %2%</source>
-            <translation>Fluffy Neon City · Fokus %1%, %2%</translation>
-        </message>
-        <message>
             <source>Reduced motion</source>
             <translation>Reduzierte Bewegung</translation>
         </message>
@@ -1544,8 +1560,28 @@ Anzeigeplattform: %5
             <translation>Unterstützte Plasma-Einstellungen einbeziehen</translation>
         </message>
         <message>
-            <source>Includes the dock, desktop card order and visibility, animation speed, and the bundled wallpaper crop when in use. Custom images stay on this device.</source>
-            <translation>Enthält das Dock, Kartenreihenfolge und -sichtbarkeit, Animationsgeschwindigkeit und den Ausschnitt des mitgelieferten Hintergrundbilds, wenn es verwendet wird. Eigene Bilder bleiben auf diesem Gerät.</translation>
+            <source>Presets and profiles</source>
+            <translation>Vorlagen und Profile</translation>
+        </message>
+        <message>
+            <source>%1 · Focus %2%, %3%</source>
+            <translation>%1 · Fokus %2%, %3%</translation>
+        </message>
+        <message>
+            <source>Fluffy Neon City</source>
+            <translation>Fluffy Neon City</translation>
+        </message>
+        <message>
+            <source>Appearance preset</source>
+            <translation>Darstellungsvorlage</translation>
+        </message>
+        <message>
+            <source>Preview preset</source>
+            <translation>Vorlage ansehen</translation>
+        </message>
+        <message>
+            <source>Includes the dock, desktop card order and visibility, animation speed, and the bundled wallpaper and crop when in use. Custom images stay on this device.</source>
+            <translation>Enthält das Dock, Kartenreihenfolge und -sichtbarkeit, Animationsgeschwindigkeit sowie das mitgelieferte Hintergrundbild und dessen Ausschnitt, wenn es verwendet wird. Eigene Bilder bleiben auf diesem Gerät.</translation>
         </message>
         <message>
             <source>Import…</source>

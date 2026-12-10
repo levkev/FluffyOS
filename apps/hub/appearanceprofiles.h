@@ -16,6 +16,7 @@ class AppearanceProfiles : public QObject
     Q_OBJECT
     Q_PROPERTY(QVariantMap preview READ preview NOTIFY changed)
     Q_PROPERTY(QVariantMap nativePreview READ nativePreview NOTIFY changed)
+    Q_PROPERTY(QUrl wallpaperPreview READ wallpaperPreview NOTIFY changed)
     Q_PROPERTY(QStringList availableNativeGroups READ availableNativeGroups NOTIFY changed)
     Q_PROPERTY(bool canRestore READ canRestore NOTIFY changed)
     Q_PROPERTY(bool pending READ pending NOTIFY changed)
@@ -29,6 +30,7 @@ public:
 
     QVariantMap preview() const;
     QVariantMap nativePreview() const;
+    QUrl wallpaperPreview() const;
     QStringList availableNativeGroups() const;
     bool canRestore() const;
     bool pending() const;
@@ -37,6 +39,7 @@ public:
     bool hasError() const;
 
     Q_INVOKABLE bool load(const QUrl &url);
+    Q_INVOKABLE bool loadPreset(const QString &identifier);
     Q_INVOKABLE bool save(const QUrl &url, const QString &name, bool includeNative = false);
     Q_INVOKABLE bool apply(bool importPalette, bool importCards, const QStringList &nativeGroups = {});
     Q_INVOKABLE bool restore(const QString &expectedRevision);
@@ -49,6 +52,7 @@ signals:
 private:
     bool fail(const QString &message);
     void finish(const QString &message);
+    void stage(const QString &name, const QJsonObject &palette, const QJsonObject &cards, const QJsonObject &native);
 
     QJsonObject checkpoint() const;
     bool writeCheckpoint(const QJsonObject &state);

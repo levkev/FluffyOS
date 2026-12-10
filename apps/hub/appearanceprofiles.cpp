@@ -25,6 +25,10 @@ constexpr qsizetype maximumBytes = 16384;
 const QStringList paletteKeys{QStringLiteral("primary"), QStringLiteral("secondary"),
                               QStringLiteral("tertiary"), QStringLiteral("gradient")};
 const QStringList cardKeys{QStringLiteral("material"), QStringLiteral("cardOpacity"), QStringLiteral("cardRadius")};
+const QString tint = QStringLiteral("cardTint");
+const QString systemTint = QStringLiteral("system");
+const QString wallpaper = QStringLiteral("wallpaper");
+const QString artwork = QStringLiteral("artwork");
 const QString preset = QStringLiteral("fluffy-neon");
 
 QJsonObject select(const QJsonObject &values, const QStringList &keys)
@@ -101,6 +105,15 @@ AppearanceProfiles::AppearanceProfiles(AppearanceSettings &appearance, NativePro
 QVariantMap AppearanceProfiles::nativePreview() const
 {
     return m_nativePreview.toVariantMap();
+}
+
+QUrl AppearanceProfiles::wallpaperPreview() const
+{
+    if (!m_nativePreview.contains(wallpaper)) {
+        return {};
+    }
+    const QUrl url(NativeProfileSettings::bundledWallpaperUrl(m_nativePreview.value(wallpaper).toObject().value(artwork).toString()));
+    return QFile::exists(url.toLocalFile()) ? url : QUrl();
 }
 
 QStringList AppearanceProfiles::availableNativeGroups() const
@@ -185,30 +198,69 @@ bool AppearanceProfiles::load(const QUrl &url)
     const auto displayName = root.value(QStringLiteral("displayName")).toString();
     const auto version = root.value(QStringLiteral("schemaVersion"));
     const auto native = groups.value(QStringLiteral("native")).toObject();
-    const bool baseOnly = version == QJsonValue(1) && groups.size() == 2;
-    const bool withNative = version == QJsonValue(2) && groups.size() == 3
-        && NativeProfileSettings::validPortable(native);
+    const bool currentFormat = version == QJsonValue(3);
+    const bool baseOnly = (version == QJsonValue(1) || currentFormat) && groups.size() == 2;
+    const bool withNative = (version == QJsonValue(2) || currentFormat) && groups.size() == 3
+        && NativeProfileSettings::validPortable(native)
+        && (currentFormat || !native.value(wallpaper).toObject().contains(artwork));
+    const auto expectedCards = currentFormat && cards.contains(tint) ? cardKeys + QStringList{tint} : cardKeys;
     if (root.size() != 6 || (!baseOnly && !withNative)
         || QUuid::fromString(root.value(QStringLiteral("profileId")).toString()).isNull()
         || root.value(QStringLiteral("presetId")) != QJsonValue(preset) || !validName(displayName)
         || source.size() != 2 || !validVersion(source.value(QStringLiteral("fluffyOS")))
         || !validVersion(source.value(QStringLiteral("plasma")), true)
-        || !validGroup(palette, paletteKeys) || !validGroup(cards, cardKeys)) {
+        || !validGroup(palette, paletteKeys) || !validGroup(cards, expectedCards)) {
         return fail(tr("This file does not match a supported FluffyOS appearance profile."));
     }
 
-    if (withNative) {
-        m_nativePreview = native;
-        if (m_native) {
-            m_nativeBefore = select(m_native->read(), native.keys());
+    stage(displayName, palette, cards, withNative ? native : QJsonObject());
+    return true;
+}
+
+bool AppearanceProfiles::loadPreset(const QString &identifier)
+{
+    clear();
+    QFile file(QStringLiteral(":/fluffyos/appearance-presets.json"));
+    if (!file.open(QIODevice::ReadOnly)) {
+        return fail(tr("This appearance preset is unavailable."));
+    }
+    const auto definition = QJsonDocument::fromJson(file.readAll()).object().value(identifier).toObject();
+    const auto name = definition.value(QStringLiteral("name")).toString();
+    const auto values = identifier == preset ? QJsonObject::fromVariantMap(m_appearance.defaults())
+                                             : definition.value(QStringLiteral("values")).toObject();
+    const auto palette = select(values, paletteKeys);
+    const auto cards = select(values, cardKeys + QStringList{tint});
+    QJsonObject focus{{QStringLiteral("x"), 50}, {QStringLiteral("y"), 50}};
+    if (identifier != preset) {
+        focus.insert(artwork, identifier);
+    }
+    const QJsonObject native{{wallpaper, focus}};
+    if (!validName(name) || !validGroup(palette, paletteKeys)
+        || !validGroup(cards, cardKeys + QStringList{tint}) || !NativeProfileSettings::validPortable(native)) {
+        return fail(tr("This appearance preset is unavailable."));
+    }
+    stage(name, palette, cards, native);
+    return true;
+}
+
+void AppearanceProfiles::stage(const QString &name, const QJsonObject &palette, const QJsonObject &cards,
+                               const QJsonObject &native)
+{
+    m_nativePreview = native;
+    if (m_native && !native.isEmpty()) {
+        m_nativeBefore = select(m_native->read(), native.keys());
+        if (native.value(wallpaper).toObject().contains(artwork) && wallpaperPreview().isEmpty()) {
+            m_nativeBefore.remove(wallpaper);
         }
     }
     m_palette = palette;
     m_cards = cards;
-    m_name = displayName;
+    if (!m_cards.contains(tint)) {
+        m_cards.insert(tint, systemTint);
+    }
+    m_name = name;
     m_revision = m_appearance.revision();
     finish({});
-    return true;
 }
 
 bool AppearanceProfiles::save(const QUrl &url, const QString &name, bool includeNative)
@@ -228,15 +280,21 @@ bool AppearanceProfiles::save(const QUrl &url, const QString &name, bool include
     const auto version = QCoreApplication::applicationVersion();
     const QJsonObject source{{QStringLiteral("fluffyOS"), validVersion(version) ? version : QStringLiteral("0")},
                              {QStringLiteral("plasma"), plasmaVersion()}};
-    QJsonObject groups{{QStringLiteral("palette"), select(values, paletteKeys)},
-                             {QStringLiteral("cards"), select(values, cardKeys)}};
+    auto cards = select(values, cardKeys);
+    const auto selectedTint = values.value(tint);
+    if (selectedTint != QJsonValue(systemTint)) {
+        cards.insert(tint, selectedTint);
+    }
+    QJsonObject groups{{QStringLiteral("palette"), select(values, paletteKeys)}, {QStringLiteral("cards"), cards}};
     if (includeNative && m_native) {
         const auto selected = m_native->portable(m_native->read());
         if (!selected.isEmpty()) {
             groups.insert(QStringLiteral("native"), selected);
         }
     }
-    const QJsonObject data{{QStringLiteral("schemaVersion"), groups.size() == 3 ? 2 : 1},
+    const auto nativeWallpaper = groups.value(QStringLiteral("native")).toObject().value(wallpaper).toObject();
+    const bool extended = cards.contains(tint) || nativeWallpaper.contains(artwork);
+    const QJsonObject data{{QStringLiteral("schemaVersion"), extended ? 3 : groups.size() == 3 ? 2 : 1},
                            {QStringLiteral("profileId"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
                            {QStringLiteral("displayName"), displayName},
                            {QStringLiteral("presetId"), preset},

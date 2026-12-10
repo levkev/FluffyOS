@@ -22,6 +22,8 @@ const QString solid = QStringLiteral("solid");
 const QString gradient = QStringLiteral("gradient");
 const QString opacity = QStringLiteral("cardOpacity");
 const QString radius = QStringLiteral("cardRadius");
+const QString tint = QStringLiteral("cardTint");
+const QString systemTint = QStringLiteral("system");
 
 bool isAccent(const QString &key)
 {
@@ -41,6 +43,10 @@ bool validValue(const QString &key, const QJsonValue &value)
     const auto text = value.toString();
     if (key == material) {
         return text == tinted || text == solid;
+    }
+    if (key == tint) {
+        return text == systemTint || text == QStringLiteral("ice")
+            || text == QStringLiteral("plum") || text == QStringLiteral("graphite");
     }
     if (key == gradient) {
         return text == QStringLiteral("right") || text == QStringLiteral("left")
@@ -82,7 +88,8 @@ QJsonObject presetDefaults()
     values.insert(gradient, QStringLiteral("right"));
     values.insert(opacity, 89);
     values.insert(radius, 8);
-    if (values.size() != 7 || !validOverrides(values)) {
+    values.insert(tint, systemTint);
+    if (values.size() != 8 || !validOverrides(values)) {
         qFatal("The built-in Fluffy Neon palette is invalid.");
     }
     return values;
@@ -143,6 +150,7 @@ QVariantMap AppearanceSettings::effective() const
             values.insert(entry.key(), entry.value());
         }
         values.insert(material, solid);
+        values.insert(tint, systemTint);
         values.insert(gradient, QStringLiteral("off"));
     }
     return values;

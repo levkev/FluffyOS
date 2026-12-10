@@ -87,6 +87,7 @@ if(BUILD_TESTING)
     target_include_directories(appearance-profiles-test PRIVATE apps/hub)
     target_fluffyos_appearance(appearance-profiles-test)
     qt_add_resources(appearance-profiles-test native_profile_test PREFIX "/" FILES apps/hub/native-profile.js)
+    qt_add_resources(appearance-profiles-test preset_test PREFIX "/fluffyos" BASE apps/hub FILES apps/hub/appearance-presets.json)
     target_link_libraries(appearance-profiles-test PRIVATE Qt6::Test Qt6::DBus Qt6::Qml)
     add_test(NAME appearance-profiles COMMAND appearance-profiles-test)
 
@@ -151,6 +152,8 @@ install(DIRECTORY desktop/widgets/org.fluffyos.identity
 install(FILES assets/brand/FluffyOS.png
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/org.fluffyos.identity/contents/images")
 install(DIRECTORY desktop/wallpapers/FluffyNeonCity
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
+install(DIRECTORY desktop/wallpapers/FluffyOSPresets
     DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
 install(DIRECTORY desktop/wallpapers/org.fluffyos.focalimage
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/wallpapers")

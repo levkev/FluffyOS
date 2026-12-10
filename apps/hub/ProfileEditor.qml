@@ -11,10 +11,13 @@ Controls.Dialog {
     required property var profiles
     readonly property bool hasPreview: profiles.name !== ""
     readonly property var previewChoice: hasPreview ? profiles.preview : appearance.current
+    readonly property var presetNames: ({"fluffy-neon": "Fluffy Neon", "cyber-ice": "Cyber Ice",
+        "sakura-night": "Sakura Night", "midnight-stealth": "Midnight Stealth"})
+    readonly property var presetIds: ["fluffy-neon", "cyber-ice", "sakura-night", "midnight-stealth"]
 
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
-    title: qsTr("Appearance profiles")
+    title: qsTr("Presets and profiles")
     modal: true
     width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, 500)
     height: Math.min(implicitHeight, parent.height - Kirigami.Units.largeSpacing * 2)
@@ -48,7 +51,8 @@ Controls.Dialog {
             const cards = values.order.split(",").filter(key => values[key]).map(key => labels[key]);
             return qsTr("Visible cards · %1").arg(cards.length ? cards.join(", ") : qsTr("None"));
         case "wallpaper":
-            return qsTr("Fluffy Neon City · Focus %1%, %2%").arg(values.x).arg(values.y);
+            return qsTr("%1 · Focus %2%, %3%").arg(values.artwork ? presetNames[values.artwork] : qsTr("Fluffy Neon City"))
+                .arg(values.x).arg(values.y);
         case "motion":
             return values.factor === 0 ? qsTr("Reduced motion") : qsTr("Animation speed · %1×").arg(values.factor);
         }
@@ -89,14 +93,37 @@ Controls.Dialog {
             width: viewport.viewportWidth
             spacing: Kirigami.Units.largeSpacing
 
+            RowLayout {
+                Layout.fillWidth: true
+                enabled: !editor.profiles.pending
+
+                Controls.ComboBox {
+                    id: presets
+                    Accessible.name: qsTr("Appearance preset")
+                    Layout.fillWidth: true
+                    model: editor.presetIds.map(identifier => editor.presetNames[identifier])
+                }
+                Controls.Button {
+                    text: qsTr("Preview preset")
+                    onClicked: {
+                        if (editor.profiles.loadPreset(editor.presetIds[presets.currentIndex])) {
+                            paletteGroup.checked = true;
+                            cardsGroup.checked = true;
+                        }
+                    }
+                }
+            }
+
             Controls.Label {
                 Layout.fillWidth: true
+                visible: !editor.hasPreview
                 wrapMode: Text.WordWrap
                 text: qsTr("Save a local profile and choose which settings to apply when importing.")
             }
 
             RowLayout {
                 Layout.fillWidth: true
+                visible: !editor.hasPreview
                 enabled: !editor.profiles.pending
 
                 Controls.TextField {
@@ -116,18 +143,20 @@ Controls.Dialog {
             Controls.CheckBox {
                 id: includeNative
                 Layout.fillWidth: true
+                visible: !editor.hasPreview
                 enabled: !editor.profiles.pending
                 text: qsTr("Include supported Plasma settings")
             }
 
             Controls.Label {
-                visible: includeNative.checked
+                visible: !editor.hasPreview && includeNative.checked
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("Includes the dock, desktop card order and visibility, animation speed, and the bundled wallpaper crop when in use. Custom images stay on this device.")
+                text: qsTr("Includes the dock, desktop card order and visibility, animation speed, and the bundled wallpaper and crop when in use. Custom images stay on this device.")
             }
 
             Controls.Button {
+                visible: !editor.hasPreview
                 enabled: !editor.profiles.pending
                 text: qsTr("Import…")
                 onClicked: importer.open()
@@ -162,6 +191,16 @@ Controls.Dialog {
                             text: qsTr("Card preview")
                         }
                     }
+                }
+
+                Image {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(170, Math.round(width * 0.5625))
+                    visible: String(source) !== ""
+                    source: editor.profiles.wallpaperPreview
+                    sourceSize.width: 520
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
                 }
 
                 Controls.CheckBox {

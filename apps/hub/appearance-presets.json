@@ -1,0 +1,44 @@
+{
+  "fluffy-neon": {
+    "name": "Fluffy Neon"
+  },
+  "cyber-ice": {
+    "name": "Cyber Ice",
+    "values": {
+      "primary": "#63E7F4",
+      "secondary": "#5D92FF",
+      "tertiary": "#AE97FA",
+      "gradient": "down",
+      "material": "tinted",
+      "cardOpacity": 91,
+      "cardRadius": 10,
+      "cardTint": "ice"
+    }
+  },
+  "sakura-night": {
+    "name": "Sakura Night",
+    "values": {
+      "primary": "#F89CC9",
+      "secondary": "#C2A0FA",
+      "tertiary": "#FFC6A8",
+      "gradient": "right",
+      "material": "tinted",
+      "cardOpacity": 92,
+      "cardRadius": 15,
+      "cardTint": "plum"
+    }
+  },
+  "midnight-stealth": {
+    "name": "Midnight Stealth",
+    "values": {
+      "primary": "#889FB4",
+      "secondary": "#778AA0",
+      "tertiary": "#ADC4CE",
+      "gradient": "off",
+      "material": "solid",
+      "cardOpacity": 94,
+      "cardRadius": 4,
+      "cardTint": "graphite"
+    }
+  }
+}

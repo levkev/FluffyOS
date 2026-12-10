@@ -52,7 +52,7 @@ Description: supplied FluffyOS brand identity for Plasma
 Package: fluffyos-wallpapers
 Architecture: all
 Depends: ${misc:Depends}, fluffyos-desktop-widgets (= ${binary:Version}),
- qml6-module-qtquick-dialogs
+ qml6-module-qtquick-dialogs, qt6-image-formats-plugins
 Description: original Fluffy Neon desktop wallpapers
  Static cinematic city artwork for FluffyOS.
 

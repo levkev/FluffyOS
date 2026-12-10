@@ -18,7 +18,8 @@ ColumnLayout {
     property string editingRevision
     property string pickedRole
     readonly property var paletteRoles: ["primary", "secondary", "tertiary", "gradient"]
-    readonly property var cardRoles: ["material", "cardOpacity", "cardRadius"]
+    readonly property var cardRoles: ["material", "cardOpacity", "cardRadius", "cardTint"]
+    readonly property var tintOptions: ["system", "ice", "plum", "graphite"]
     readonly property var directions: ["right", "left", "down", "up", "off"]
     readonly property var previewChoice: appearance.highContrast ? appearance.effective : Object.assign({}, appearance.defaults, draft, {
         primary: swatch("primary"), secondary: swatch("secondary"), tertiary: swatch("tertiary")
@@ -109,6 +110,7 @@ ColumnLayout {
                 choice: editor.previewChoice
 
                 CardSurface {
+                        id: sampleCard
                     anchors.fill: parent
                     anchors.margins: Kirigami.Units.largeSpacing
                     accent: editor.previewChoice.primary
@@ -231,19 +233,33 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
+                Controls.Label {
+                    text: qsTr("Card tint")
+                    Layout.fillWidth: true
+                }
+                Controls.ComboBox {
+                    Accessible.name: qsTr("Card tint")
+                    model: [qsTr("System colour"), qsTr("Ice blue"), qsTr("Plum"), qsTr("Graphite")]
+                    currentIndex: editor.tintOptions.indexOf(editor.draft.cardTint)
+                    onActivated: index => editor.stage("cardTint", editor.tintOptions[index])
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
                 Controls.Label { text: qsTr("Tinted card opacity") }
                 Controls.Slider {
                     Accessible.name: qsTr("Tinted card opacity")
                     Layout.fillWidth: true
                     enabled: editor.draft.material === "tinted"
-                    from: 82
+                    from: sampleCard.minimumOpacity
                     to: 100
                     stepSize: 1
                     snapMode: Controls.Slider.SnapAlways
-                    value: editor.draft.cardOpacity ?? from
+                    value: Math.max(from, editor.draft.cardOpacity ?? from)
                     onMoved: editor.stage("cardOpacity", value)
                 }
-                Controls.Label { text: qsTr("%1%").arg(editor.draft.cardOpacity ?? 89) }
+                Controls.Label { text: qsTr("%1%").arg(Math.max(sampleCard.minimumOpacity, editor.draft.cardOpacity ?? 89)) }
             }
 
             RowLayout {

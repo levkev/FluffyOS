@@ -15,6 +15,7 @@ public:
 
     static bool validPortable(const QJsonObject &groups);
     static bool validSnapshot(const QJsonObject &groups);
+    static QString bundledWallpaperUrl(const QString &identifier);
     QJsonObject read();
     QJsonObject portable(const QJsonObject &snapshot) const;
     QJsonObject applyValues(const QJsonObject &portable, const QJsonObject &before) const;
