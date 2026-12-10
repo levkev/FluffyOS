@@ -77,6 +77,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     visible: page.article === null
                     text: modelData.title
+                    focusPolicy: Qt.StrongFocus
                     Accessible.role: Accessible.Button
                     Accessible.name: text
                     contentItem: Controls.Label {
@@ -84,6 +85,8 @@ ColumnLayout {
                         wrapMode: Text.WordWrap
                         Accessible.ignored: true
                     }
+                    Keys.onReturnPressed: page.openTopic(index)
+                    Keys.onEnterPressed: page.openTopic(index)
                     onClicked: page.openTopic(index)
                 }
             }
