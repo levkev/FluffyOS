@@ -13,7 +13,9 @@ The internal bundle passed image integrity and sanitization checks. The EFI comp
 
 All 17 package tests and the Debian license collector regression passed. The signed dev40-to-dev41 APT upgrade verified both signatures, upgraded all nine packages and rejected an unrelated signing key.
 
-The exact dev41 ISO reached Calamares in the offline Secure Boot VM. The installer presented the guided ext4 and LUKS2 layout for its empty virtual disk and started installation. Disk-only unlock and live recovery checks for this image are in progress. [Dev41 qualification](https://github.com/levkev/FluffyOS/issues/122)
+The exact dev41 ISO completed an offline guided installation on an empty 40 GiB VirtIO disk. Calamares created a FAT32 EFI partition, a separate ext4 `/boot`, and an ext4 root inside LUKS2. With the optical drive empty, the cold boot reported Secure Boot and integrity lockdown. At 800 × 600, the wrong passphrase produced a legible error below the retry prompt. The correct passphrase unlocked the disk and Plasma Wayland started. The installed system had all nine dev41 packages and passed `dpkg --audit` and `apt-get check`.
+
+In a separate live boot of the same ISO, QEMU exposed the source disk as read-only. The LUKS2 mapping also reported read-only, and the ext4 mount reported `ro,norecovery` after mounting with `ro,noload`. A test document copied to a second virtual disk matched byte for byte and retained its SHA-256. Physical boot and display coverage remain open. [Dev41 qualification](https://github.com/levkev/FluffyOS/issues/122)
 
 ## Dev40
 
