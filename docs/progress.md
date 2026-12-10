@@ -38,6 +38,8 @@ The Hub exports a named, data-only appearance profile, previews an import withou
 
 Profiles can also include dock placement and size, card order and visibility, bundled wallpaper focus, and Plasma animation speed. In the VM, a native export imported into a separate clean Plasma account and restored its prior stock settings. A timed dock confirmation reverted all selected groups when allowed to expire. A confirmed profile and its recovery checkpoint survived logout and login, and an upgrade from dev20 to a locally versioned verification build. Custom wallpaper images and user paths stay local.
 
+Fluffy Hub Help searches eight bundled topics, including accessibility, game setup, Windows app recovery and desktop recovery. The support-report preview exports the displayed version and display metadata on request. In the VM with NetworkManager disabled, keyword search opened recovery, an unmatched query showed an empty result and the report saved locally.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

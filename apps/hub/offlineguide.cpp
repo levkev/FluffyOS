@@ -1,0 +1,116 @@
+#include "offlineguide.h"
+
+#include <QCoreApplication>
+#include <QFileInfo>
+#include <QRegularExpression>
+#include <QSaveFile>
+#include <QSysInfo>
+#include <QVariantMap>
+#include <algorithm>
+
+namespace
+{
+QString searchable(QString text)
+{
+    text = text.toCaseFolded().normalized(QString::NormalizationForm_D);
+    text.remove(QRegularExpression(QStringLiteral("\\p{M}")));
+    return text;
+}
+}
+
+OfflineGuide::OfflineGuide(const QString &displayPlatform, QObject *parent)
+    : QObject(parent)
+{
+    const auto topic = [this](const QString &title, const QString &body, const QString &action = {}) {
+        m_topics.append(QVariantMap{{QStringLiteral("title"), title}, {QStringLiteral("body"), body},
+                                   {QStringLiteral("action"), action}});
+    };
+    topic(tr("Find apps and manage windows"),
+          tr("Press Alt+Space to open KRunner and type an application name. The dock switches between open applications. Right-click a dock icon for its actions and pinning options.\n\n"
+             "To move or resize a desktop widget, right-click an empty area and choose Enter Edit Mode. The desktop cards have their own settings for visibility and order."));
+    topic(tr("Personalise the desktop"),
+          tr("Use Personalise in Fluffy Hub to preview accents and card material, then choose Apply. Use Undo last apply to go back. Appearance profiles can export a palette and card settings and optionally include supported Plasma settings.\n\n"
+             "To change the wallpaper crop, open Desktop and Wallpaper on the display you want to adjust. Choose FluffyOS Focal Image, then use the focus sliders and confirm with OK."));
+    topic(tr("High contrast and reduced motion"),
+          tr("In Personalise, open Plasma colour schemes and choose Fluffy High Contrast for opaque cards and high-contrast colours. Your saved palette returns when you switch back to your previous system colour scheme.\n\n"
+             "Use Motion settings to preview and apply Reduced motion. Plasma and apps that follow the system preference use it for new transitions. Use KDE System Settings to change font size or display scale."));
+    topic(tr("Set up game launchers"),
+          tr("Use the native Ubuntu Steam installer for Steam. Heroic and Bottles are available through Discover when Flathub is configured. After installation, open Games in Fluffy Hub and choose Refresh launcher status. First-run client downloads and account sign-ins happen in each launcher.\n\n"
+             "Gaming readiness shows the renderer, Vulkan support and whether the 32-bit Vulkan loader is present. Loader presence alone does not confirm that a game will render."), QStringLiteral("discover"));
+    topic(tr("Gaming mode and installed games"),
+          tr("Game Library finds installed desktop games and Steam games in known libraries. Refresh after installing or removing a game. Pin favorites to make them easier to find.\n\n"
+             "Automatic Gaming mode follows tracked launches. On keeps the FluffyOS GameMode request active, and Off releases it. For a Steam title, set its launch options to fluffy-track-game %command% to track that game's session."), QStringLiteral("games"));
+    topic(tr("Open and recover Windows applications"),
+          tr("Open a standalone EXE or MSI in Dolphin or Fluffy Bridge with Bottles installed. Choose Portable application or Installer for an EXE. For installers that need additional files, select the companion files from the same folder.\n\n"
+             "If setup is interrupted, open Manage Windows applications in Bridge and resume the job after closing the earlier Windows process. Use Show log for errors. For a Steam, Heroic or Lutris game, open its helpers through the game launcher that owns the installation."), QStringLiteral("bridge"));
+    topic(tr("Check for updates"),
+          tr("Open Discover to check installed applications and system updates. Internet access is required to download packages. Read the restart prompt after an update and save your work before restarting. Steam and other storefronts manage their own games and runtimes."), QStringLiteral("discover"));
+    topic(tr("Restore a usable desktop"),
+          tr("If an imported profile is hard to use, open Personalise, choose Appearance profiles and use Restore previous profile. An unconfirmed dock move reverts automatically while Fluffy Hub is running.\n\n"
+             "If the Hub is hard to read, open KDE System Settings through KRunner and choose a readable colour scheme under Colours & Themes. If a widget is in the way, use Plasma Edit Mode to move it. Applying a global theme with a layout reset replaces the active panel and widget arrangement, so use the individual recovery controls first."));
+    m_report = tr("FluffyOS support report\nFluffyOS version: %1\nBase system: %2\nArchitecture: %3\nQt version: %4\nDisplay platform: %5\n")
+        .arg(QCoreApplication::applicationVersion(), QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(),
+             QString::fromLatin1(qVersion()), displayPlatform);
+}
+
+QVariantList OfflineGuide::search(const QString &query) const
+{
+    const auto terms = searchable(query.left(120)).split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    if (terms.isEmpty()) {
+        return m_topics;
+    }
+    QVariantList results;
+    for (const auto &entry : m_topics) {
+        const auto item = entry.toMap();
+        const auto text = searchable(item.value(QStringLiteral("title")).toString() + u' '
+                                     + item.value(QStringLiteral("body")).toString());
+        if (std::all_of(terms.cbegin(), terms.cend(), [&text](const auto &term) { return text.contains(term); })) {
+            results.append(entry);
+        }
+    }
+    return results;
+}
+
+QString OfflineGuide::report() const
+{
+    return m_report;
+}
+
+QString OfflineGuide::status() const
+{
+    return m_status;
+}
+
+void OfflineGuide::setStatus(const QString &status)
+{
+    if (m_status != status) {
+        m_status = status;
+        emit statusChanged();
+    }
+}
+
+void OfflineGuide::clearStatus()
+{
+    setStatus({});
+}
+
+bool OfflineGuide::saveReport(const QUrl &destination)
+{
+    if (!destination.isLocalFile() || !destination.host().isEmpty()) {
+        setStatus(tr("Choose a local filename for the report."));
+        return false;
+    }
+    const QFileInfo info(destination.toLocalFile());
+    if (info.isSymLink() || (info.exists() && !info.isFile())) {
+        setStatus(tr("Choose a regular file for the report."));
+        return false;
+    }
+    QSaveFile file(info.absoluteFilePath());
+    const auto bytes = m_report.toUtf8();
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
+        setStatus(tr("The support report could not be saved."));
+        return false;
+    }
+    setStatus(tr("Support report saved."));
+    return true;
+}

@@ -6,6 +6,7 @@
 #include "libraryclient.h"
 #include "motionsettings.h"
 #include "nativeprofilesettings.h"
+#include "offlineguide.h"
 #include "readiness.h"
 
 #include <QCommandLineParser>
@@ -56,6 +57,7 @@ int main(int argc, char *argv[])
     AppearanceProfiles profiles(appearance, &nativeProfiles);
     QQmlApplicationEngine engine;
     const QString platform = QGuiApplication::platformName();
+    OfflineGuide guide(platform);
     engine.setInitialProperties({
         {QStringLiteral("baseName"), QSysInfo::prettyProductName()},
         {QStringLiteral("architecture"), QSysInfo::currentCpuArchitecture()},
@@ -71,6 +73,7 @@ int main(int argc, char *argv[])
         {QStringLiteral("library"), QVariant::fromValue(&library)},
         {QStringLiteral("openLibrary"), openLibrary},
         {QStringLiteral("readiness"), QVariant::fromValue(&readiness)},
+        {QStringLiteral("guide"), QVariant::fromValue(&guide)},
     });
     engine.loadFromModule("FluffyOS.Hub", "Main");
     if (engine.rootObjects().isEmpty()) {

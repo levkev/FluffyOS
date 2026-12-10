@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev21) unstable; urgency=medium
+
+  * Add searchable offline help and a support report preview to Fluffy Hub.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 01:17:00 +0000
+
 fluffyos (0.1.0~dev20) unstable; urgency=medium
 
   * Carry supported native Plasma settings in offline profile exports.

@@ -20,6 +20,7 @@ Kirigami.ApplicationWindow {
     required property var library
     required property bool openLibrary
     required property var readiness
+    required property var guide
 
     title: qsTr("Fluffy Hub")
     width: 700
@@ -280,14 +281,10 @@ Kirigami.ApplicationWindow {
 
     Component {
         id: help
-        ColumnLayout {
-            Kirigami.Heading { text: qsTr("Desktop help"); level: 2 }
-            Controls.Label {
-                Layout.fillWidth: true
-                text: qsTr("Use the dock to switch between windows. Press Alt+Space to search for applications. To move or remove a desktop widget, right-click an empty area of the desktop and enter Edit Mode.")
-                wrapMode: Text.WordWrap
-            }
-            Item { Layout.fillHeight: true }
+        HelpPage {
+            guide: window.guide
+            desktopActions: window.desktopActions
+            onGamesRequested: tabs.currentIndex = 1
         }
     }
 }

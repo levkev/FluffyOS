@@ -1,0 +1,178 @@
+import QtQuick
+import QtQuick.Controls as Controls
+import QtQuick.Dialogs
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+
+ColumnLayout {
+    id: page
+
+    required property var guide
+    required property var desktopActions
+    signal gamesRequested()
+
+    readonly property var matches: guide.search(query.text)
+    property int currentTopic: -1
+    readonly property var article: matches[currentTopic] ?? null
+
+    function openTopic(index) {
+        currentTopic = index;
+        viewport.contentY = 0;
+        back.forceActiveFocus();
+    }
+
+    function showTopics() {
+        const index = currentTopic;
+        currentTopic = -1;
+        const previous = results.itemAt(index);
+        if (previous) {
+            previous.forceActiveFocus();
+        } else {
+            query.forceActiveFocus();
+        }
+    }
+
+    Kirigami.Heading { text: qsTr("Desktop help"); level: 2 }
+
+    Controls.TextField {
+        id: query
+        Accessible.name: qsTr("Search the offline guide")
+        Layout.fillWidth: true
+        placeholderText: qsTr("Search the offline guide")
+        maximumLength: 120
+        onTextEdited: {
+            page.currentTopic = -1;
+            viewport.contentY = 0;
+        }
+        onAccepted: if (page.matches.length > 0) page.openTopic(0)
+    }
+
+    Controls.Button {
+        id: back
+        visible: page.article !== null
+        text: qsTr("Back to topics")
+        onClicked: page.showTopics()
+    }
+
+    WidgetViewport {
+        id: viewport
+        Layout.fillHeight: true
+        Layout.fillWidth: true
+        contentHeight: contents.implicitHeight
+
+        ColumnLayout {
+            id: contents
+            width: viewport.viewportWidth
+            spacing: Kirigami.Units.smallSpacing
+
+            Repeater {
+                id: results
+                model: page.matches
+                delegate: Controls.ItemDelegate {
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    visible: page.article === null
+                    text: modelData.title
+                    onClicked: page.openTopic(index)
+                }
+            }
+
+            Controls.Label {
+                visible: page.matches.length === 0
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("No topics match your search.")
+            }
+
+            Kirigami.Heading {
+                visible: page.article !== null
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                level: 3
+                text: page.article?.title ?? ""
+            }
+
+            Controls.Label {
+                visible: page.article !== null
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
+                text: page.article?.body ?? ""
+            }
+
+            Controls.Button {
+                readonly property string actionId: page.article?.action ?? ""
+                visible: actionId !== ""
+                text: actionId === "bridge" ? qsTr("Open Fluffy Bridge")
+                    : actionId === "games" ? qsTr("Open Games") : qsTr("Open Discover")
+                onClicked: {
+                    if (actionId === "games") {
+                        page.gamesRequested();
+                    } else {
+                        page.desktopActions.activate(actionId);
+                    }
+                }
+            }
+        }
+    }
+
+    Controls.Button {
+        text: qsTr("Preview support report")
+        onClicked: {
+            page.guide.clearStatus();
+            reportDialog.open();
+        }
+    }
+
+    Controls.Dialog {
+        id: reportDialog
+
+        parent: Controls.Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        title: qsTr("Support report")
+        width: Math.min(530, parent.width - 24)
+        standardButtons: Controls.Dialog.Close
+
+        contentItem: ColumnLayout {
+            spacing: Kirigami.Units.largeSpacing
+
+            Controls.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("The saved report contains the details shown below.")
+            }
+
+            Controls.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+                font.family: "monospace"
+                text: page.guide.report
+            }
+
+            Controls.Button {
+                text: qsTr("Save report…")
+                onClicked: reportFile.open()
+            }
+
+            Controls.Label {
+                visible: text !== ""
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: page.guide.status
+            }
+        }
+    }
+
+    FileDialog {
+        id: reportFile
+        title: qsTr("Save the support report")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "txt"
+        nameFilters: [qsTr("Text files (*.txt)")]
+        options: FileDialog.DontResolveSymlinks
+        onAccepted: page.guide.saveReport(selectedFile)
+    }
+}

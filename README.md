@@ -50,6 +50,8 @@ In **Personalise → Appearance profiles**, name and export the applied palette 
 
 Choose **Include supported Plasma settings** to export dock edge and thickness, desktop card order and visibility, animation speed, and the focus of the bundled Fluffy Neon City wallpaper when it is active in FluffyOS Focal Image. Imports target the primary display for desktop cards and wallpaper. When an import moves or resizes the dock, choose **Keep changes** within 15 seconds. **Restore previous profile** uses a local checkpoint after reopening the Hub or an interrupted confirmation.
 
+The **Help** tab contains a searchable offline guide and desktop recovery steps. The desktop Assistant card opens the same guide. **Preview support report** shows the system version and display details that the Hub can save as a local text file.
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

@@ -33,6 +33,13 @@ if(BUILD_TESTING)
     find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml Quick)
     find_package(KF6Config REQUIRED)
 
+    add_executable(offline-guide-test tests/offline-guide-test.cpp
+        apps/hub/offlineguide.cpp apps/hub/offlineguide.h)
+    set_target_properties(offline-guide-test PROPERTIES AUTOMOC ON)
+    target_include_directories(offline-guide-test PRIVATE apps/hub)
+    target_link_libraries(offline-guide-test PRIVATE Qt6::Test)
+    add_test(NAME offline-guide COMMAND offline-guide-test)
+
     add_executable(motion-settings-test tests/motion-settings-test.cpp
         apps/hub/motionsettings.cpp apps/hub/motionsettings.h)
     set_target_properties(motion-settings-test PROPERTIES AUTOMOC ON)
