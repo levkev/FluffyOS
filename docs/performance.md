@@ -43,6 +43,16 @@ Median per-process PSS in MiB.
 
 The CPU intervals overlapped across profiles. Stock's first interval reached 10.37% of one vCPU, while its next two were 0.38% and 1.50%. Background memory differed between the installations. In the first stock and Neon samples, the Discover notifier accounted for 146.80 and 40.35 MiB respectively, and PackageKit for 42.18 and 11.67 MiB. Those differences limit what the aggregate PSS comparison can establish about the theme. Plasma Shell and KWin are listed separately to show some of the memory attributed to the desktop itself.
 
-The gaming run used Fluffy Neon with normal motion and a tracked KMines session. GameMode was owned and Gaming Mode was effective at the start and after each sample. Dev34 still sampled the decorative CPU and RAM card, so this row represents effective policy with polling active. The paused-card configuration requires a separate measurement. [Sensor polling issue](https://github.com/levkev/FluffyOS/issues/86)
+The gaming run used Fluffy Neon with normal motion and a tracked KMines session. GameMode was owned and Gaming Mode was effective at the start and after each sample. Dev34 still sampled the decorative CPU and RAM card, so this row represents effective policy with polling active. The dev36 follow-up below repeats the workload with both desktop subscriptions paused. [Sensor polling issue](https://github.com/levkev/FluffyOS/issues/86)
 
 The laptop power, native GPU and repeated game frame-time comparisons remain open. [Performance qualification issue](https://github.com/levkev/FluffyOS/issues/84)
+
+## Dev36 gaming with desktop readings paused
+
+The dev36 ISO was installed offline in a fresh 40 GiB QEMU WHPX guest. An overlay of that installation used the same four vCPUs, memory, operating system components and single display as the dev34 virtual baseline. KMines was opened using the desktop Game Library. The System card showed that both readings were paused, and the D-Bus policy confirmed that the game scope and GameMode stayed effective across all three one-minute samples.
+
+| Profile | CPU per run (%) | Median CPU (%) | Guest PSS per run (MiB) | Median guest PSS (MiB) |
+| --- | --- | ---: | --- | ---: |
+| Dev36 Gaming Mode with KMines | 0.32, 1.33, 0.27 | 0.32 | 1357.67, 1354.12, 1354.14 | 1354.14 |
+
+Compare these samples with the dev34 KMines run above. The measurements include the game and the complete guest, with background process differences between the installations. A physical frame-time or power conclusion requires repeated native workload measurements. [Dev36 image qualification](https://github.com/levkev/FluffyOS/issues/90), [performance qualification](https://github.com/levkev/FluffyOS/issues/84)
