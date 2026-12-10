@@ -5,6 +5,7 @@ Flickable {
     id: viewport
 
     property bool reserveScrollbarSpace: false
+    property bool keyboardScrolling: false
     readonly property real viewportWidth: Math.max(0, width
         - (reserveScrollbarSpace || contentHeight > height ? scrollbar.implicitWidth : 0))
 
@@ -12,10 +13,49 @@ Flickable {
     contentWidth: viewportWidth
     boundsBehavior: Flickable.StopAtBounds
     flickableDirection: Flickable.VerticalFlick
+    activeFocusOnTab: keyboardScrolling && contentHeight > height
+    Keys.onPressed: event => {
+        if (keyboardScrolling && !(event.modifiers & Qt.ShiftModifier)) {
+            event.accepted = scrollByKey(event.key);
+        }
+    }
 
     Controls.ScrollBar.vertical: Controls.ScrollBar {
         id: scrollbar
         policy: viewport.contentHeight > viewport.height ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AlwaysOff
+    }
+
+    SystemPalette { id: colours }
+    Rectangle {
+        parent: viewport
+        anchors.fill: parent
+        z: 1
+        visible: viewport.keyboardScrolling && viewport.activeFocus
+        color: "transparent"
+        border.color: colours.highlight
+        border.width: 2
+        Accessible.ignored: true
+    }
+
+    function scrollByKey(key) {
+        const last = Math.max(0, contentHeight - height);
+        switch (key) {
+        case Qt.Key_PageUp:
+            contentY = Math.max(0, contentY - height);
+            break;
+        case Qt.Key_PageDown:
+            contentY = Math.min(last, contentY + height);
+            break;
+        case Qt.Key_Home:
+            contentY = 0;
+            break;
+        case Qt.Key_End:
+            contentY = last;
+            break;
+        default:
+            return false;
+        }
+        return true;
     }
 
     function revealFocus() {

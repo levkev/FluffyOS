@@ -60,6 +60,8 @@ The customized dev25 guest upgraded all nine FluffyOS packages to dev28 and cold
 
 Dev29 adds Fluffy Dawn, a native light scheme with warm neutral surfaces, plum text, and berry, violet, and teal accents. Plasma Colours applied it live to the Hub and the desktop cards. Dolphin showed the light scheme and selection, and the Bridge opened with the same system colours. The desktop logo and navigation remained visible over white, black, and the default wallpaper. With enlarged German text and 125% scaling, keyboard adjustments changed the minimum estimated card-text contrast from 10.34:1 at 89% opacity to 8.74:1 at 82%. Switching through Fluffy High Contrast back to Fluffy Neon restored the Ocean accents with an identical appearance file.
 
+Dev30 keeps the Games heading and library search visible at 640 × 480 logical pixels with 14-point German text. The library scrolls to newly focused game actions and exposes the game name on its favorite and play controls. In the VM, Tab and End reached the bottom of the offline guide, support report and Gaming readiness with visible focus. The Bridge scrolls to its application manager and log as the user tabs through the form. These checks covered the dark, light, and high-contrast schemes, and the English Hub saved its report on Fluffy Neon.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

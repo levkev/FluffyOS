@@ -61,14 +61,19 @@ Kirigami.ApplicationWindow {
         modal: true
         padding: 16
         standardButtons: Controls.Dialog.Close
-        contentItem: Controls.ScrollView {
+        contentItem: WidgetViewport {
             id: readinessScroll
-            contentWidth: availableWidth
-            clip: true
+            contentHeight: readinessContent.implicitHeight
+            keyboardScrolling: true
+            Accessible.role: Accessible.Pane
+            Accessible.name: readinessDialog.title
             ColumnLayout {
-                width: readinessScroll.availableWidth
+                id: readinessContent
+                width: readinessScroll.viewportWidth
                 Controls.Label {
                     visible: window.readiness.checking
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
                     text: qsTr("Checking graphics and system information…")
                 }
                 Repeater {
@@ -77,7 +82,7 @@ Kirigami.ApplicationWindow {
                         required property var modelData
                         Layout.fillWidth: true
                         Controls.Label {
-                            Layout.preferredWidth: Math.min(190, readinessScroll.availableWidth * 0.42)
+                            Layout.preferredWidth: Math.min(190, readinessScroll.viewportWidth * 0.42)
                             wrapMode: Text.WordWrap
                             text: parent.modelData.name
                         }
@@ -107,12 +112,12 @@ Kirigami.ApplicationWindow {
         modal: true
         padding: 16
         standardButtons: Controls.Dialog.Close
-        contentItem: Controls.ScrollView {
+        contentItem: WidgetViewport {
             id: libraryScroll
-            contentWidth: availableWidth
-            clip: true
+            contentHeight: libraryContent.implicitHeight
             GameLibraryView {
-                width: libraryScroll.availableWidth
+                id: libraryContent
+                width: libraryScroll.viewportWidth
                 library: window.library
                 density: metrics.density
             }
@@ -198,20 +203,22 @@ Kirigami.ApplicationWindow {
                 width: gameScroll.viewportWidth
                 spacing: metrics.largeSpacing
                 Component.onCompleted: desktopActions.refreshLaunchers()
-                RowLayout {
+                Kirigami.Heading {
                     Layout.fillWidth: true
-                    Kirigami.Heading {
-                        Layout.fillWidth: true
-                        text: qsTr("Gaming and Windows apps")
-                        level: 2
-                    }
+                    text: qsTr("Gaming and Windows apps")
+                    wrapMode: Text.WordWrap
+                    level: 2
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: metrics.smallSpacing
                     Controls.Button {
-                        Layout.minimumHeight: metrics.rowHeight
+                        height: Math.max(implicitHeight, metrics.rowHeight)
                         text: qsTr("Game Library")
                         onClicked: libraryDialog.open()
                     }
                     Controls.Button {
-                        Layout.minimumHeight: metrics.rowHeight
+                        height: Math.max(implicitHeight, metrics.rowHeight)
                         text: qsTr("Gaming readiness")
                         onClicked: {
                             window.readiness.refresh()

@@ -59,6 +59,9 @@ ColumnLayout {
         Layout.fillHeight: true
         Layout.fillWidth: true
         contentHeight: contents.implicitHeight
+        keyboardScrolling: page.article !== null
+        Accessible.role: Accessible.Pane
+        Accessible.name: page.article?.title ?? ""
 
         ColumnLayout {
             id: contents
@@ -74,6 +77,13 @@ ColumnLayout {
                     Layout.fillWidth: true
                     visible: page.article === null
                     text: modelData.title
+                    Accessible.role: Accessible.Button
+                    Accessible.name: text
+                    contentItem: Controls.Label {
+                        text: parent.text
+                        wrapMode: Text.WordWrap
+                        Accessible.ignored: true
+                    }
                     onClicked: page.openTopic(index)
                 }
             }
@@ -133,6 +143,7 @@ ColumnLayout {
         modal: true
         title: qsTr("Support report")
         width: Math.min(530, parent.width - 24)
+        height: Math.min(implicitHeight, parent.height - 24)
         standardButtons: Controls.Dialog.Close
 
         contentItem: ColumnLayout {
@@ -144,12 +155,28 @@ ColumnLayout {
                 text: qsTr("The saved report contains the details shown below.")
             }
 
-            Controls.Label {
+            WidgetViewport {
+                id: reportScroll
                 Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                textFormat: Text.PlainText
-                font.family: "monospace"
-                text: page.guide.report
+                Layout.fillHeight: true
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 9
+                reserveScrollbarSpace: true
+                contentHeight: reportText.implicitHeight
+                Controls.TextArea {
+                    id: reportText
+                    width: reportScroll.viewportWidth
+                    Accessible.name: qsTr("Support report")
+                    readOnly: true
+                    wrapMode: Text.Wrap
+                    textFormat: TextEdit.PlainText
+                    font.family: "monospace"
+                    text: page.guide.report
+                    Keys.onPressed: event => {
+                        if (!(event.modifiers & Qt.ShiftModifier)) {
+                            event.accepted = reportScroll.scrollByKey(event.key);
+                        }
+                    }
+                }
             }
 
             Controls.Button {

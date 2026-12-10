@@ -32,27 +32,29 @@ ColumnLayout {
         return compact ? games.slice(0, 2) : games
     }
 
-    RowLayout {
+    Controls.TextField {
+        id: search
+        visible: !root.compact
+        placeholderText: qsTr("Search installed games")
+        Accessible.name: placeholderText
+        Layout.fillWidth: true
+        Layout.minimumHeight: metrics.rowHeight
+    }
+
+    Flow {
         visible: !root.compact
         Layout.fillWidth: true
         spacing: metrics.smallSpacing
-        Controls.TextField {
-            id: search
-            placeholderText: qsTr("Search installed games")
-            Accessible.name: placeholderText
-            Layout.fillWidth: true
-            Layout.minimumHeight: metrics.rowHeight
-        }
         Controls.ComboBox {
             id: filter
             model: [qsTr("All installed"), qsTr("Favorites"), qsTr("Recent")]
             Accessible.name: qsTr("Filter games")
-            Layout.minimumHeight: metrics.rowHeight
+            height: Math.max(implicitHeight, metrics.rowHeight)
         }
         Controls.Button {
             text: qsTr("Refresh")
             enabled: !root.library.scanning
-            Layout.minimumHeight: metrics.rowHeight
+            height: Math.max(implicitHeight, metrics.rowHeight)
             onClicked: root.library.refresh()
         }
     }
@@ -71,11 +73,13 @@ ColumnLayout {
     Repeater {
         model: root.shownGames
 
-        RowLayout {
+        GridLayout {
             required property var modelData
             id: row
             Layout.fillWidth: true
-            spacing: metrics.smallSpacing
+            columns: root.compact ? 3 : 2
+            columnSpacing: metrics.smallSpacing
+            rowSpacing: metrics.smallSpacing
             Kirigami.Icon {
                 source: row.modelData.icon
                 Layout.preferredWidth: root.compact ? 22 : 32
@@ -87,26 +91,40 @@ ColumnLayout {
                 Controls.Label {
                     Layout.fillWidth: true
                     color: root.textColor
-                    elide: Text.ElideRight
+                    elide: root.compact ? Text.ElideRight : Text.ElideNone
+                    wrapMode: root.compact ? Text.NoWrap : Text.Wrap
                     textFormat: Text.PlainText
                     text: row.modelData.title
                 }
                 Controls.Label {
                     visible: !root.compact
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
                     text: row.modelData.provider === "steam" ? qsTr("Steam") : qsTr("Desktop application")
                 }
             }
-            Controls.Button {
-                visible: !root.compact
-                Layout.minimumHeight: metrics.rowHeight
-                text: row.modelData.favorite ? qsTr("Remove favorite") : qsTr("Favorite")
-                onClicked: root.library.setFavorite(row.modelData.id, !row.modelData.favorite)
-            }
-            Controls.Button {
-                Layout.minimumHeight: metrics.rowHeight
-                text: !root.compact && row.modelData.provider === "steam" ? qsTr("Open in Steam") : qsTr("Play")
-                Accessible.name: qsTr("Play %1").arg(row.modelData.title)
-                onClicked: root.library.launch(row.modelData.id)
+            Flow {
+                Layout.columnSpan: root.compact ? 1 : 2
+                Layout.fillWidth: !root.compact
+                Layout.minimumWidth: root.compact ? play.implicitWidth : 0
+                Layout.preferredWidth: root.compact ? play.implicitWidth : root.width
+                Layout.maximumWidth: Layout.preferredWidth
+                spacing: metrics.smallSpacing
+                Controls.Button {
+                    visible: !root.compact
+                    height: Math.max(implicitHeight, metrics.rowHeight)
+                    text: row.modelData.favorite ? qsTr("Remove favorite") : qsTr("Favorite")
+                    Accessible.name: row.modelData.favorite ? qsTr("Remove %1 from favorites").arg(row.modelData.title)
+                        : qsTr("Add %1 to favorites").arg(row.modelData.title)
+                    onClicked: root.library.setFavorite(row.modelData.id, !row.modelData.favorite)
+                }
+                Controls.Button {
+                    id: play
+                    height: Math.max(implicitHeight, metrics.rowHeight)
+                    text: !root.compact && row.modelData.provider === "steam" ? qsTr("Open in Steam") : qsTr("Play")
+                    Accessible.name: qsTr("Play %1").arg(row.modelData.title)
+                    onClicked: root.library.launch(row.modelData.id)
+                }
             }
         }
     }

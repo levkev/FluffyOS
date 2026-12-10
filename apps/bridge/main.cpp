@@ -16,7 +16,6 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFutureWatcher>
-#include <QHBoxLayout>
 #include <QInputDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -26,6 +25,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QUrl>
 #include <QLockFile>
 #include <QVBoxLayout>
@@ -70,53 +70,60 @@ public:
     {
         setWindowTitle(tr("Fluffy Bridge"));
         resize(570, 425);
-        auto *layout = new QVBoxLayout(this);
-        details = new QLabel(this);
+        auto *frame = new QVBoxLayout(this);
+        frame->setContentsMargins(0, 0, 0, 0);
+        auto *scroll = new QScrollArea(this);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        frame->addWidget(scroll);
+        auto *content = new QWidget;
+        auto *layout = new QVBoxLayout(content);
+        scroll->setWidget(content);
+
+        details = new QLabel(content);
         details->setWordWrap(true);
         details->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
         details->setTextFormat(Qt::PlainText);
         details->setTextInteractionFlags(Qt::TextSelectableByMouse);
         layout->addWidget(details);
 
-        name = new QLineEdit(this);
+        name = new QLineEdit(content);
         name->setPlaceholderText(tr("Application name"));
         name->setAccessibleName(tr("Application name"));
         name->setMaxLength(100);
         layout->addWidget(name);
 
-        mode = new QComboBox(this);
+        mode = new QComboBox(content);
         mode->setAccessibleName(tr("Application type"));
         mode->addItem(tr("Portable application"));
         mode->addItem(tr("Installer"));
         layout->addWidget(mode);
 
-        auto *choose = new QPushButton(tr("Choose Windows file…"), this);
+        auto *choose = new QPushButton(tr("Choose Windows file…"), content);
         layout->addWidget(choose);
-        auto *companionActions = new QHBoxLayout;
-        pickCompanions = new QPushButton(this);
-        clearCompanions = new QPushButton(tr("Clear companion files"), this);
-        companionActions->addWidget(pickCompanions);
-        companionActions->addWidget(clearCompanions);
-        layout->addLayout(companionActions);
+        pickCompanions = new QPushButton(content);
+        clearCompanions = new QPushButton(tr("Clear companion files"), content);
+        layout->addWidget(pickCompanions);
+        layout->addWidget(clearCompanions);
         connect(pickCompanions, &QPushButton::clicked, this, [this] { chooseCompanions(); });
         connect(clearCompanions, &QPushButton::clicked, this, [this] {
             companions.clear();
             allowCompanions();
         });
-        start = new QPushButton(tr("Create environment and run"), this);
+        start = new QPushButton(tr("Create environment and run"), content);
         layout->addWidget(start);
-        gameLauncher = new QPushButton(tr("Choose game launcher…"), this);
+        gameLauncher = new QPushButton(tr("Choose game launcher…"), content);
         layout->addWidget(gameLauncher);
         connect(gameLauncher, &QPushButton::clicked, this, [this] { routeGame(); });
-        openManager = new QPushButton(tr("Open Bottles"), this);
+        openManager = new QPushButton(tr("Open Bottles"), content);
         layout->addWidget(openManager);
-        savedApps = new QPushButton(tr("Manage Windows applications…"), this);
+        savedApps = new QPushButton(tr("Manage Windows applications…"), content);
         layout->addWidget(savedApps);
         connect(savedApps, &QPushButton::clicked, this, [this] { manageApplications(); });
-        auto *statusLog = new QPushButton(tr("Show log"), this);
+        auto *statusLog = new QPushButton(tr("Show log"), content);
         layout->addWidget(statusLog);
 
-        progress = new QLabel(this);
+        progress = new QLabel(content);
         progress->setTextFormat(Qt::PlainText);
         progress->setWordWrap(true);
         progress->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
@@ -153,6 +160,7 @@ public:
             auto *logLayout = new QVBoxLayout(&logWindow);
             auto *entry = new QPlainTextEdit(log, &logWindow);
             entry->setReadOnly(true);
+            entry->setAccessibleName(tr("Fluffy Bridge log"));
             logLayout->addWidget(entry);
             logWindow.exec();
         });

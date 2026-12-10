@@ -816,6 +816,14 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Als Favorit markieren</translation>
         </message>
         <message>
+            <source>Remove %1 from favorites</source>
+            <translation>%1 aus Favoriten entfernen</translation>
+        </message>
+        <message>
+            <source>Add %1 to favorites</source>
+            <translation>%1 als Favorit markieren</translation>
+        </message>
+        <message>
             <source>Open in Steam</source>
             <translation>In Steam öffnen</translation>
         </message>
