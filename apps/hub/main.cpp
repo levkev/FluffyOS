@@ -10,9 +10,9 @@
 #include "readiness.h"
 #include "translations.h"
 
+#include <QApplication>
 #include <QCommandLineParser>
 #include <QDebug>
-#include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QSysInfo>
@@ -21,7 +21,8 @@
 
 int main(int argc, char *argv[])
 {
-    QGuiApplication app(argc, argv);
+    // Plasma's native file picker uses Qt Widgets, even when the caller is QML.
+    QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("Fluffy Hub"));
     app.setApplicationVersion(QStringLiteral(FLUFFYOS_VERSION));
     app.setOrganizationName(QStringLiteral("FluffyOS"));

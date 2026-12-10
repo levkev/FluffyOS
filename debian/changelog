@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev31) unstable; urgency=medium
+
+  * Use the native Plasma file picker for appearance profiles and support reports.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 02:42:00 +0000
+
 fluffyos (0.1.0~dev30) unstable; urgency=medium
 
   * Keep gaming, help and Windows application controls reachable with enlarged text.

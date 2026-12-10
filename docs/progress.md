@@ -62,6 +62,8 @@ Dev29 adds Fluffy Dawn, a native light scheme with warm neutral surfaces, plum t
 
 Dev30 keeps the Games heading and library search visible at 640 × 480 logical pixels with 14-point German text. The library scrolls to newly focused game actions and exposes the game name on its favorite and play controls. In the VM, Tab and End reached the bottom of the offline guide, support report and Gaming readiness with visible focus. The Bridge scrolls to its application manager and log as the user tabs through the form. These checks covered the dark, light, and high-contrast schemes, and the English Hub saved its report on Fluffy Neon.
 
+Dev31 enables Plasma’s native file picker for Hub profiles and support reports. The filename and file-type labels followed Fluffy Neon, Fluffy Dawn, and Fluffy High Contrast. The VM saved a report and profile with their automatic extensions, then opened the profile with 14-point German text at 125% scaling. Cancelling and previewing left the saved appearance unchanged. The importer continued to reject a symbolic link.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
