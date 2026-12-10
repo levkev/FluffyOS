@@ -1,6 +1,6 @@
 # Appearance preset wallpapers
 
-The project owner supplied the twelve original PNGs in [assets/wallpapers](../../assets/wallpapers). Fluffy Hub offers both images for each preset under **Personalise → Presets and profiles**. The preview shows the selected image before it is applied to the primary display. The wallpaper can be applied independently of the palette and card settings.
+The project owner supplied the twelve original PNGs in [assets/wallpapers](../../assets/wallpapers). Fluffy Hub offers both images for each preset under **Personalise → Appearance profiles**. The preview shows the selected image before it is applied to the primary display. The wallpaper can be applied independently of the palette and card settings.
 
 | Preset | Wallpaper 1 | Wallpaper 2 |
 | --- | --- | --- |
