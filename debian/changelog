@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev42) unstable; urgency=medium
+
+  * Add optional desktop setup and an offline path from Plasma Welcome.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 15:14:00 +0000
+
 fluffyos (0.1.0~dev41) unstable; urgency=medium
 
   * Keep the Plymouth unlock controls clear of cryptsetup retry messages.

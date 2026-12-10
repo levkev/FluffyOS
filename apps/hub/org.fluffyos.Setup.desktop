@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FluffyOS Desktop Setup
+Name[de]=FluffyOS-Desktop einrichten
+Exec=fluffy-hub --page setup
+Icon=org.fluffyos.Hub
+Terminal=false
+NoDisplay=true

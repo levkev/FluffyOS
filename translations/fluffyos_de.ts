@@ -1104,6 +1104,18 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>Main</name>
         <message>
+            <source>Continue setup</source>
+            <translation>Einrichtung fortsetzen</translation>
+        </message>
+        <message>
+            <source>Skip setup</source>
+            <translation>Einrichtung überspringen</translation>
+        </message>
+        <message>
+            <source>Desktop setup</source>
+            <translation>Desktop einrichten</translation>
+        </message>
+        <message>
             <source>Fluffy Hub</source>
             <translation>Fluffy Hub</translation>
         </message>
@@ -2149,6 +2161,161 @@ Anzeigeplattform: %5
         <message>
             <source>Power</source>
             <translation>Energie</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetupPage</name>
+        <message>
+            <source>Checking network and graphics…</source>
+            <translation>Netzwerk und Grafik werden geprüft…</translation>
+        </message>
+        <message>
+            <source>NetworkManager reports internet access.</source>
+            <translation>NetworkManager meldet Internetzugang.</translation>
+        </message>
+        <message>
+            <source>Offline. Download Steam, Heroic and optional tools when you reconnect.</source>
+            <translation>Offline. Lade Steam, Heroic und optionale Werkzeuge herunter, sobald du wieder online bist.</translation>
+        </message>
+        <message>
+            <source>The connection has limited access. Connect to the internet before downloading.</source>
+            <translation>Der Zugriff ist eingeschränkt. Stelle vor dem Herunterladen eine Internetverbindung her.</translation>
+        </message>
+        <message>
+            <source>Internet access could not be checked. The desktop and offline guide are ready to use.</source>
+            <translation>Der Internetzugang konnte nicht geprüft werden. Der Desktop und die Offline-Hilfe sind verfügbar.</translation>
+        </message>
+        <message>
+            <source>Welcome to FluffyOS</source>
+            <translation>Willkommen bei FluffyOS</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Fertig</translation>
+        </message>
+        <message>
+            <source>Your desktop is ready. Change or skip any of these settings.</source>
+            <translation>Dein Desktop ist bereit. Du kannst diese Einstellungen ändern oder überspringen.</translation>
+        </message>
+        <message>
+            <source>Language and region</source>
+            <translation>Sprache und Region</translation>
+        </message>
+        <message>
+            <source>Keyboard layout</source>
+            <translation>Tastaturbelegung</translation>
+        </message>
+        <message>
+            <source>Desktop appearance</source>
+            <translation>Desktop-Erscheinungsbild</translation>
+        </message>
+        <message>
+            <source>The default is Fluffy Desktop with Fluffy Neon and Signature presence. Preview Classic or Minimal, or choose a different accent and wallpaper.</source>
+            <translation>Voreingestellt sind Fluffy Desktop, Fluffy Neon und die Charakterpräsenz »Signature«. Sieh dir Klassisch oder Minimal an oder wähle eine andere Akzentfarbe und ein anderes Hintergrundbild.</translation>
+        </message>
+        <message>
+            <source>Preview layouts</source>
+            <translation>Layouts ansehen</translation>
+        </message>
+        <message>
+            <source>Preview themes and wallpaper</source>
+            <translation>Designs und Hintergründe ansehen</translation>
+        </message>
+        <message>
+            <source>Personalise</source>
+            <translation>Anpassen</translation>
+        </message>
+        <message>
+            <source>Downloads and graphics</source>
+            <translation>Downloads und Grafik</translation>
+        </message>
+        <message>
+            <source>The system reports that a restart is required.</source>
+            <translation>Das System meldet, dass ein Neustart erforderlich ist.</translation>
+        </message>
+        <message>
+            <source>Network settings</source>
+            <translation>Netzwerkeinstellungen</translation>
+        </message>
+        <message>
+            <source>Graphics readiness</source>
+            <translation>Grafik prüfen</translation>
+        </message>
+        <message>
+            <source>Additional Drivers</source>
+            <translation>Zusätzliche Treiber</translation>
+        </message>
+        <message>
+            <source>Refresh checks</source>
+            <translation>Erneut prüfen</translation>
+        </message>
+        <message>
+            <source>The Steam launcher is available. Steam handles its own download and sign-in.</source>
+            <translation>Der Steam-Start ist verfügbar. Steam übernimmt den Download und die Anmeldung.</translation>
+        </message>
+        <message>
+            <source>Steam setup is optional. The Steam launcher is not available yet.</source>
+            <translation>Steam ist optional. Die Steam-Startanwendung ist noch nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>Checking for Heroic…</source>
+            <translation>Heroic wird gesucht…</translation>
+        </message>
+        <message>
+            <source>Heroic status is unavailable.</source>
+            <translation>Der Status von Heroic konnte nicht ermittelt werden.</translation>
+        </message>
+        <message>
+            <source>Heroic is installed.</source>
+            <translation>Heroic ist installiert.</translation>
+        </message>
+        <message>
+            <source>Heroic is available separately in Discover when you are online.</source>
+            <translation>Heroic ist online separat über Discover verfügbar.</translation>
+        </message>
+        <message>
+            <source>Open Steam</source>
+            <translation>Steam öffnen</translation>
+        </message>
+        <message>
+            <source>Open Heroic</source>
+            <translation>Heroic öffnen</translation>
+        </message>
+        <message>
+            <source>Find apps in Discover</source>
+            <translation>Apps in Discover suchen</translation>
+        </message>
+        <message>
+            <source>Windows apps and controllers</source>
+            <translation>Windows-Apps und Controller</translation>
+        </message>
+        <message>
+            <source>In Fluffy Bridge, choose an EXE or MSI you trust, such as a known game installer. Review its details before running it.</source>
+            <translation>Wähle in Fluffy Bridge eine vertrauenswürdige EXE- oder MSI-Datei aus, etwa ein bekanntes Spiel-Installationsprogramm. Prüfe die Details, bevor du sie ausführst.</translation>
+        </message>
+        <message>
+            <source>Open Fluffy Bridge</source>
+            <translation>Fluffy Bridge öffnen</translation>
+        </message>
+        <message>
+            <source>Controller setup</source>
+            <translation>Controller einrichten</translation>
+        </message>
+        <message>
+            <source>Sound and microphone</source>
+            <translation>Ton und Mikrofon</translation>
+        </message>
+        <message>
+            <source>Updates, backup and recovery</source>
+            <translation>Aktualisierung, Sicherung und Wiederherstellung</translation>
+        </message>
+        <message>
+            <source>Open Updates</source>
+            <translation>Aktualisierungen öffnen</translation>
+        </message>
+        <message>
+            <source>Open offline help</source>
+            <translation>Offline-Hilfe öffnen</translation>
         </message>
     </context>
 </TS>

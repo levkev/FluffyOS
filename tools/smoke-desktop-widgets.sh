@@ -112,7 +112,7 @@ if [ -n "$mode" ]; then
     fi
 fi
 
-for section in home games tools settings help couch; do
+for section in home games tools settings help couch setup; do
     QT_QPA_PLATFORM=wayland fluffy-hub --page "$section" --smoke-test
 done
 

@@ -156,6 +156,16 @@ void DesktopServices::activate(const QString &action)
         start(QStringLiteral("plasma-systemmonitor"));
     } else if (action == QStringLiteral("kde-settings")) {
         start(QStringLiteral("systemsettings"));
+    } else if (action == QStringLiteral("kde-language")) {
+        start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_regionandlang")});
+    } else if (action == QStringLiteral("kde-keyboard")) {
+        start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_keyboard")});
+    } else if (action == QStringLiteral("kde-network")) {
+        start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_networkmanagement")});
+    } else if (action == QStringLiteral("drivers")) {
+        start(QStringLiteral("software-properties-qt"), {QStringLiteral("--open-tab"), QStringLiteral("4")});
+    } else if (action == QStringLiteral("updates")) {
+        start(QStringLiteral("plasma-discover"), {QStringLiteral("--mode"), QStringLiteral("Update")});
     } else if (action == QStringLiteral("kde-colours")) {
         start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_colors")});
     } else if (action == QStringLiteral("kde-fonts")) {
