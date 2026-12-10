@@ -15,7 +15,7 @@ PlasmoidItem {
     readonly property bool showGames: String(Plasmoid.configuration.showGames) !== "false"
     readonly property bool showHelp: String(Plasmoid.configuration.showHelp) !== "false"
     readonly property bool metricsPaused: gamingClient.state.effective === true
-    readonly property bool sampleMetrics: visible && !layoutHidden && showSystem && !metricsPaused
+    readonly property bool sampleMetrics: visible && !layoutHidden && showSystem && ScreenLockState.unlocked && !metricsPaused
     readonly property var cardOrder: {
         const defaults = ["system", "games", "help"];
         const stored = (Plasmoid.configuration.order || "").split(",");
