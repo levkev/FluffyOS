@@ -44,6 +44,8 @@ build_image() {
     chooser_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePackages"]["kubuntu-installer-prompt"])' \
         "$repo/config/base-manifest.json")
     wanted[kubuntu-installer-prompt]=$chooser_version+fluffyos1
+    wanted[plasma-welcome]=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["plasma-welcome"])' \
+        "$repo/config/base-manifest.json")
     shopt -s nullglob
     debs=("$packages"/*.deb)
     [[ ${#debs[@]} == "${#wanted[@]}" ]] || die "Expected exactly ${#wanted[@]} .deb inputs"
