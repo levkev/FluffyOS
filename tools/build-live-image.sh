@@ -152,6 +152,14 @@ build_image() {
     install -m 0644 -- "$root/usr/share/pixmaps/org.fluffyos.Hub.png" "$branding/icon.png"
     sed -i 's/^branding: kubuntu$/branding: fluffyos/' "$root/etc/calamares/settings.conf"
 
+    path=$root/etc/calamares/modules/bootloader.conf
+    [[ -f $path && ! -L $path ]] || die "Missing Calamares bootloader configuration in the base image"
+    if grep -Eq '^[[:space:]]*installEFIFallback[[:space:]]*:' "$path"; then
+        die "Unexpected Calamares EFI fallback setting in the base image"
+    fi
+    # Ubuntu grub-install writes a signed shim fallback. Calamares would replace it with GRUB.
+    printf '\ninstallEFIFallback: false\n' >> "$path"
+
     path=$root/etc/calamares/modules/packages.conf
     grep -Fxq '      - libcalamaresui3.3' "$path" ||
         die "Unexpected Calamares removal list in the base image"

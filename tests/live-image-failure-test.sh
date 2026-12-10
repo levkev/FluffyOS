@@ -13,6 +13,10 @@ mkdir -- "$work/bin" "$work/output"
 # The writer test only needs a file to reach the ISO-writing step.
 cat > "$work/bin/mksquashfs" <<'EOF'
 #!/usr/bin/env bash
+if ! grep -Fxq 'installEFIFallback: false' "$1/etc/calamares/modules/bootloader.conf"; then
+    printf 'The live installer would overwrite the signed EFI fallback\n' >&2
+    exit 1
+fi
 printf 'Squashfs placeholder for the writer failure test\n' > "$2"
 EOF
 cat > "$work/bin/xorriso" <<'EOF'
