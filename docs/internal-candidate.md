@@ -1,5 +1,19 @@
 # FluffyOS internal review builds
 
+## Dev42
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev42-amd64.iso` |
+| SHA-256 | `0e0f20d4e7374d8fbc2076261ae677cec4681b2863a105e47f3cf3eb2dabc035` |
+| Image recipe checkout | `52ea74cab48004fbb0bbd5ef59ddf4723eb52b9c` |
+| Package source checkout | `b6cbaadfe1a930ded8e737a38210b3ab51d58882` |
+| Base and kernel | Kubuntu 26.04.1 LTS, amd64, Linux 7.0.0-30-generic |
+
+The clean package build passed all 17 tests. The signed dev41-to-dev42 APT test verified both release signatures, refreshed the index twice, upgraded all nine packages and rejected an unrelated signing key. A regression test forced the ISO writer to fail with status 73 and checked that the builder left no staging directory or output. The subsequent full image build succeeded.
+
+The first-run setup and the updated read-only encrypted recovery guide are included in this build. Fresh-media first-login qualification is in progress. [Dev42 qualification](https://github.com/levkev/FluffyOS/issues/128)
+
 ## Dev41
 
 | Item | Value |
