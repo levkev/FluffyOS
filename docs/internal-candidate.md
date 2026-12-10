@@ -16,6 +16,8 @@ The exact dev46 ISO completed a guided offline ext4 install to a blank 40 GiB Vi
 
 A separate QEMU TCG live boot reached the Wayland desktop through Safe Graphics. The guest reported Secure Boot enabled and the kernel command line contained nomodeset.
 
+A second offline installation used guided ext4 with LUKS2, a separate ext4 boot partition and a FAT32 EFI system partition. On disk-only Secure Boot at 1280 × 800 and 800 × 600, Plymouth rejected an incorrect passphrase, displayed the retry controls and error on separate lines, and accepted the correct passphrase. The wide run reached Wayland with all nine packages and passing package audits. In a separate Secure Boot live boot, the documented read-only LUKS2 and ext4 mounts exposed the package log. A fixture copied to a separate backup disk matched its original SHA-256. The source virtual disk also had the same SHA-256 before and after the recovery session. [Encryption qualification](https://github.com/levkev/FluffyOS/issues/114), [Plymouth retry](https://github.com/levkev/FluffyOS/issues/119)
+
 Dev46 is for internal review. Physical hardware qualification, native workload measurements and the signed-in Steam Proton flow remain open. [Hardware qualification](https://github.com/levkev/FluffyOS/issues/55), [performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
 
 ## Dev45
