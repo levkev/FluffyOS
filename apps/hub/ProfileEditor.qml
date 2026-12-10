@@ -15,7 +15,8 @@ Controls.Dialog {
     readonly property var presetNames: ({"fluffy-neon": "Fluffy Neon", "cyber-ice": "Cyber Ice",
         "sakura-night": "Sakura Night", "midnight-stealth": "Midnight Stealth",
         "light": qsTr("Light"), "forest-green": qsTr("Forest Green")})
-    readonly property var presetIds: Object.keys(presetNames)
+    readonly property var presetIds: ["fluffy-neon", "cyber-ice", "sakura-night", "midnight-stealth",
+        "light", "forest-green"]
 
     DensityMetrics {
         id: metrics
