@@ -21,7 +21,7 @@ Restart and press **Esc** after the firmware screen to reveal GRUB if it is hidd
    lsblk -o NAME,PATH,SIZE,FSTYPE,LABEL,UUID,MOUNTPOINTS
    ```
 
-2. For a guided, unencrypted ext4 installation, replace `/dev/vdXN` with the ext4 partition you identified. If Dolphin already mounted it, eject that volume in Dolphin first. Leave the EFI partition alone. Use a layout-specific recovery procedure for encrypted, damaged or unfamiliar filesystems.
+2. For a guided, unencrypted ext4 installation, replace `/dev/vdXN` with the ext4 partition you identified. If Dolphin already mounted it, eject that volume in Dolphin first. Leave the EFI partition alone. For guided ext4 inside LUKS2, follow the encrypted steps below. Damaged or unfamiliar filesystems need a layout-specific recovery procedure.
 
    ```sh
    sudo mkdir -p /mnt/fluffy-recovery
@@ -37,6 +37,35 @@ Restart and press **Esc** after the firmware screen to reveal GRUB if it is hidd
    ```
 
 4. Include artwork, game saves and launcher data as needed. Some of those files live in hidden folders outside Documents. Verify that you can read the copy and open the expected files. Close the log viewer and file manager, run `sudo umount /mnt/fluffy-recovery`, then safely remove the backup device.
+
+### Guided ext4 with LUKS2
+
+Use the live session and the disk passphrase for the guided layout with a FAT32 EFI partition, a separate ext4 `/boot`, and an ext4 root inside LUKS2.
+
+1. Use the `lsblk` command above to identify the installed disk and its `crypto_LUKS` partition. Verify the backup device separately. If Dolphin already opened the encrypted partition, close it there before proceeding.
+2. Replace `/dev/vdXN` with the identified LUKS partition. Enter the passphrase when prompted. Confirm that the mapping reports type `LUKS2` and mode `readonly`.
+
+   ```sh
+   sudo cryptsetup open --type luks --readonly /dev/vdXN fluffy-recovery-root
+   sudo cryptsetup status fluffy-recovery-root
+   lsblk -o NAME,PATH,FSTYPE,RO,MOUNTPOINTS
+   ```
+
+3. Confirm that the mapped filesystem is ext4, then mount it read-only with journal replay disabled. Check that `findmnt` shows `ro` and `norecovery` before copying files.
+
+   ```sh
+   sudo mkdir -p /mnt/fluffy-recovery
+   sudo mount -t ext4 -o ro,noload /dev/mapper/fluffy-recovery-root /mnt/fluffy-recovery
+   findmnt /mnt/fluffy-recovery
+   ```
+
+4. Use the log and file-copy steps above. For an individual copied file, run `sudo sha256sum` with the full source path and the full backup path. Both hashes should match. Close applications using the files and unmount the installed filesystem before closing the mapping.
+
+   ```sh
+   sudo umount /mnt/fluffy-recovery && sudo cryptsetup close fluffy-recovery-root
+   ```
+
+5. Eject the backup volume before disconnecting it.
 
 ## Finish an interrupted package update
 
