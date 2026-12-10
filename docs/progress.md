@@ -72,7 +72,9 @@ The dev31 image with SHA-256 `c287f87c11ee717000f333adc816f14bd4b2de4c85bbecb82e
 
 The partition contrast build uses four matching packages from Ubuntu Calamares 3.3.14 with a palette patch. Its ISO SHA-256 is `2389b1891d0f73ebe60ea260535d303e392b3a29e542de9c9ae852622204ba6a`. In the Secure Boot guest, the partition and summary screens showed the blank 40 GiB target and the proposed FAT32 EFI and ext4 system partitions with readable names, sizes and filesystem labels.
 
-The sign-in and lock branding build has ISO SHA-256 `0e02a5bcad3974290c387c432a79b2904b63326825798bfd4746358931f95d7d`. The image carries a FluffyOS theme that reuses the Kubuntu Breeze greeter. In the dev31 VM, SDDM displayed the wolf-and-star avatar and Fluffy Neon City wallpaper. A new user inherited the default avatar and saw it on the Plasma lock screen. SDDM and the locker rejected an incorrect password, then accepted the correct password. The live chooser and Plymouth branding remain part of [the boot branding issue](https://github.com/levkev/FluffyOS/issues/68).
+The sign-in and lock branding build has ISO SHA-256 `0e02a5bcad3974290c387c432a79b2904b63326825798bfd4746358931f95d7d`. The image carries a FluffyOS theme that reuses the Kubuntu Breeze greeter. In the dev31 VM, SDDM displayed the wolf-and-star avatar and Fluffy Neon City wallpaper. A new user inherited the default avatar and saw it on the Plasma lock screen. SDDM and the locker rejected an incorrect password, then accepted the correct password. Plymouth branding remains part of [the boot branding issue](https://github.com/levkev/FluffyOS/issues/68).
+
+The live chooser build has ISO SHA-256 `da5795eb5bc3dcad5f967b4636c031895ecbcfb60172411dda91a38e6aa32865`. It uses the wolf-and-star logo, the FluffyOS wordmark and Fluffy Neon City with a dark tint over the artwork. The English **Install FluffyOS** action opened Calamares. On a second UEFI boot with German selected through the kernel locale, the labels fit and **FluffyOS ausprobieren** opened the German Plasma Wayland desktop by keyboard.
 
 ## Remaining milestones
 

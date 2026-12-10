@@ -1,0 +1,101 @@
+Description: Apply FluffyOS branding to the Kubuntu live chooser
+ Keep the existing connection, language and session transitions and
+ use the FluffyOS image assets and product labels.
+Forwarded: not-needed
+
+--- a/src/backgroundscreen.cpp
++++ b/src/backgroundscreen.cpp
+@@ -20 +20,4 @@
+-    QImage rawImage(":/background");
++    QImage rawImage(QStringLiteral("/usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png"));
++    if (rawImage.isNull()) {
++        rawImage.load(QStringLiteral(":/background"));
++    }
+@@ -42,0 +46 @@
++    painter.fillRect(rect(), QColor(13, 16, 34, 190));
+--- a/src/installerprompt.cpp
++++ b/src/installerprompt.cpp
+@@ -44,0 +45,2 @@
++    ui->label->setFixedSize(96, 96);
++    ui->label->setPixmap(QPixmap(QStringLiteral("/usr/share/pixmaps/org.fluffyos.Hub.png")));
+@@ -79 +81,4 @@
+-    QImage rawImage(":/background");
++    QImage rawImage(QStringLiteral("/usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png"));
++    if (rawImage.isNull()) {
++        rawImage.load(QStringLiteral(":/background"));
++    }
+@@ -459 +464,2 @@
+-}
++    painter.fillRect(rect(), QColor(13, 16, 34, 190));
++}
+--- a/src/installerprompt.ui
++++ b/src/installerprompt.ui
+@@ -20 +20 @@
+-   <string>Try or Install Kubuntu</string>
++   <string>Try or Install FluffyOS</string>
+@@ -259,0 +260,10 @@
++           <widget class="QLabel" name="productWordmark">
++            <property name="text">
++             <string notr="true">FluffyOS</string>
++            </property>
++            <property name="styleSheet">
++             <string notr="true">color: #f7f4ff; font-size: 48px; font-weight: 700; padding: 0 12px;</string>
++            </property>
++           </widget>
++          </item>
++          <item>
+@@ -503 +513 @@
+-         <string>&lt;p&gt;&lt;span style=&quot;font-size:18px; color: rgb(252, 252, 252); margin-bottom: 0;&quot;&gt;Run live environment&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:16px;&quot;&gt;Run Kubuntu from the installation media without changing a system disk. Changes made to this environment will not be saved when the computer is shut down.&lt;/span&gt;&lt;/p&gt;</string>
++         <string>&lt;p&gt;&lt;span style=&quot;font-size:18px; color: rgb(252, 252, 252); margin-bottom: 0;&quot;&gt;Run live environment&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:16px;&quot;&gt;Run FluffyOS from the installation media without changing a system disk. Changes made to this environment will not be saved when the computer is shut down.&lt;/span&gt;&lt;/p&gt;</string>
+@@ -509 +519 @@
+-         <string>  Try Kubuntu</string>
++         <string>  Try FluffyOS</string>
+@@ -561 +571 @@
+-         <string>&lt;p&gt;&lt;span style=&quot;font-size:18px; color: rgb(252, 252, 252); margin-bottom: 0;&quot;&gt;Install to this system&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size:16px;&quot;&gt;Install Kubuntu to a system disk by itself, or alongside an existing operating system.&lt;/span&gt;&lt;/p&gt;</string>
++         <string>&lt;p&gt;&lt;span style=&quot;font-size:18px; color: rgb(252, 252, 252); margin-bottom: 0;&quot;&gt;Install to this system&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;font-size:16px;&quot;&gt;Install FluffyOS to a system disk by itself, or alongside an existing operating system.&lt;/span&gt;&lt;/p&gt;</string>
+@@ -567 +577 @@
+-         <string>  Install Kubuntu</string>
++         <string>  Install FluffyOS</string>
+--- a/src/translations/kubuntu-installer-prompt_de.ts
++++ b/src/translations/kubuntu-installer-prompt_de.ts
+@@ -6,0 +7,16 @@
++        <source>Language</source>
++        <translation>Sprache</translation>
++    </message>
++    <message>
++        <source>Connection</source>
++        <translation>Verbindung</translation>
++    </message>
++    <message>
++        <source>&lt;p&gt;&lt;span style="font-size:18px; color: rgb(252, 252, 252); margin-bottom: 0;"&gt;Run live environment&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=" font-size:16px;"&gt;Run FluffyOS from the installation media without changing a system disk. Changes made to this environment will not be saved when the computer is shut down.&lt;/span&gt;&lt;/p&gt;</source>
++        <translation>FluffyOS vom Installationsmedium starten. Änderungen gehen beim Ausschalten verloren.</translation>
++    </message>
++    <message>
++        <source>&lt;p&gt;&lt;span style="font-size:18px; color: rgb(252, 252, 252); margin-bottom: 0;"&gt;Install to this system&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style="font-size:16px;"&gt;Install FluffyOS to a system disk by itself, or alongside an existing operating system.&lt;/span&gt;&lt;/p&gt;</source>
++        <translation>FluffyOS auf einem Datenträger installieren. Ein vorhandenes Betriebssystem kann erhalten bleiben.</translation>
++    </message>
++    <message>
+@@ -8,2 +24,2 @@
+-        <source>Try or Install Kubuntu</source>
+-        <translation type="unfinished"></translation>
++        <source>Try or Install FluffyOS</source>
++        <translation>FluffyOS ausprobieren oder installieren</translation>
+@@ -23 +39 @@
+-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt;&quot;&gt;Try Kubuntu without installing it on your system. Allows you to use programs, browse the Web, and even temporarily install apps without modifying your system. Changes made within the live environment will be lost when the computer shuts down.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
++        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt;&quot;&gt;Try FluffyOS without installing it on your system. Allows you to use programs, browse the Web, and even temporarily install apps without modifying your system. Changes made within the live environment will be lost when the computer shuts down.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+@@ -28,2 +44,2 @@
+-        <source>  Try Kubuntu</source>
+-        <translation type="unfinished"></translation>
++        <source>  Try FluffyOS</source>
++        <translation>  FluffyOS ausprobieren</translation>
+@@ -33 +49 @@
+-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt;&quot;&gt;Install Kubuntu onto your system. You can install Kubuntu by itself, or alongside an existing operating system.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
++        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:12pt;&quot;&gt;Install FluffyOS onto your system. You can install FluffyOS by itself, or alongside an existing operating system.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+@@ -38,2 +54,2 @@
+-        <source>  Install Kubuntu</source>
+-        <translation type="unfinished"></translation>
++        <source>  Install FluffyOS</source>
++        <translation>  FluffyOS installieren</translation>
+@@ -102 +118 @@
+-        <source>Kubuntu</source>
++        <source>FluffyOS</source>

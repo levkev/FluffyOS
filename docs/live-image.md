@@ -5,7 +5,8 @@ Use an amd64 Kubuntu 26.04 build VM with at least 20 GiB free on a Linux filesys
 1. Download the Kubuntu image in [the base manifest](../config/base-manifest.json). Verify the Kubuntu release checksum manifest signature with the listed signer fingerprint and confirm the ISO checksum. The builder also rejects an ISO whose SHA-256 differs from the pinned value.
 2. [Build the matching FluffyOS Debian packages](../README.md#build-local-debian-packages). Put the nine component packages from one build into an empty directory.
 3. Enable the official Kubuntu APT source entries in the disposable build VM. Fetch the pinned Calamares source into a build directory with `apt-get source --download-only calamares=3.3.14-0ubuntu25`. From that directory, install its build dependencies with `sudo apt-get build-dep ./calamares_3.3.14-0ubuntu25.dsc`. The FluffyOS helper verifies the source descriptor, applies a palette fix to the installer partition legend and stages the four matching Calamares runtime packages.
-4. Add the pinned runtime dependencies from the configured Kubuntu APT repositories. Run the following from the repository root. Set the paths to your build inputs and output.
+4. In a build directory, fetch the live chooser source with `apt-get source --download-only kubuntu-installer-prompt=26.04.3` and install its prerequisites with `sudo apt-get build-dep ./kubuntu-installer-prompt_26.04.3.dsc`. The chooser build keeps the existing language, network and installer controls.
+5. Add the pinned runtime dependencies from the configured Kubuntu APT repositories. Run the following from the repository root. Set the paths to your build inputs and output.
 
 ```sh
 sudo apt update
@@ -13,16 +14,18 @@ sudo apt install xorriso squashfs-tools
 checkout=$PWD
 packages=/path/to/deb-inputs
 installer_source=/path/to/calamares_3.3.14-0ubuntu25.dsc
+chooser_source=/path/to/kubuntu-installer-prompt_26.04.3.dsc
 base=/path/to/kubuntu-26.04.1-desktop-amd64.iso
 output=/path/to/FluffyOS-development-amd64.iso
 bash tools/build-live-installer.sh "$installer_source" "$packages"
+bash tools/build-live-chooser.sh "$chooser_source" "$packages"
 (cd "$packages" && xargs -r apt-get download < "$checkout/config/live-dependencies.txt")
 sudo bash tools/build-live-image.sh "$base" "$packages" "$output"
 ```
 
 The builder installs the local packages in a separate mount and network namespace. It sets the Fluffy Neon desktop defaults, adds FluffyOS branding to Calamares, SDDM and the Plasma lock screen, and replays the source ISO's boot configuration. The output includes a SHA-256 file and a record of the build tools and package hashes. The ISO includes the installed package manifest at `/casper/filesystem.manifest`.
 
-From the output directory, run `sha256sum -c FluffyOS-development-amd64.iso.sha256`. Boot the image in a new UEFI VM with 8 GiB RAM and an empty virtual disk or no disk. Confirm that GRUB offers **Try or Install FluffyOS** and **FluffyOS (safe graphics)**. Select the first entry, then choose **Try Kubuntu** in the live chooser. In Konsole, check the session and package version, then open Fluffy Hub.
+From the output directory, run `sha256sum -c FluffyOS-development-amd64.iso.sha256`. Boot the image in a new UEFI VM with 8 GiB RAM and an empty virtual disk or no disk. Confirm that GRUB offers **Try or Install FluffyOS** and **FluffyOS (safe graphics)**. Select the first entry, then choose **Try FluffyOS** in the live chooser. In Konsole, check the session and package version, then open Fluffy Hub.
 
 ```sh
 test "$XDG_SESSION_TYPE" = wayland

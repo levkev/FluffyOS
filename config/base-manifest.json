@@ -16,7 +16,8 @@
     "kwin-wayland": "4:6.6.6-0ubuntu0.1",
     "libqt6core6t64": "6.10.2+dfsg-7",
     "qml6-module-org-kde-kirigami": "6.24.0-0ubuntu1",
-    "calamares": "3.3.14-0ubuntu25"
+    "calamares": "3.3.14-0ubuntu25",
+    "kubuntu-installer-prompt": "26.04.3"
   },
   "vmVerification": {
     "date": "2026-12-09",

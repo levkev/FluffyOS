@@ -13,7 +13,7 @@ die() {
 
 build_image() {
     local repo base packages output stage iso squash root audit identity name version arch
-    local expected actual file package_version="" installer_version path hash
+    local expected actual file package_version="" installer_version chooser_version path hash
     local -a debs=() install_paths=() mounted=()
     local -A wanted=() seen=()
     repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -41,6 +41,9 @@ build_image() {
     for name in calamares calamares-data libcalamares3.3 libcalamaresui3.3; do
         wanted[$name]=$installer_version+fluffyos1
     done
+    chooser_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePackages"]["kubuntu-installer-prompt"])' \
+        "$repo/config/base-manifest.json")
+    wanted[kubuntu-installer-prompt]=$chooser_version+fluffyos1
     shopt -s nullglob
     debs=("$packages"/*.deb)
     [[ ${#debs[@]} == "${#wanted[@]}" ]] || die "Expected exactly ${#wanted[@]} .deb inputs"
