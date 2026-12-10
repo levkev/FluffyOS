@@ -10,7 +10,7 @@ Use an amd64 Kubuntu 26.04 build VM with at least 20 GiB free on a Linux filesys
 
 ```sh
 sudo apt update
-sudo apt install xorriso squashfs-tools
+sudo apt install xorriso squashfs-tools cpio
 checkout=$PWD
 packages=/path/to/deb-inputs
 installer_source=/path/to/calamares_3.3.14-0ubuntu25.dsc
@@ -23,9 +23,9 @@ bash tools/build-live-chooser.sh "$chooser_source" "$packages"
 sudo bash tools/build-live-image.sh "$base" "$packages" "$output"
 ```
 
-The builder installs the local packages in a separate mount and network namespace. It sets the Fluffy Neon desktop defaults, adds FluffyOS branding to Calamares, SDDM and the Plasma lock screen, and replays the source ISO's boot configuration. The output includes a SHA-256 file and a record of the build tools and package hashes. The ISO includes the installed package manifest at `/casper/filesystem.manifest`.
+The builder installs the local packages in a separate mount and network namespace. It sets the Fluffy Neon desktop defaults, adds FluffyOS branding to Plymouth, Calamares, SDDM and the Plasma lock screen, and replays the source ISO's boot configuration. The live initrd appends a Plymouth archive to the original initrd. The 192 × 128 Plymouth watermark is a scaled copy of the supplied brand asset and uses the native spinner and text fallback. The output includes a SHA-256 file and a record of the build tools and package hashes. The ISO includes the installed package manifest at `/casper/filesystem.manifest`.
 
-From the output directory, run `sha256sum -c FluffyOS-development-amd64.iso.sha256`. Boot the image in a new UEFI VM with 8 GiB RAM and an empty virtual disk or no disk. Confirm that GRUB offers **Try or Install FluffyOS** and **FluffyOS (safe graphics)**. Select the first entry, then choose **Try FluffyOS** in the live chooser. In Konsole, check the session and package version, then open Fluffy Hub.
+From the output directory, run `sha256sum -c FluffyOS-development-amd64.iso.sha256`. Boot the image in a new UEFI VM with 8 GiB RAM and an empty virtual disk or no disk. Confirm that GRUB offers **Try or Install FluffyOS** and **FluffyOS (safe graphics)**. Select the first entry and check that the wolf-and-star logo, FluffyOS title and spinner fit on the boot display. Then choose **Try FluffyOS** in the live chooser. In Konsole, check the session and package version, then open Fluffy Hub.
 
 ```sh
 test "$XDG_SESSION_TYPE" = wayland
@@ -34,6 +34,6 @@ kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage
 fluffy-hub
 ```
 
-Expect `org.fluffyos.neon` from the configuration check. Verify the wallpaper, panels, desktop widgets and Hub window on the first login. Open **Install Kubuntu 26.04** from the live desktop to verify the FluffyOS welcome page. Use a new empty virtual disk for an installation test.
+Expect `org.fluffyos.neon` from the configuration check. Verify the wallpaper, panels, desktop widgets and Hub window on the first login. Open **Install FluffyOS** from the live desktop to verify the FluffyOS welcome page. Use a new empty virtual disk for an installation test.
 
 Record Secure Boot, physical hardware, installation and recovery results independently in the [acceptance checks](test-matrix.md).

@@ -158,6 +158,12 @@ build_image() {
 
     bash "$repo/tools/install-live-login-branding.sh" "$root"
 
+    bash "$repo/tools/brand-live-plymouth.sh" "$root" "$iso/casper/initrd" "$stage/initrd"
+
+    path=$root/usr/share/applications/kubuntu-calamares.desktop
+    grep -Fxq 'Name=Install Kubuntu 26.04' "$path" || die "Unexpected live installer shortcut"
+    sed -i '/^Name\(\[[^]]*\]\)\?=/s/Kubuntu 26\.04/FluffyOS/g' "$path"
+
     printf 'Compressing the live filesystem\n'
     mksquashfs "$root" "$stage/filesystem.squashfs" -noappend -comp zstd -Xcompression-level 8 \
         -b 131072 -processors 4 -mem 2G -no-progress
@@ -166,9 +172,9 @@ build_image() {
     sed -e 's/Try or Install Kubuntu/Try or Install FluffyOS/' \
         -e 's/Kubuntu (safe graphics)/FluffyOS (safe graphics)/' \
         "$iso/boot/grub/grub.cfg" > "$stage/grub.cfg"
-    sed -E '/  \.\/(casper\/filesystem\.squashfs|boot\/grub\/grub\.cfg)$/d' \
+    sed -E '/  \.\/(casper\/filesystem\.squashfs|casper\/initrd|boot\/grub\/grub\.cfg)$/d' \
         "$iso/md5sum.txt" > "$stage/md5sum.txt"
-    for path in casper/filesystem.squashfs casper/filesystem.manifest boot/grub/grub.cfg; do
+    for path in casper/filesystem.squashfs casper/filesystem.manifest casper/initrd boot/grub/grub.cfg; do
         hash=$(md5sum < "$stage/${path##*/}")
         printf '%s  ./%s\n' "${hash%% *}" "$path" >> "$stage/md5sum.txt"
     done
@@ -177,6 +183,7 @@ build_image() {
     xorriso -indev "$base" -outdev "$stage/live.iso" -overwrite on \
         -map "$stage/filesystem.squashfs" /casper/filesystem.squashfs \
         -map "$stage/filesystem.manifest" /casper/filesystem.manifest \
+        -map "$stage/initrd" /casper/initrd \
         -map "$stage/grub.cfg" /boot/grub/grub.cfg -map "$stage/md5sum.txt" /md5sum.txt \
         -boot_image any replay -commit -end
     xorriso -indev "$stage/live.iso" -report_el_torito plain > "$stage/boot-report.txt"

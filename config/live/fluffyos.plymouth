@@ -1,0 +1,64 @@
+[Plymouth Theme]
+Name=FluffyOS
+Description=FluffyOS boot splash using the Plymouth spinner
+ModuleName=two-step
+
+[two-step]
+Font=Ubuntu 12
+TitleFont=Ubuntu 30
+ImageDir=/usr/share/plymouth/themes/fluffyos
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.72
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.46
+HorizontalAlignment=.5
+VerticalAlignment=.64
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.27
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x101426
+BackgroundEndColor=0x101426
+ProgressBarBackgroundColor=0x303651
+ProgressBarForegroundColor=0x62E5FF
+DialogClearsFirmwareBackground=false
+MessageBelowAnimation=true
+
+[boot-up]
+Title=FluffyOS
+UseEndAnimation=false
+
+[shutdown]
+Title=FluffyOS
+UseEndAnimation=false
+
+[reboot]
+Title=FluffyOS
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing Updates...
+Title[de]=Updates werden installiert...
+SubTitle=Do not turn off your computer
+SubTitle[de]=Schalten Sie den Computer nicht aus
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading System...
+Title[de]=System wird aktualisiert...
+SubTitle=Do not turn off your computer
+SubTitle[de]=Schalten Sie den Computer nicht aus
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading Firmware...
+Title[de]=Firmware wird aktualisiert...
+SubTitle=Do not turn off your computer
+SubTitle[de]=Schalten Sie den Computer nicht aus

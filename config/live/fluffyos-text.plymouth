@@ -1,0 +1,11 @@
+[Plymouth Theme]
+Name=FluffyOS Text
+Description=FluffyOS text boot splash
+ModuleName=ubuntu-text
+
+[ubuntu-text]
+title=FluffyOS
+black=0x101426
+white=0xF7F4FF
+brown=0x62E5FF
+blue=0x62E5FF
