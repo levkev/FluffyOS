@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+die() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+[[ $# == 3 ]] || die "Usage: build-live-image.sh BASE.iso PACKAGE_DIR OUTPUT.iso"
+[[ $EUID == 0 ]] || die "Run this builder with sudo"
+[[ $(dpkg --print-architecture) == amd64 ]] || die "An amd64 Debian-family build host is required"
+
+build_image() {
+    local repo base packages output stage iso squash root audit identity name version arch
+    local expected actual file package_version="" path hash
+    local -a debs=() install_paths=() mounted=()
+    local -A wanted=() seen=()
+    repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
+    base=$(realpath -e -- "$1")
+    packages=$(realpath -e -- "$2")
+    output=$(realpath -m -- "$3")
+    [[ -f $base && -d $packages && -d $(dirname -- "$output") && $output == *.iso ]] ||
+        die "Provide a base ISO, a package directory, and a new .iso path in an existing directory"
+    for path in "$output" "$output.sha256" "$output.inputs.txt"; do
+        [[ ! -e $path && ! -L $path ]] || die "Output already exists: $path"
+    done
+
+    expected=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["image"]["sha256"])' \
+        "$repo/config/base-manifest.json")
+    actual=$(sha256sum < "$base")
+    [[ ${actual%% *} == "$expected" ]] || die "Base ISO checksum does not match config/base-manifest.json"
+    while IFS='=' read -r name version; do
+        wanted[$name]=$version
+    done < "$repo/config/live-dependencies.txt"
+    for name in branding bridge desktop desktop-widgets gaming hub plasma-theme translations wallpapers; do
+        wanted[fluffyos-$name]=local
+    done
+    shopt -s nullglob
+    debs=("$packages"/*.deb)
+    [[ ${#debs[@]} == "${#wanted[@]}" ]] || die "Expected exactly ${#wanted[@]} .deb inputs"
+    for file in "${debs[@]}"; do
+        name=$(dpkg-deb -f "$file" Package)
+        version=$(dpkg-deb -f "$file" Version)
+        arch=$(dpkg-deb -f "$file" Architecture)
+        [[ $arch == amd64 || $arch == all ]] || die "Wrong package architecture: $file"
+        [[ -v wanted[$name] && ! -v seen[$name] ]] || die "Unexpected or duplicate input: $name"
+        if [[ ${wanted[$name]} == local ]]; then
+            package_version=${package_version:-$version}
+            [[ $version == "$package_version" ]] || die "All FluffyOS packages must have the same version"
+        else
+            [[ $version == "${wanted[$name]}" ]] || die "Unexpected version for $name: $version"
+        fi
+        seen[$name]=$version
+        install_paths+=("/tmp/fluffyos-packages/${file##*/}")
+    done
+
+    stage=$(mktemp -d -- "$(dirname -- "$output")/.fluffy-live.XXXXXXXX")
+    cleanup() {
+        local result=$? index
+        trap - EXIT
+        for ((index=${#mounted[@]}-1; index>=0; index--)); do
+            if ! umount -- "${mounted[index]}"; then
+                printf 'Could not unmount %s. Staging preserved at %s\n' "${mounted[index]}" "$stage" >&2
+                exit 1
+            fi
+        done
+        rm -rf -- "$stage"
+        exit "$result"
+    }
+    trap cleanup EXIT
+    # The EXIT trap needs these locals while the function is still active.
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    iso=$stage/iso
+    squash=$stage/squash
+    root=$stage/root
+    mkdir -- "$iso" "$squash" "$root" "$stage/upper" "$stage/overlay-work"
+    mount -o loop,ro -- "$base" "$iso"
+    mounted+=("$iso")
+    mount -t squashfs -o loop,ro -- "$iso/casper/filesystem.squashfs" "$squash"
+    mounted+=("$squash")
+    mount -t overlay overlay \
+        -o "lowerdir=$squash,upperdir=$stage/upper,workdir=$stage/overlay-work" "$root"
+    mounted+=("$root")
+
+    printf 'Installing FluffyOS %s in the live filesystem\n' "$package_version"
+    mkdir -- "$root/tmp/fluffyos-packages"
+    mount --bind "$packages" "$root/tmp/fluffyos-packages"
+    mounted+=("$root/tmp/fluffyos-packages")
+    mount -o remount,bind,ro "$root/tmp/fluffyos-packages"
+    mount -t proc proc "$root/proc"
+    mounted+=("$root/proc")
+
+    local -a guest=(chroot "$root" /usr/bin/env -i HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin
+        LANG=C.UTF-8 DEBIAN_FRONTEND=noninteractive)
+    path=$root/usr/sbin/policy-rc.d
+    [[ ! -e $path && ! -L $path ]] || die "Base already provides a service-start policy"
+    printf '#!/bin/sh\nexit 101\n' > "$path"
+    chmod 0755 -- "$path"
+    "${guest[@]}" dpkg --force-confold -i "${install_paths[@]}"
+    audit=$("${guest[@]}" dpkg --audit)
+    [[ -z $audit ]] || die "$audit"
+    for name in "${!seen[@]}"; do
+        identity=$("${guest[@]}" dpkg-query -W -f='${db:Status-Status}=${Version}' "$name")
+        [[ $identity == "installed=${seen[$name]}" ]] || die "Wrong installed package state: $name $identity"
+    done
+    "${guest[@]}" dpkg-query -W -f='${db:Status-Status}\t${Package}\t${Version}\n' |
+        awk -F '\t' '$1=="installed" {print $2 " " $3}' | sort > "$stage/filesystem.manifest"
+
+    rm -- "$path"
+    umount -- "$root/proc"
+    umount -- "$root/tmp/fluffyos-packages"
+    unset 'mounted[4]' 'mounted[3]'
+    rmdir -- "$root/tmp/fluffyos-packages"
+    # The dbus package trigger can generate an ID inside the chroot.
+    [[ -f $squash/etc/machine-id && ! -s $squash/etc/machine-id &&
+       ! -e $squash/var/lib/dbus/machine-id ]] || die "Unexpected machine ID in the base image"
+    if [[ -s $root/etc/machine-id ]]; then
+        cp -p -- "$squash/etc/machine-id" "$root/etc/machine-id"
+    fi
+    rm -f -- "$root/var/lib/dbus/machine-id"
+    if [[ -d $root/root/.ssh ]]; then
+        [[ -z $(find "$root/root/.ssh" -mindepth 1 -print -quit) ]] ||
+            die "Live filesystem contains root SSH material"
+    fi
+    awk -F: '$3 >= 1000 && $3 < 60000 {exit 1}' "$root/etc/passwd" ||
+        die "Live filesystem contains a regular user account"
+
+    local branding=$root/etc/calamares/branding/fluffyos
+    grep -qx 'branding: kubuntu' "$root/etc/calamares/settings.conf" ||
+        die "Unexpected Calamares settings in the base image"
+    mkdir -- "$branding"
+    install -m 0644 -- "$repo/config/live/calamares-branding.desc" "$branding/branding.desc"
+    install -m 0644 -- "$repo/config/live/slideshow.qml" "$branding/slideshow.qml"
+    install -m 0644 -- "$root/usr/share/plasma/plasmoids/org.fluffyos.identity/contents/images/FluffyOS.png" \
+        "$branding/logo.png"
+    install -m 0644 -- "$root/usr/share/pixmaps/org.fluffyos.Hub.png" "$branding/icon.png"
+    sed -i 's/^branding: kubuntu$/branding: fluffyos/' "$root/etc/calamares/settings.conf"
+
+    path=$root/etc/xdg/kdeglobals
+    [[ ! -e $path && ! -L $path ]] || die "Base already ships a system kdeglobals"
+    install -m 0644 -- "$root/usr/share/color-schemes/FluffyNeon.colors" "$path"
+    printf '\n[KDE]\nLookAndFeelPackage=org.fluffyos.neon\n' >> "$path"
+
+    printf 'Compressing the live filesystem\n'
+    mksquashfs "$root" "$stage/filesystem.squashfs" -noappend -comp zstd -Xcompression-level 8 \
+        -b 131072 -processors 4 -mem 2G -no-progress
+    grep -Fq 'Try or Install Kubuntu' "$iso/boot/grub/grub.cfg"
+    grep -Fq 'Kubuntu (safe graphics)' "$iso/boot/grub/grub.cfg"
+    sed -e 's/Try or Install Kubuntu/Try or Install FluffyOS/' \
+        -e 's/Kubuntu (safe graphics)/FluffyOS (safe graphics)/' \
+        "$iso/boot/grub/grub.cfg" > "$stage/grub.cfg"
+    sed -E '/  \.\/(casper\/filesystem\.squashfs|boot\/grub\/grub\.cfg)$/d' \
+        "$iso/md5sum.txt" > "$stage/md5sum.txt"
+    for path in casper/filesystem.squashfs casper/filesystem.manifest boot/grub/grub.cfg; do
+        hash=$(md5sum < "$stage/${path##*/}")
+        printf '%s  ./%s\n' "${hash%% *}" "$path" >> "$stage/md5sum.txt"
+    done
+
+    printf 'Replaying the base ISO boot configuration\n'
+    xorriso -indev "$base" -outdev "$stage/live.iso" -overwrite on \
+        -map "$stage/filesystem.squashfs" /casper/filesystem.squashfs \
+        -map "$stage/filesystem.manifest" /casper/filesystem.manifest \
+        -map "$stage/grub.cfg" /boot/grub/grub.cfg -map "$stage/md5sum.txt" /md5sum.txt \
+        -boot_image any replay -commit -end
+    xorriso -indev "$stage/live.iso" -report_el_torito plain > "$stage/boot-report.txt"
+    grep -Eq 'El Torito boot img.*BIOS' "$stage/boot-report.txt"
+    grep -Eq 'El Torito boot img.*UEFI' "$stage/boot-report.txt"
+    hash=$(sha256sum < "$stage/live.iso")
+    printf '%s  %s\n' "${hash%% *}" "${output##*/}" > "$stage/live.sha256"
+    (
+        printf 'Base SHA256: %s\nFluffyOS package version: %s\n' "$expected" "$package_version"
+        xorriso -version
+        mksquashfs -version
+        printf '\nPackage SHA256:\n'
+        cd -- "$packages"
+        sha256sum -- ./*.deb
+    ) > "$stage/live.inputs.txt"
+    chmod 0644 -- "$stage/live.iso" "$stage/live.sha256" "$stage/live.inputs.txt"
+    mv -n -- "$stage/live.iso" "$output"
+    mv -n -- "$stage/live.sha256" "$output.sha256"
+    mv -n -- "$stage/live.inputs.txt" "$output.inputs.txt"
+    [[ ! -e $stage/live.iso && ! -e $stage/live.sha256 && ! -e $stage/live.inputs.txt ]] ||
+        die "Destination was created by another process during the build"
+    printf 'Built %s\n' "$output"
+    exit 0
+}
+
+# Keep all mounts private and prevent package scripts from reaching the network.
+if [[ ${FLUFFYOS_IMAGE_NAMESPACE:-} != 1 ]]; then
+    shell_options=()
+    [[ $- != *x* ]] || shell_options=(-x)
+    exec unshare --mount --net --propagation private -- \
+        env FLUFFYOS_IMAGE_NAMESPACE=1 bash "${shell_options[@]}" "$0" "$@"
+fi
+build_image "$@"

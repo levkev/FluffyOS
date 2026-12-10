@@ -1,0 +1,33 @@
+# Build and test a FluffyOS live image
+
+Use an amd64 Kubuntu 26.04 build VM with at least 20 GiB free on a Linux filesystem that supports OverlayFS. The output directory holds the temporary filesystem and ISO during the build.
+
+1. Download the Kubuntu image in [the base manifest](../config/base-manifest.json). Verify the Kubuntu release checksum manifest signature with the listed signer fingerprint and confirm the ISO checksum. The builder also rejects an ISO whose SHA-256 differs from the pinned value.
+2. [Build the matching FluffyOS Debian packages](../README.md#build-local-debian-packages). Put the nine component packages from one build into an empty directory.
+3. Add the pinned dependencies from the configured Kubuntu APT repositories. Run the following from the repository root. Replace the three paths with the paths to your build inputs and output.
+
+```sh
+sudo apt update
+sudo apt install xorriso squashfs-tools
+checkout=$PWD
+packages=/path/to/deb-inputs
+base=/path/to/kubuntu-26.04.1-desktop-amd64.iso
+output=/path/to/FluffyOS-development-amd64.iso
+(cd "$packages" && xargs -r apt-get download < "$checkout/config/live-dependencies.txt")
+sudo bash tools/build-live-image.sh "$base" "$packages" "$output"
+```
+
+The builder installs the local packages in a separate mount and network namespace. It sets the Fluffy Neon desktop defaults, changes Calamares branding, and replays the source ISO's boot configuration. The output includes a SHA-256 file and a record of the build tools and package hashes. The ISO includes the installed package manifest at `/casper/filesystem.manifest`.
+
+From the output directory, run `sha256sum -c FluffyOS-development-amd64.iso.sha256`. Boot the image in a new UEFI VM with 8 GiB RAM and an empty virtual disk or no disk. Confirm that GRUB offers **Try or Install FluffyOS** and **FluffyOS (safe graphics)**. Select the first entry, then choose **Try Kubuntu** in the live chooser. In Konsole, check the session and package version, then open Fluffy Hub.
+
+```sh
+test "$XDG_SESSION_TYPE" = wayland
+dpkg-query -W fluffyos-desktop
+kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage
+fluffy-hub
+```
+
+Expect `org.fluffyos.neon` from the configuration check. Verify the wallpaper, panels, desktop widgets and Hub window on the first login. Open **Install Kubuntu 26.04** from the live desktop to verify the FluffyOS welcome page. Use a new empty virtual disk for an installation test.
+
+Record Secure Boot, physical hardware, installation and recovery results independently in the [acceptance checks](test-matrix.md).

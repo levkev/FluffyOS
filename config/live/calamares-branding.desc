@@ -1,0 +1,27 @@
+---
+componentName: fluffyos
+windowExpanding: fullscreen
+
+strings:
+    productName: FluffyOS
+    shortProductName: FluffyOS
+    version: "0.1.0"
+    shortVersion: "0.1.0"
+    versionedName: FluffyOS development image
+    shortVersionedName: FluffyOS 0.1.0
+    bootloaderEntryName: FluffyOS
+    productUrl: https://github.com/levkev/FluffyOS
+    supportUrl: https://github.com/levkev/FluffyOS/issues
+
+images:
+    productLogo: "logo.png"
+    productIcon: "icon.png"
+    productWelcome: "logo.png"
+
+slideshow: "slideshow.qml"
+slideshowAPI: 1
+
+style:
+    SidebarBackground: "#171A32"
+    SidebarText: "#F7F4FF"
+    SidebarTextCurrent: "#62E5FF"

@@ -68,6 +68,10 @@ Choose **Include supported Plasma settings** to export dock edge and thickness, 
 
 The **Help** tab contains a searchable offline guide and desktop recovery steps. The desktop Assistant card opens the same guide. **Preview support report** shows the system version and display details that the Hub can save as a local text file.
 
+## Build a live image
+
+See the [live-image build and verification guide](docs/live-image.md).
+
 ## Set up game launchers
 
 See the [gaming setup guide](docs/gaming-setup.md) to install and open Steam, Heroic and Bottles.

@@ -1,0 +1,10 @@
+xdg-dbus-proxy=0.1.7-1
+libmalcontent-common=0.14.0-0ubuntu1.2
+libmalcontent-0-0=0.14.0-0ubuntu1.2
+libcomposefs1=1.0.8-3
+libostree-1-1=2025.7-3build1
+flatpak=1.16.6-1
+gamemode-daemon=1.8.2-2build1
+libgamemode0=1.8.2-2build1
+libgamemodeauto0=1.8.2-2build1
+gamemode=1.8.2-2build1

@@ -64,10 +64,16 @@ Dev30 keeps the Games heading and library search visible at 640 × 480 logical p
 
 Dev31 enables Plasma’s native file picker for Hub profiles and support reports. The filename and file-type labels followed Fluffy Neon, Fluffy Dawn, and Fluffy High Contrast. The VM saved a report and profile with their automatic extensions, then opened the profile with 14-point German text at 125% scaling. Cancelling and previewing left the saved appearance unchanged. The importer continued to reject a symbolic link.
 
+## Live image
+
+The live-image recipe layers all nine FluffyOS packages onto the verified Kubuntu 26.04.1 image. It records the inputs and output checksum, sets Fluffy Neon for new sessions and carries the wolf-and-star identity into Calamares. The [installer and installed-system checks](https://github.com/levkev/FluffyOS/issues/67) and [boot and sign-in branding](https://github.com/levkev/FluffyOS/issues/68) have their own acceptance criteria.
+
+The dev31 image with SHA-256 `c287f87c11ee717000f333adc816f14bd4b2de4c85bbecb82e2fad72a21462a1` passed the media checksum and sanitization checks. Its UEFI live boot in QEMU 11.1.4 showed the FluffyOS GRUB options, launched Fluffy Neon and the Hub in Plasma Wayland, and opened the branded Calamares welcome page. The initial offline installer probe completed a guided ext4 installation in a 40 GiB VirtIO disk after a slideshow adjustment in the live overlay. With the ISO detached, the VM booted into Fluffy Neon with all nine packages, a machine ID and the upstream signed APT sources. Calamares and the Kubuntu installer prompt had been removed from the installed system.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | 3 | Personalisation, accessibility and daily use | In progress |
-| 4 | Bootable live image, installer and recovery | Planned |
+| 4 | Bootable live image, installer and recovery | In progress |
 | 5 | Release candidate, licensing, coverage and handoff | Planned |
