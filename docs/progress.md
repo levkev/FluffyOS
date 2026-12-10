@@ -86,7 +86,7 @@ The installed desktop opens the offline recovery help from the Assistant card. I
 
 Dev34 includes the optional Konsole palette and system summary, verified in Plasma and with redirected output. A disposable signed APT repository upgraded all nine packages from dev32 through dev34 and refused the same archive with an unrelated keyring. [Terminal verification](https://github.com/levkev/FluffyOS/pull/81), [signed repository verification](https://github.com/levkev/FluffyOS/pull/82)
 
-The distribution review records image provenance and the approvals needed for external distribution. Physical hardware, workload performance and retained-kernel recovery are open qualification items. [Distribution review](distribution-review.md), [test matrix](test-matrix.md)
+The distribution review records image provenance and the approvals needed for external distribution. Retained-kernel recovery returned the dev34 VM from Ubuntu kernel 7.0.0-48 to 7.0.0-30 and restored the regular Plasma session. Physical hardware and workload performance remain open qualification items. [Distribution review](distribution-review.md), [test matrix](test-matrix.md)
 
 ## Remaining milestones
 
