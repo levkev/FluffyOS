@@ -1,5 +1,23 @@
 # FluffyOS internal review builds
 
+## Dev47
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev47-amd64.iso` |
+| SHA-256 | `6eda3d1372d6e0741fe937b1da4c702bea14c79e08c94e9c83e22f038afba765` |
+| Image recipe checkout | `2ab0b564fafc0517958119deb6e95a8f460f74da` |
+| FluffyOS package checkout | `30684f4b029599ae7aa92db3a24618c0ea9da346` |
+| FluffyOS components | Nine `0.1.0~dev47` packages |
+
+The clean package build passed all 17 checks. The image build matched all 42 package digests and passed the writer failure regression. The staged ISO passed SHA-256, media MD5, sanitization and signed EFI checks. All twelve installed wallpapers decoded to the same pixels as the supplied originals. The package manifest differs from dev46 only in the nine FluffyOS package versions, and the Snap payload digests are unchanged. The package inventory and Debian notices accompany the staged image. [Wallpaper change](https://github.com/levkev/FluffyOS/pull/150), [Dev47 qualification](https://github.com/levkev/FluffyOS/issues/152)
+
+The exact ISO showed the new Fluffy Neon artwork in the live chooser and desktop and completed an offline guided ext4 install to a blank 40 GiB VirtIO disk. With the installer detached and fresh Microsoft-enrolled OVMF variables, the disk booted automatically under Secure Boot and recreated the FluffyOS signed-shim entry. The new artwork appeared at sign-in and on the installed Wayland desktop. Integrity lockdown, all nine FluffyOS packages, removal of live-only installer packages, and both package audits verified.
+
+In Personalise, the installed Hub showed all six presets. Forest Green’s first wallpaper previewed and applied with its green palette, and Restore previous profile returned to Fluffy Neon. The Hub logged a card-colour binding warning during the transition. [Card colour follow-up](https://github.com/levkev/FluffyOS/issues/153)
+
+Dev47 is for internal review. Physical hardware testing, native workload measurements and the signed-in Steam Proton workflow remain open. [Physical displays](https://github.com/levkev/FluffyOS/issues/55), [Performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
+
 ## Dev46
 
 | Item | Value |
