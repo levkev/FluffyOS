@@ -146,6 +146,11 @@ build_image() {
     install -m 0644 -- "$root/usr/share/pixmaps/org.fluffyos.Hub.png" "$branding/icon.png"
     sed -i 's/^branding: kubuntu$/branding: fluffyos/' "$root/etc/calamares/settings.conf"
 
+    path=$root/etc/calamares/modules/packages.conf
+    grep -Fxq '      - libcalamaresui3.3' "$path" ||
+        die "Unexpected Calamares removal list in the base image"
+    sed -i '/^      - libcalamaresui3\.3$/a\      - libcalamares3.3' "$path"
+
     path=$root/etc/xdg/kdeglobals
     [[ ! -e $path && ! -L $path ]] || die "Base already ships a system kdeglobals"
     install -m 0644 -- "$root/usr/share/color-schemes/FluffyNeon.colors" "$path"
