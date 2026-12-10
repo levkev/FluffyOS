@@ -163,7 +163,17 @@ void DesktopServices::activate(const QString &action)
     } else if (action == QStringLiteral("kde-network")) {
         start(QStringLiteral("systemsettings"), {QStringLiteral("kcm_networkmanagement")});
     } else if (action == QStringLiteral("drivers")) {
-        start(QStringLiteral("software-properties-qt"), {QStringLiteral("--open-tab"), QStringLiteral("4")});
+        // The Kubuntu launcher opens the Qt tool through PolicyKit and Xwayland.
+        const QString display = qEnvironmentVariable("DISPLAY");
+        const QString cookie = qEnvironmentVariable("XAUTHORITY");
+        if (display.isEmpty() || cookie.isEmpty()) {
+            setError(tr("Additional Drivers needs Xwayland in this session."));
+        } else {
+            start(QStringLiteral("pkexec"), {QStringLiteral("/usr/bin/env"),
+                QStringLiteral("DISPLAY=") + display, QStringLiteral("XAUTHORITY=") + cookie,
+                QStringLiteral("QT_QPA_PLATFORM=xcb"), QStringLiteral("/usr/bin/software-properties-qt"),
+                QStringLiteral("--open-tab=4")});
+        }
     } else if (action == QStringLiteral("updates")) {
         start(QStringLiteral("plasma-discover"), {QStringLiteral("--mode"), QStringLiteral("Update")});
     } else if (action == QStringLiteral("kde-colours")) {

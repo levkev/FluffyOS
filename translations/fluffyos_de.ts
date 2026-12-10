@@ -651,6 +651,10 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>DesktopServices</name>
         <message>
+            <source>Additional Drivers needs Xwayland in this session.</source>
+            <translation>Zusätzliche Treiber benötigt in dieser Sitzung Xwayland.</translation>
+        </message>
+        <message>
             <source>Local user</source>
             <translation>Lokaler Benutzer</translation>
         </message>
