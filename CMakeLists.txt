@@ -101,7 +101,8 @@ if(BUILD_TESTING)
     add_executable(widget-viewport-test tests/widget-viewport-test.cpp)
     set_target_properties(widget-viewport-test PROPERTIES AUTOMOC ON)
     qt_add_resources(widget-viewport-test widget_viewport_test PREFIX "/" FILES
-        desktop/services/WidgetViewport.qml desktop/services/GameLibraryView.qml desktop/services/DensityMetrics.qml)
+        desktop/services/WidgetViewport.qml desktop/services/GameLibraryView.qml desktop/services/DensityMetrics.qml
+        desktop/services/CardSurface.qml)
     target_link_libraries(widget-viewport-test PRIVATE Qt6::Test Qt6::Quick)
     add_test(NAME desktop-widget-viewport COMMAND widget-viewport-test)
     set_tests_properties(desktop-widget-viewport PROPERTIES

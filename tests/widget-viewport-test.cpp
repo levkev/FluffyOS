@@ -1,7 +1,9 @@
+#include <QColor>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QRegularExpression>
 #include <QtTest>
 #include <functional>
 #include <memory>
@@ -11,6 +13,53 @@ class WidgetViewportTest : public QObject
     Q_OBJECT
 
 private slots:
+    void cardColourStaysDefinedWhenChangingTint()
+    {
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        QTest::failOnWarning(QRegularExpression(QStringLiteral(".*Unable to assign.*QColor.*")));
+        component.setData(R"(
+            import QtQuick
+            import org.kde.kirigami as Kirigami
+            import "."
+
+            CardSurface {
+                property color themeBackground: Kirigami.Theme.backgroundColor
+                choice: ({cardTint: "forest", cardForeground: "white", cardRadius: 13,
+                          cardOpacity: 85, material: "tinted"})
+                appearance: QtObject {
+                    function cardTextStyle(foreground, background) { return {} }
+                }
+            }
+        )", QUrl(QStringLiteral("qrc:/desktop/services/CardSurfaceTest.qml")));
+        std::unique_ptr<QObject> surface(component.create());
+        QVERIFY2(surface, qPrintable(component.errorString()));
+
+        const auto baseColor = [&] { return surface->property("baseColor").value<QColor>(); };
+        const auto minimumOpacity = [&] { return surface->property("minimumOpacity").toInt(); };
+        QCOMPARE(baseColor(), QColor(QStringLiteral("#12291e")));
+        QCOMPARE(minimumOpacity(), 90);
+
+        QVariantMap choice{{QStringLiteral("cardTint"), QStringLiteral("system")},
+                           {QStringLiteral("cardForeground"), QColor(Qt::white)},
+                           {QStringLiteral("cardRadius"), 13}, {QStringLiteral("cardOpacity"), 85},
+                           {QStringLiteral("material"), QStringLiteral("tinted")}};
+        QVERIFY(surface->setProperty("choice", choice));
+        QCOMPARE(baseColor(), surface->property("themeBackground").value<QColor>());
+        QCOMPARE(minimumOpacity(), 82);
+
+        choice.insert(QStringLiteral("cardTint"), QStringLiteral("forest"));
+        choice.insert(QStringLiteral("cardForeground"), QColor(Qt::black));
+        choice.insert(QStringLiteral("cardBackground"), QColor(Qt::white));
+        QVERIFY(surface->setProperty("choice", choice));
+        QCOMPARE(baseColor(), QColor(QStringLiteral("#dceedd")));
+        QCOMPARE(minimumOpacity(), 82);
+
+        choice.insert(QStringLiteral("cardTint"), QStringLiteral("system"));
+        QVERIFY(surface->setProperty("choice", choice));
+        QCOMPARE(baseColor(), QColor(Qt::white));
+    }
+
     void gameLibraryKeepsSearchAndActionsInsideNarrowViewport()
     {
         QQmlEngine engine;
