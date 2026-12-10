@@ -61,8 +61,6 @@ struct ProbeResult {
 
 ProbeResult probe(QVariantList rows)
 {
-    const QString connectivity = command(QStringLiteral("nmcli"),
-        {QStringLiteral("networking"), QStringLiteral("connectivity")}).trimmed();
     const auto unavailable = QObject::tr("Unavailable");
     const QString vulkan = command(QStringLiteral("vulkaninfo"), {QStringLiteral("--summary")});
     const QString api = field(vulkan, QStringLiteral("apiVersion"));
@@ -90,6 +88,15 @@ ProbeResult probe(QVariantList rows)
     static const QRegularExpression vulkan32(QStringLiteral("\\blibvulkan\\.so\\.1\\s+\\(libc6\\)(?:[^\\n]*)=>[^\\n]*/i386-linux-gnu/"));
     rows.append(row(QObject::tr("32-bit Vulkan loader"), cache.isEmpty() ? unavailable
         : vulkan32.match(cache).hasMatch() ? QObject::tr("Installed · runtime untested") : QObject::tr("Missing from linker cache")));
+    const auto network = command(QStringLiteral("nmcli"),
+        {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("STATE,CONNECTIVITY"),
+         QStringLiteral("general"), QStringLiteral("status")}).trimmed().split(u':');
+    const QString state = network.value(0);
+    QString connectivity = network.value(1);
+    if (state == QStringLiteral("disconnected") || state == QStringLiteral("disconnecting")
+        || state == QStringLiteral("asleep")) {
+        connectivity = QStringLiteral("none");
+    }
     return {rows, connectivity, QFileInfo::exists(QStringLiteral("/run/reboot-required"))};
 }
 }
