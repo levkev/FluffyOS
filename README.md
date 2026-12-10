@@ -4,6 +4,8 @@ FluffyOS is an in-development gaming desktop based on Kubuntu 26.04 LTS and KDE 
 
 See the [master specification](docs/FluffyOS_Master_Prompt.txt), [project progress](docs/progress.md), [baseline decisions](docs/decisions/0001-kubuntu-plasma.md), [acceptance checks](docs/test-matrix.md), and [supplied assets](assets/README.md).
 
+See the [package upgrade verification guide](docs/package-upgrades.md) for saved-state ownership and how to test a local update with a customised profile.
+
 ## Build the Fluffy Hub foundation probe
 
 Use a disposable Kubuntu 26.04 VM. Install the development packages in that guest and run these commands from the checkout.

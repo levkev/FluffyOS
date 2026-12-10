@@ -56,6 +56,8 @@ The dev28 Hub applies Subtle, Signature, or Showcase to the live profile header 
 
 A separate dev28 VM overlay used two VirtIO displays. Changing the primary from 1280 × 800 to the 1920 × 1080 output at 125% scale moved the composition to the new primary. Plasma settled the widgets within the rotated 864 × 1536 logical desktop. A packaged Hub import reordered cards on the primary and preserved a different order on a secondary test widget. SuperTux ran fullscreen at 2560 × 1080, Alt+Tab brought the Hub forward, and disabling that output in Plasma moved the game to the remaining display. The stock desktop smoke check now verifies primary widget bounds, overlaps, panel placement and absence of duplicates on secondary outputs.
 
+The customized dev25 guest upgraded all nine FluffyOS packages to dev28 and cold-booted back into Plasma. Ten sampled files matched byte-for-byte, including the appearance state, profile checkpoint, personal wallpaper, old export, Bridge shortcut and installed program, and Proton manifest. The left dock, extra panel, card order and visibility, focal point, reduced motion, game favorite, and Off gaming policy persisted. The native shortcut relaunched the installed Windows fixture in its existing bottle. The recovered checkpoint left the personal wallpaper and extra panel intact. Reimporting the dev25 export restored its supported groups while keeping Compact density and Showcase presence.
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |

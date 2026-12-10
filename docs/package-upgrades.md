@@ -1,0 +1,34 @@
+# FluffyOS package upgrade verification
+
+Use a disposable Kubuntu VM and keep the base operating system and Plasma versions fixed for this test. Install an older, matching set of local FluffyOS packages and apply Fluffy Neon once. Keep the existing Plasma layout through the upgrade and the subsequent login.
+
+## User state and ownership
+
+| State | Owner and storage |
+| --- | --- |
+| Accent, card material, density, character presence, and appearance undo | FluffyOS, `$XDG_CONFIG_HOME/fluffyos/appearance.json` |
+| Native profile restore checkpoint | Fluffy Hub, `$XDG_CONFIG_HOME/fluffyos/profile-native-restore.json` |
+| Dock, panels, widget order and visibility, wallpaper plugin and focus | Plasma, `$XDG_CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc`. Hub uses Plasma’s desktop scripting API to apply supported groups. |
+| Colour scheme, text, and animation preferences | Plasma and KDE, `$XDG_CONFIG_HOME/kdeglobals` |
+| Personal wallpaper and exported `.fluffyprofile` files | User-selected locations. A portable export can include bundled wallpaper settings. Plasma retains local artwork references. |
+| Gaming policy, favorites, and recent games | FluffyOS gaming service, `$XDG_CONFIG_HOME/FluffyOS/Gaming.conf` |
+| Windows app job records and desktop entries | Fluffy Bridge under `$XDG_DATA_HOME/FluffyOS/Fluffy Bridge/jobs` and `$XDG_DATA_HOME/applications` |
+| Windows environments, runners, and game content | Owned by their respective backends. Typical paths include Bottles’ Flatpak data and Steam’s `compatibilitytools.d`. |
+
+The default XDG configuration and data locations are `~/.config` and `~/.local/share`.
+
+Dev25 exports portable profile schema 3. Dev28 exports schema 5 with independent density and character presence groups. Loading a schema 3 file leaves those two preferences at their current values. Upgrading the packages keeps the on-disk appearance settings and adds new defaults when the application reads them.
+
+## Reproduce the upgrade check
+
+1. Apply a custom palette and card material. Move the dock, change card order and visibility, and enable reduced motion. Add a separate panel through Plasma and choose a personal wallpaper with a non-centred focal point.
+2. Export a profile with **Include supported Plasma settings**. To prepare a restore checkpoint, change the dock to another edge, then import the exported profile and confirm its dock change. Save a favorite and a manual gaming policy. Preserve a working Windows app with a shortcut and a locally installed compatibility tool if those backends are part of the test.
+3. Record the installed versions, the relevant native Plasma state, and hashes of the files selected for comparison. Close the Hub and run the package upgrade from the directory containing one complete, matched set of the newer local packages.
+
+   ```sh
+   sudo dpkg -i ./fluffyos-*.deb
+   sudo dpkg --audit
+   ```
+
+4. Boot back into the existing Plasma session. Verify the package versions, open the Hub and compare the native state and file hashes. Verify the game preference from the running service and launch the installed Windows fixture from its existing shortcut.
+5. Restore the pre-upgrade profile checkpoint. Confirm that only the recorded groups revert, keeping the extra panel and user wallpaper. Import the old exported profile and select the groups to restore. Confirm that newly introduced groups keep their current settings.
