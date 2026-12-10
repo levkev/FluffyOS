@@ -10,3 +10,6 @@ libgamemodeauto0=1.8.2-2build1
 gamemode=1.8.2-2build1
 libyyjson0=0.12.0+ds-1
 fastfetch=2.57.1+dfsg-1ubuntu1
+libplasma7=6.6.7-0ubuntu0.1
+libplasmaquick7=6.6.7-0ubuntu0.1
+plasma-desktoptheme=6.6.7-0ubuntu0.1

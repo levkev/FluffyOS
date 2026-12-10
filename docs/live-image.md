@@ -7,7 +7,7 @@ Use an amd64 Kubuntu 26.04 build VM with at least 20 GiB free on a Linux filesys
 3. Enable the official Kubuntu APT source entries in the disposable build VM. Fetch the pinned Calamares source into a build directory with `apt-get source --download-only calamares=3.3.14-0ubuntu25`. From that directory, install its build dependencies with `sudo apt-get build-dep ./calamares_3.3.14-0ubuntu25.dsc`. The FluffyOS helper verifies the source descriptor, applies a palette fix to the installer partition legend and stages the four matching Calamares runtime packages.
 4. In a build directory, fetch the live chooser source with `apt-get source --download-only kubuntu-installer-prompt=26.04.3` and install its prerequisites with `sudo apt-get build-dep ./kubuntu-installer-prompt_26.04.3.dsc`. The chooser build keeps the existing language, network and installer controls.
 5. Fetch the pinned Plasma Welcome update with `apt-get source --download-only plasma-welcome=6.6.7-0ubuntu0.1` and install its prerequisites with `sudo apt-get build-dep ./plasma-welcome_6.6.7-0ubuntu0.1.dsc`. The local build opens native Network Settings from the network page and uses the stock startup and first-login behavior.
-6. Add the pinned runtime dependencies from the configured Kubuntu APT repositories. Run the following from the repository root. Set the paths to your build inputs and output.
+6. Add the pinned runtime dependencies from the configured Kubuntu APT repositories. The image installs the matching Kubuntu update of `libplasma7`, `libplasmaquick7` and `plasma-desktoptheme` for Plasma Welcome. Run the following from the repository root. Set the paths to your build inputs and output.
 
 ```sh
 sudo apt update
