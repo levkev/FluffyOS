@@ -16,11 +16,14 @@ if [ "$widget_status" != "present" ]; then
     exit 1
 fi
 
-if [ "${1:-}" = "--default-neon" ]; then
-    theme=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
-    defaults=$(kreadconfig6 --file /usr/share/plasma/look-and-feel/org.fluffyos.neon/contents/defaults --group Wallpaper --key Image)
+stock=
+case "${1:-}" in
+    --default-neon) stock=true ;;
+    --composition-bounds) stock=false ;;
+esac
+if [ -n "$stock" ]; then
     layout_status=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-        function checkLayout() {
+        function checkLayout(stock) {
             const activeDesktops = desktopsForActivity(currentActivity()).filter(item => item.screen >= 0);
             const desktop = activeDesktops.find(item => item.screen === 0);
             if (!desktop) {
@@ -28,7 +31,7 @@ if [ "${1:-}" = "--default-neon" ]; then
             }
             desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
             const image = desktop.readConfig("Image", "");
-            if (image !== "" && !image.includes("FluffyNeonCity")) {
+            if (stock && image !== "" && !image.includes("FluffyNeonCity")) {
                 return "default wallpaper missing";
             }
             const composition = ["org.fluffyos.identity", "org.fluffyos.navigation", "org.fluffyos.desktopcards"];
@@ -52,6 +55,9 @@ if [ "${1:-}" = "--default-neon" ]; then
                 && item.widgets().some(widget => composition.includes(widget.type)))) {
                 return "a secondary desktop contains part of the default FluffyOS composition";
             }
+            if (!stock) {
+                return "present";
+            }
             const primaryPanels = panels().filter(panel => panel.screen === desktop.screen);
             const dock = primaryPanels.some(panel => panel.location === "bottom"
                 && panel.widgets().some(widget => widget.type === "org.kde.plasma.icontasks"));
@@ -62,14 +68,21 @@ if [ "${1:-}" = "--default-neon" ]; then
             });
             return dock && status ? "present" : "dock or status panel missing from the primary display";
         }
-        print(checkLayout());
+        print(checkLayout('"$stock"'));
     ')
-    if [ "$theme" != "org.fluffyos.neon" ] || [ "$defaults" != "FluffyNeonCity" ] \
-        || [ "$layout_status" != "present" ] \
-        || [ ! -s /usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png ] \
-        || [ ! -s /usr/share/pixmaps/org.fluffyos.Hub.png ]; then
-        printf 'The default Fluffy Neon desktop did not pass inspection (%s).\n' "$layout_status" >&2
+    if [ "$layout_status" != "present" ]; then
+        printf 'The FluffyOS desktop composition did not pass inspection (%s).\n' "$layout_status" >&2
         exit 1
+    fi
+    if [ "$stock" = true ]; then
+        theme=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
+        defaults=$(kreadconfig6 --file /usr/share/plasma/look-and-feel/org.fluffyos.neon/contents/defaults --group Wallpaper --key Image)
+        if [ "$theme" != "org.fluffyos.neon" ] || [ "$defaults" != "FluffyNeonCity" ] \
+            || [ ! -s /usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png ] \
+            || [ ! -s /usr/share/pixmaps/org.fluffyos.Hub.png ]; then
+            printf '%s\n' 'The default Fluffy Neon theme did not pass inspection.' >&2
+            exit 1
+        fi
     fi
 fi
 

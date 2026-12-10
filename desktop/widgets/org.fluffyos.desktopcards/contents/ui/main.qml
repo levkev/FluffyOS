@@ -26,6 +26,38 @@ PlasmoidItem {
     implicitWidth: 304
     implicitHeight: cards.implicitHeight
 
+    // Plasma 6.6 can leave a saved applet beyond the grid when a panel changes the work area.
+    // Ask the native grid to place the saved geometry again without overwriting it.
+    readonly property var appletContainer: parent?.contentItem === root ? parent : null
+    readonly property var desktopLayout: typeof appletContainer?.parent?.restoreItem === "function"
+        ? appletContainer.parent : null
+    readonly property bool needsGridRestore: {
+        const item = appletContainer;
+        const grid = desktopLayout;
+        if (!grid || layoutHidden || grid.editMode || grid.relayoutLock || item.editMode
+                || item.width <= 0 || item.height <= 0
+                || item.width > grid.width || item.height > grid.height) {
+            return false;
+        }
+        return item.x < -1 || item.y < -1
+            || item.x + item.width > grid.width + 1 || item.y + item.height > grid.height + 1;
+    }
+    onNeedsGridRestoreChanged: {
+        if (needsGridRestore) {
+            gridRestore.restart();
+        }
+    }
+
+    Timer {
+        id: gridRestore
+        interval: 250
+        onTriggered: {
+            if (root.needsGridRestore) {
+                root.desktopLayout.restoreItem(root.appletContainer);
+            }
+        }
+    }
+
     DesktopServices { id: services }
     GamingClient { id: gamingClient }
     AppearanceSettings { id: settings }
