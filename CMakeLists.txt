@@ -22,6 +22,11 @@ add_subdirectory(apps/bridge)
 add_subdirectory(desktop/services)
 add_subdirectory(desktop/gaming)
 
+install(PROGRAMS desktop/terminal/fluffy-summary DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(FILES desktop/terminal/fastfetch.json assets/reference/terminal/fluffyos-ascii.ansi
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/fluffyos")
+install(FILES desktop/terminal/FluffyNeon.colorscheme DESTINATION "${CMAKE_INSTALL_DATADIR}/konsole")
+
 function(add_fluffy_colorscheme preset scheme name)
     set(palette "${CMAKE_CURRENT_SOURCE_DIR}/config/theme/${preset}-palette.json")
     set(colors "${CMAKE_CURRENT_BINARY_DIR}/${scheme}.colors")

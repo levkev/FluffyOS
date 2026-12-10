@@ -8,3 +8,5 @@ gamemode-daemon=1.8.2-2build1
 libgamemode0=1.8.2-2build1
 libgamemodeauto0=1.8.2-2build1
 gamemode=1.8.2-2build1
+libyyjson0=0.12.0+ds-1
+fastfetch=2.57.1+dfsg-1ubuntu1

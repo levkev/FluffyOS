@@ -68,6 +68,10 @@ Choose **Include supported Plasma settings** to export dock edge and thickness, 
 
 The **Help** tab contains a searchable offline guide and desktop recovery steps. The desktop Assistant card opens the same guide. **Preview support report** shows the system version and display details that the Hub can save as a local text file.
 
+## Use the FluffyOS terminal palette
+
+Run `fluffy-summary` in Konsole for an optional system summary. Select **Fluffy Neon** in the Konsole profile's **Appearance** settings for the coordinated palette. The command reports the installed FluffyOS package version separately from the running base, kernel and desktop. It shows the ANSI artwork at 72 columns or wider and emits plain summary text when redirected.
+
 ## Build a live image
 
 See the [live-image build and verification guide](docs/live-image.md).

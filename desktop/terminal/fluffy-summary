@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+version=$(dpkg-query -W -f='${Version}' fluffyos-branding)
+printf 'FluffyOS %s\n' "$version"
+
+columns=0
+if [ -t 1 ] && [ "${TERM:-dumb}" != dumb ]; then
+    columns=$(tput cols 2>/dev/null) || columns=0
+fi
+if [ "$columns" -ge 72 ]; then
+    exec fastfetch --config /usr/share/fluffyos/fastfetch.json
+fi
+exec fastfetch --config /usr/share/fluffyos/fastfetch.json --logo-type none

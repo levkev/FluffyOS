@@ -1,0 +1,20 @@
+{
+  "logo": {
+    "type": "file-raw",
+    "source": "/usr/share/fluffyos/fluffyos-ascii.ansi",
+    "position": "top",
+    "padding": { "bottom": 1 }
+  },
+  "display": {
+    "color": { "keys": "cyan" },
+    "key": { "type": "string" }
+  },
+  "modules": [
+    { "type": "os", "key": "Base" },
+    "kernel",
+    "de",
+    "cpu",
+    "gpu",
+    "memory"
+  ]
+}

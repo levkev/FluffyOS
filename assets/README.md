@@ -12,4 +12,4 @@ These originals were supplied by the project owner.
 
 For the desktop, use the layout from the composition reference and the wolf-and-star identity from the supplied logo. The concept images depict sample interface content.
 
-The standalone terminal concept (V05 in the master specification) is pending. The ANSI file and terminal view in the second meme are available as references.
+The optional terminal summary uses the supplied ANSI file. The terminal concept (V05) and the terminal view in the second meme informed the colour choices.
