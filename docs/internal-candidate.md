@@ -32,6 +32,30 @@ Run `sha256sum --check --strict handoff.sha256` from `D:/FluffyOS-dev/release-re
 
 The three Ubuntu Steam bootstrap source files are staged in `corresponding-source/steam-installer`. The signed Ubuntu Resolute source index verified with the keyring from the staged ISO. The retained descriptor and archives matched that index, and the archive sizes and SHA-256 values matched the descriptor. [Ubuntu Steam source package](https://packages.ubuntu.com/source/resolute/steam-installer)
 
+### Virtual desktop performance
+
+On December 11, 2026, clean Kubuntu 26.04.1 and the offline dev50 installation ran sequentially in disposable overlays. Both used QEMU 11.1.4 with WHPX on an Intel Core Ultra 7 265KF, four vCPUs, 8 GiB of RAM, no networking, and VirtIO video at 1280 × 800, 74.99 Hz and 100% scale. The Plasma sessions were unlocked on Wayland. Both ran Linux `7.0.0-30-generic` and KWin `4:6.6.6-0ubuntu0.1`. Kubuntu used Plasma Workspace `4:6.6.6-0ubuntu0.1` and Mesa `26.0.8-1ubuntu0.3`. Dev50 used Workspace `4:6.6.6-0ubuntu0.1+fluffyos1` and Mesa `26.2.4-1ubuntu1~26.04.1`.
+
+Each profile settled for 30 seconds before three 60-second samples. The probe calculated active CPU from the change in user, nice, system, IRQ and soft IRQ ticks in `/proc/stat`, normalized to one vCPU. At the end of each interval it summed process PSS from `/proc/*/smaps_rollup`, which apportions shared pages among the processes using them.
+
+| Profile | CPU per sample (% of one vCPU) | Median CPU (%) | Guest PSS per sample (MiB) | Median guest PSS (MiB) |
+| --- | --- | ---: | --- | ---: |
+| Stock Kubuntu | 0.12, 9.65, 0.07 | 0.12 | 1281.21, 1278.45, 1278.47 | 1278.47 |
+| Shipped Fluffy Neon, normal motion | 1.10, 2.43, 1.05 | 1.10 | 1156.08, 1159.78, 1159.82 | 1159.78 |
+| Fluffy High Contrast, reduced motion | 1.15, 1.08, 1.10 | 1.10 | 1160.30, 1158.29, 1158.44 | 1158.44 |
+| Fluffy Neon, KMines tracked and card readings paused | 0.27, 0.23, 0.28 | 0.27 | 1198.95, 1199.03, 1199.11 | 1199.03 |
+
+| Profile | Plasma Shell PSS (MiB) | KWin PSS (MiB) | ksystemstats PSS (MiB) | FluffyOS gaming service PSS (MiB) | KMines PSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock Kubuntu | 338.41 | 130.47 | — | — | — |
+| Fluffy Neon | 351.08 | 118.30 | 6.94 | 3.13 | — |
+| High Contrast, reduced motion | 354.22 | 118.83 | 7.03 | 3.16 | — |
+| Gaming Mode | 356.09 | 119.65 | 6.99 | 3.16 | 61.50 |
+
+Fluffy Neon added 0.98 percentage points of one vCPU at the median. Both installations showed CPU variability, including the 9.65% stock interval. The stock Discover notifier and PackageKit together used 190.77 MiB median PSS, compared with 59.00 MiB in Fluffy Neon. Those background-service differences and the Mesa and Workspace changes limit how much of the aggregate difference can be attributed to the FluffyOS desktop.
+
+The opaque cards were visible in the reduced-motion profile. During the KMines run, each policy check showed one tracked game and an effective GameMode request owned by FluffyOS. The card displayed paused readings with the game open and resumed live CPU and RAM readings when the game closed. After sampling, three Wayland `fluffy-hub --smoke-test` runs rendered and exited in 0.398, 0.264 and 0.316 seconds. The runs emitted EGL DRI2 warnings in this guest. The timings cover process launch through smoke-test exit after the first rendered frame. Native startup responsiveness, GPU and power readings, and repeated game frame timings remain open. [Dev50 measurements](https://github.com/levkev/FluffyOS/issues/178), [native qualification](https://github.com/levkev/FluffyOS/issues/84)
+
 ## Dev49
 
 | Item | Value |
