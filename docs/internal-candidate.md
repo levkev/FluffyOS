@@ -18,6 +18,8 @@ The exact image completed a normal guided ext4 installation on a blank 40 GiB di
 
 A networked overlay of that installation opened Steam from the dock. The bootstrap downloaded the client, and Valve's sign-in screen loaded. The test stopped at sign-in, and the offline installation disk still matched its recorded SHA-256. Signed-in Proton, physical hardware and native workload measurements remain open. [Signed-in Proton](https://github.com/levkev/FluffyOS/issues/133), [physical displays](https://github.com/levkev/FluffyOS/issues/55), [performance](https://github.com/levkev/FluffyOS/issues/84)
 
+The exact ISO booted in QEMU WHPX with networking disabled. The [Vulkan probe](../tools/smoke-vulkan-i386.c) entered as an ELF i386 process using `/lib/ld-linux.so.2` and resolved `libvulkan.so.1` from `/usr/lib/i386-linux-gnu`. The live session's unmodified Mesa `26.2.4-1ubuntu1~26.04.1` llvmpipe driver reported Vulkan `1.4.354`, accepted a graphics queue submission and signaled the fence. The probe was built with Clang 23.1.7 against Ubuntu's verified Vulkan headers and the pinned i386 runtime libraries, then transferred on read-only media. The initial Clang build faulted because the raw process entry point inherited a stack layout different from a normal C function call. The corrected probe aligned its stack on entry and passed on a fresh boot. [Dev50 i386 Vulkan qualification](https://github.com/levkev/FluffyOS/issues/176)
+
 ### Safe Graphics and encrypted recovery
 
 The exact dev50 ISO booted offline through **FluffyOS (safe graphics)** in QEMU with Secure Boot enabled. The kernel command line included `nomodeset`. Try FluffyOS opened the live desktop, and the Assistant opened **Recover from a boot problem** without a network connection.
