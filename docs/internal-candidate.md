@@ -22,6 +22,12 @@ A networked overlay of the exact installed dev57 disk booted with Secure Boot. A
 
 The dev58 packages clarify that system-wide launcher setup may require an administrator password and preserve the specific Flatpak error. All 18 tests passed. The guest verified and installed the nine packages from read-only media and passed the APT dependency and dpkg audit checks. Cancelling Bottles setup then displayed the authorization error and restored the install action. The ISO remains dev57. The package outputs and dev58 test evidence are in `release-review/dev58-packages` on D:.
 
+### Dev59 launcher authorization
+
+The dev59 Hub asks PolicyKit for administrator approval before starting the system Flatpak transaction. The clean Kubuntu build produced nine FluffyOS packages and passed all 18 tests. A Secure Boot overlay of the installed dev57 image verified the package hashes from read-only media and passed the APT and dpkg checks after installation. The additional `libflatpak0` runtime comes from Ubuntu (`1.16.6-1`), with package SHA-256 `1a1de26c94ac217a74c2f514d4027477970f083981254d70e29ee7e00b57da26`. Include this dependency in the next internal ISO.
+
+With Flathub configured, a standard Plasma user selected **Install Heroic** and received KDE's administrator prompt while the Flatpak staging directory was still empty. Canceling left zero bytes staged, kept the system Flatpak configuration and dpkg database byte-identical, and restored the install action. Administrator approval changed the Hub status to **Installing from Flathub** and started staging runtime data. Flatpak requested approval again during the slow virtual-machine deployment. After approval, Heroic stable and its Freedesktop 26.08 runtime installed system-wide, and **Open Heroic** launched the app from Games as the standard user. The packages and evidence are in `release-review/dev59-packages` on D:. The internal ISO remains dev57. [Pull request](https://github.com/levkev/FluffyOS/pull/242), [Issue #241](https://github.com/levkev/FluffyOS/issues/241)
+
 ## Dev56
 
 | Item | Evidence |
