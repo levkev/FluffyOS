@@ -35,6 +35,8 @@ The exact dev56 ISO completed an offline guided ext4 installation on a blank 40 
 
 The disk-only cold boot used fresh Microsoft-enrolled Secure Boot variables. Plymouth rejected an incorrect passphrase and returned to the focused entry with the unlock instructions, the US keyboard indicator and a readable error at 1280 × 800. The correct passphrase reached the FluffyOS greeter and the new user signed into the Fluffy Neon Wayland desktop. The audit confirmed integrity lockdown, an ext4 root on the LUKS2 mapping, a signed EFI fallback matching the installed shim, all nine FluffyOS packages and all twelve rebuilt Plasma Workspace versions. Live installer packages were absent, and the APT dependency check and dpkg audit passed. The internal handoff contains screenshots and the audit under `verification/encrypted-install`. [Encrypted install qualification](https://github.com/levkev/FluffyOS/issues/229)
 
+In a separate offline QEMU run, the same dev56 ISO booted through the standard entry with Secure Boot, VirtIO graphics and the encrypted installation attached read-only. The desktop Assistant opened the offline recovery article. The live console mounted the LUKS2 root read-only with ext4 journal replay disabled, copied the test document to a separate blank virtual disk and verified the copy after remounting the backup read-only. The source disk and test-document hashes matched the values recorded during the installed audit. The recovery logs and screenshots are under `verification/encrypted-install/read-only-recovery`.
+
 ## Dev55
 
 | Item | Evidence |
