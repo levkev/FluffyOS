@@ -1,5 +1,7 @@
 # Acceptance checks
 
+See the [release acceptance evidence](release-acceptance.md) for the master specification's A01–A15 and R01–R21 requirements and the remaining checks for each.
+
 | Area | Evidence needed | Status |
 | --- | --- | --- |
 | Base image | Valid signed checksum and boot to graphical installer | Passed |
