@@ -16,6 +16,12 @@ All 18 automated tests passed. A separate Kubuntu Plasma guest exercised authori
 
 The exact ISO booted to Fluffy Neon in a QEMU session with Secure Boot firmware and no virtual network interface. Games offered both optional launchers, and an attempted Heroic setup displayed the connection error and restored the install action. The dock opened Calamares, which completed the guided ext4 installation on a blank 40 GiB virtual disk while offline. A disk-only cold boot reached Fluffy Neon in Plasma Wayland. The installed system reported Secure Boot enabled, all nine dev57 packages, a clean dpkg audit and an empty system Flatpak setup. Games still offered both launcher install actions. Screenshots and the virtual disk attachments are recorded under `verification/exact-image`.
 
+### Dev57 launcher authorization and dev58 package follow-up
+
+A networked overlay of the exact installed dev57 disk booted with Secure Boot. A standard Plasma account tried to configure Flathub through the Hub. KDE requested administrator credentials, rejected the standard account's password, and returned to the Hub after cancellation. With Flathub preconfigured by the test administrator, Flatpak refused runtime deployment after staging about 2.4 GiB of temporary data. Neither attempt installed a runtime or app. The Flatpak system configuration and dpkg database matched their respective baselines. The original installed disk retained its SHA-256. [Authorization qualification](https://github.com/levkev/FluffyOS/issues/239), [download staging follow-up](https://github.com/levkev/FluffyOS/issues/241)
+
+The dev58 packages clarify that system-wide launcher setup may require an administrator password and preserve the specific Flatpak error. All 18 tests passed. The guest verified and installed the nine packages from read-only media and passed the APT dependency and dpkg audit checks. Cancelling Bottles setup then displayed the authorization error and restored the install action. The ISO remains dev57. The package outputs and dev58 test evidence are in `release-review/dev58-packages` on D:.
+
 ## Dev56
 
 | Item | Evidence |
