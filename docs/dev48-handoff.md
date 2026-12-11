@@ -43,16 +43,57 @@ The [supplied and derived asset inventory](../config/design-reference-manifest.j
 
 Use the [signed APT staging guide](signed-repository.md) and [package upgrade checks](package-upgrades.md) for development updates. Dev48 was tested with a disposable key and a saved dev47 appearance profile. The [offline recovery guide](recovery.md) covers profile restore, the Breeze reset, previous kernels, read-only file backup and interrupted package upgrades.
 
-To remove the FluffyOS desktop packages, first export any profile you need, back up user files and switch to the Breeze global theme with its desktop layout. Review the proposed package removal in the first command. Proceed only if the transaction retains Kubuntu and Plasma. Sign out and back in after removal, then check Dolphin and your launcher data. This procedure previously passed in the dev34 VM, as recorded in the [acceptance matrix](test-matrix.md).
+To remove the FluffyOS desktop packages, first export any profile you need, back up user files and switch to the Breeze global theme with its desktop layout. Review the proposed package removal in the first command. Proceed only if the transaction retains Kubuntu and Plasma. For dev48 ISO installations, restore the system themes below before rebooting. Then check Dolphin and your launcher data. The [acceptance matrix](test-matrix.md) records the package and file checks.
 
 ```sh
 set -- fluffyos-branding fluffyos-bridge fluffyos-desktop fluffyos-desktop-widgets \
   fluffyos-gaming fluffyos-hub fluffyos-plasma-theme fluffyos-translations fluffyos-wallpapers
 apt-get --simulate remove "$@"
-sudo apt-get remove "$@"
+sudo apt-get remove --no-auto-remove "$@"
 dpkg --audit
 sudo apt-get check
 ```
+
+### Restore the Kubuntu sign-in and boot themes
+
+The dev48 ISO also writes system-level themes. After the package removal, SDDM can show nearly white text on a white background because its override still references the removed wallpaper. Follow this step before rebooting. If you have already rebooted and cannot read the sign-in screen, switch to a text console with **Ctrl+Alt+F3** and sign in there.
+
+Inspect `/etc/sddm.conf.d/40-fluffyos-theme.conf` and `/etc/xdg/kscreenlockerrc` first. Run the block only when they contain the original two-line [sign-in override](../config/live/sddm.conf) and [lock-screen override](../config/live/kscreenlockerrc). Preserve any administrator edits separately. The commands back up both files and the current Plymouth settings in a new root-only directory, then restore the installed Kubuntu themes and rebuild the boot image.
+
+```sh
+sudo bash <<'SH'
+set -euo pipefail
+themes=/usr/share/plymouth/themes
+sddm=/etc/sddm.conf.d/40-fluffyos-theme.conf
+locker=/etc/xdg/kscreenlockerrc
+grep -qx 'Current=fluffyos' "$sddm"
+grep -qx 'Image=file:///usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png' "$locker"
+if [[ $(wc -l < "$sddm") != 2 || $(wc -l < "$locker") != 2 ]]; then
+    echo 'Unexpected settings found. Review both files before moving them.' >&2
+    exit 1
+fi
+test -r "$themes/kubuntu-logo/kubuntu-logo.plymouth"
+test -r "$themes/kubuntu-text/kubuntu-text.plymouth"
+test -r /etc/sddm.conf.d/20-kubuntu.conf
+update-alternatives --list default.plymouth | grep -Fx "$themes/kubuntu-logo/kubuntu-logo.plymouth"
+update-alternatives --list text.plymouth | grep -Fx "$themes/kubuntu-text/kubuntu-text.plymouth"
+backup=$(mktemp -d /root/fluffyos-branding-XXXXXX)
+printf 'Saved settings: %s\n' "$backup"
+update-alternatives --query default.plymouth > "$backup/default.plymouth.txt"
+update-alternatives --query text.plymouth > "$backup/text.plymouth.txt"
+mv -- "$sddm" "$locker" "$backup/"
+update-alternatives --set default.plymouth "$themes/kubuntu-logo/kubuntu-logo.plymouth"
+update-alternatives --set text.plymouth "$themes/kubuntu-text/kubuntu-text.plymouth"
+update-initramfs -u -k all
+printf 'Kubuntu sign-in, lock-screen fallback and boot theme restored.\n'
+SH
+```
+
+After a successful run, reboot and verify that the disk-unlock prompt, sign-in and screen lock are readable. To re-enable the saved themes, restore the two files to their original paths, reselect the recorded Plymouth alternatives after reinstalling the artwork packages, and rebuild the boot image again.
+
+The dev48 removal test used a disposable overlay of the encrypted install. The APT simulation and transaction selected only the nine FluffyOS packages, and the audits passed. A document, local wallpaper and application launcher matched their pre-removal SHA-256 hashes. After a cold boot with the reset, disk unlock, sign-in, the lock screen and Dolphin worked. The original virtual disk hash matched before and after the overlay test. The uncorrected and restored sign-in screens are recorded in `dev48/verification/dev48-package-removed-signin.png` and `dev48/verification/dev48-kubuntu-signin-restored.png`. [Removal qualification](https://github.com/levkev/FluffyOS/issues/161), [automatic greeter restoration follow-up](https://github.com/levkev/FluffyOS/issues/162)
+
+Removing the nine FluffyOS packages and resetting the themes leaves the image's rebuilt Plasma Workspace and Welcome packages installed. Restoring upstream versions of those packages still needs verification. [Kubuntu package migration](https://github.com/levkev/FluffyOS/issues/163)
 
 ## Qualification status
 
