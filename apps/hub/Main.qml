@@ -303,6 +303,24 @@ Kirigami.ApplicationWindow {
                     onClicked: couchDialog.open()
                 }
 
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    wrapMode: Text.Wrap
+                    text: desktopActions.launcherInstallStatus
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    wrapMode: Text.WrapAnywhere
+                    textFormat: Text.PlainText
+                    text: desktopActions.launcherInstallDetails
+                }
+                Controls.Button {
+                    visible: desktopActions.installingLauncher
+                    text: qsTr("Cancel installation")
+                    onClicked: desktopActions.cancelLauncherInstall()
+                }
                 Repeater {
                     model: [
                         { title: qsTr("Steam"), route: "steam" },
@@ -346,25 +364,7 @@ Kirigami.ApplicationWindow {
                 Controls.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
-                    text: qsTr("Heroic and Bottles are installed for everyone on this system from Flathub. Internet access is required.")
-                }
-                Controls.Label {
-                    Layout.fillWidth: true
-                    visible: text.length > 0
-                    wrapMode: Text.Wrap
-                    text: desktopActions.launcherInstallStatus
-                }
-                Controls.Label {
-                    Layout.fillWidth: true
-                    visible: text.length > 0
-                    wrapMode: Text.WrapAnywhere
-                    textFormat: Text.PlainText
-                    text: desktopActions.launcherInstallDetails
-                }
-                Controls.Button {
-                    visible: desktopActions.installingLauncher
-                    text: qsTr("Cancel installation")
-                    onClicked: desktopActions.cancelLauncherInstall()
+                    text: qsTr("Install Heroic and Bottles from Flathub for everyone on this system. Internet access is required.")
                 }
                 Controls.Button {
                     text: qsTr("Refresh launcher status")

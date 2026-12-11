@@ -1152,8 +1152,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>%1 installieren</translation>
         </message>
         <message>
-            <source>Heroic and Bottles are installed for everyone on this system from Flathub. Internet access is required.</source>
-            <translation>Heroic und Bottles werden aus Flathub für alle Benutzer dieses Systems installiert. Internetzugang ist erforderlich.</translation>
+            <source>Install Heroic and Bottles from Flathub for everyone on this system. Internet access is required.</source>
+            <translation>Installiere Heroic und Bottles aus Flathub für alle Benutzer dieses Systems. Internetzugang ist erforderlich.</translation>
         </message>
         <message>
             <source>Cancel installation</source>
