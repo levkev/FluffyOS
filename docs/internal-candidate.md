@@ -1,5 +1,26 @@
 # FluffyOS internal review builds
 
+## Dev51
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev51-amd64.iso` |
+| SHA-256 | `a5010229a2ef91892fc1bc089b1cd02d237a5be6ed1609e9a1cc21c09d528b4e` |
+| Image recipe | `fe328ba9c20fb5cecaaa5df161f44553d193a58c` |
+| FluffyOS packages | `0.1.0~dev49` from `499dad314ae26a9951fe5b3668c17af1764d73e2` |
+| Base | Kubuntu 26.04.1 LTS amd64 |
+| Availability | Internal. Image and evidence are staged under `release-review/dev51` on D:. |
+
+Dev51 updates `python3-software-properties`, `software-properties-common` and `software-properties-qt` from `0.120.1` to `0.120.1+fluffyos1`. These are the only changes in the installed package manifest compared with dev50. The media audit compared the Qt implementation to the rebuilt package, verified the checksum list, checked GRUB syntax and confirmed that the EFI boot files and kernel match the pinned Kubuntu image. All twelve supplied wallpaper images matched pixel for pixel. [Image qualification](https://github.com/levkev/FluffyOS/issues/189), [Software Properties patch](https://github.com/levkev/FluffyOS/pull/188)
+
+The handoff verified 290 package inputs, 2,458 installed package records, 1,276 distinct Debian copyright notices and the same Snap payload digests as dev50. The Snap license metadata was carried forward for those exact payloads. The handoff includes the image recipe archive, Ubuntu source provenance, build and media logs, package and licence inventories, and references to retained dev50, dev49 and dev45 inputs. Run `sha256sum -c handoff.sha256` inside `release-review/dev51` with those sibling bundles and the pinned Kubuntu download available.
+
+The exact ISO booted offline into the live Wayland desktop in QEMU with Secure Boot enabled and kernel lockdown in integrity mode. The normal guided installer completed offline on a blank virtual disk using GPT, a FAT32 EFI partition and ext4.
+
+The installed disk cold-booted with the ISO detached and Secure Boot enabled. The fallback EFI loader matched the installed Ubuntu shim, Wayland started and both `dpkg --audit` and `apt-get check` passed. In Fluffy Hub, opening Additional Drivers requested administrator authorization and loaded the native Software Sources dialog. Closing the dialog preserved the hashes of `10periodic` and `20auto-upgrades` and the effective `APT::Periodic` settings. Automatic package downloads stayed at `0`.
+
+The VM’s Mesa emitted EGL diagnostics as the Hub started. Software Sources emitted an ignored Qt exception during driver-thread cleanup on close. The dialog loaded and closed, and the APT comparison passed. [Software Sources cleanup](https://github.com/levkev/FluffyOS/issues/190)
+
 ## Dev50
 
 | Item | Value |
