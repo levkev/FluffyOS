@@ -12,10 +12,10 @@ die() {
 [[ $(dpkg --print-architecture) == amd64 ]] || die "An amd64 Debian-family build host is required"
 
 build_image() {
-    local repo base packages output iso squash root audit identity name version arch
+    local repo base packages output iso squash root audit identity name version arch key input
     local expected actual file package_version="" installer_version chooser_version workspace_version path hash
     local -a debs=() install_paths=()
-    local -A wanted=() seen=()
+    local -A wanted=() seen=() locked_hash=()
     repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
     base=$(realpath -e -- "$1")
     packages=$(realpath -e -- "$2")
@@ -33,6 +33,15 @@ build_image() {
     while IFS='=' read -r name version; do
         wanted[$name]=$version
     done < "$repo/config/live-dependencies.txt"
+    while read -r input hash; do
+        key=${input%%=*}
+        version=${input#*=}
+        [[ $key =~ ^[a-z0-9][a-z0-9+.-]*:(amd64|i386|all)$ && $version != "$input" &&
+           -n $version && $hash =~ ^[0-9a-f]{64}$ && ! -v wanted[$key] &&
+           ! -v wanted[${key%:*}] ]] || die "Invalid or duplicate Steam runtime entry: $input"
+        wanted[$key]=$version
+        locked_hash[$key]=$hash
+    done < "$repo/config/live/steam-runtime.txt"
     for name in branding bridge desktop desktop-widgets gaming hub plasma-theme translations wallpapers; do
         wanted[fluffyos-$name]=local
     done
@@ -58,15 +67,25 @@ build_image() {
         name=$(dpkg-deb -f "$file" Package)
         version=$(dpkg-deb -f "$file" Version)
         arch=$(dpkg-deb -f "$file" Architecture)
-        [[ $arch == amd64 || $arch == all ]] || die "Wrong package architecture: $file"
-        [[ -v wanted[$name] && ! -v seen[$name] ]] || die "Unexpected or duplicate input: $name"
-        if [[ ${wanted[$name]} == local ]]; then
+        [[ $arch == amd64 || $arch == all || $arch == i386 ]] || die "Wrong package architecture: $file"
+        key=$name:$arch
+        input=$key
+        if [[ ! -v wanted[$input] && ( $arch == amd64 || $arch == all ) ]]; then
+            input=$name
+        fi
+        [[ -v wanted[$input] && ! -v seen[$key] ]] || die "Unexpected or duplicate input: $key"
+        if [[ ${wanted[$input]} == local ]]; then
             package_version=${package_version:-$version}
             [[ $version == "$package_version" ]] || die "All FluffyOS packages must have the same version"
         else
-            [[ $version == "${wanted[$name]}" ]] || die "Unexpected version for $name: $version"
+            [[ $version == "${wanted[$input]}" ]] || die "Unexpected version for $key: $version"
         fi
-        seen[$name]=$version
+        if [[ -v locked_hash[$key] ]]; then
+            actual=$(sha256sum < "$file")
+            [[ ${actual%% *} == "${locked_hash[$key]}" ]] || die "Steam runtime checksum does not match: $key"
+        fi
+        seen[$key]=$version
+        unset 'wanted[$input]'
         install_paths+=("/tmp/fluffyos-packages/${file##*/}")
     done
 
@@ -112,15 +131,25 @@ build_image() {
     [[ ! -e $path && ! -L $path ]] || die "Base already provides a service-start policy"
     printf '#!/bin/sh\nexit 101\n' > "$path"
     chmod 0755 -- "$path"
-    "${guest[@]}" dpkg --force-confold -i "${install_paths[@]}"
+    "${guest[@]}" dpkg --add-architecture i386
+    mkdir -- "$root/tmp/fluffyos-apt"
+    touch -- "$root/tmp/fluffyos-apt/sources.list"
+    local -a apt_offline=(-o Dir::Etc::sourcelist=/tmp/fluffyos-apt/sources.list
+        -o Dir::Etc::sourceparts=/tmp/fluffyos-apt)
+    "${guest[@]}" apt-get "${apt_offline[@]}" --yes --no-remove --no-install-recommends \
+        -o Dpkg::Options::=--force-confold install "${install_paths[@]}"
+    "${guest[@]}" apt-get "${apt_offline[@]}" check
+    rm -- "$root/tmp/fluffyos-apt/sources.list"
+    rmdir -- "$root/tmp/fluffyos-apt"
     audit=$("${guest[@]}" dpkg --audit)
     [[ -z $audit ]] || die "$audit"
-    for name in "${!seen[@]}"; do
-        identity=$("${guest[@]}" dpkg-query -W -f='${db:Status-Status}=${Version}' "$name")
-        [[ $identity == "installed=${seen[$name]}" ]] || die "Wrong installed package state: $name $identity"
+    for key in "${!seen[@]}"; do
+        identity=$("${guest[@]}" dpkg-query -W -f='${db:Status-Status}=${Version}' "$key")
+        [[ $identity == "installed=${seen[$key]}" ]] || die "Wrong installed package state: $key $identity"
     done
-    "${guest[@]}" dpkg-query -W -f='${db:Status-Status}\t${Package}\t${Version}\n' |
-        awk -F '\t' '$1=="installed" {print $2 " " $3}' | sort > "$stage/filesystem.manifest"
+    "${guest[@]}" dpkg-query -W -f='${db:Status-Status}\t${Package}\t${Architecture}\t${Version}\n' |
+        awk -F '\t' '$1=="installed" {print $2 ($3=="i386" ? ":i386" : "") " " $4}' |
+        sort > "$stage/filesystem.manifest"
 
     rm -- "$path"
     umount -- "$root/proc"

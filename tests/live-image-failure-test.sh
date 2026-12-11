@@ -17,6 +17,11 @@ if ! grep -Fxq 'installEFIFallback: false' "$1/etc/calamares/modules/bootloader.
     printf 'The live installer would overwrite the signed EFI fallback\n' >&2
     exit 1
 fi
+test -x "$1/usr/bin/steam"
+test -f "$1/usr/share/applications/steam.desktop"
+test -e "$1/usr/lib/i386-linux-gnu/libvulkan.so.1"
+test -e "$1/usr/lib/i386-linux-gnu/libEGL_mesa.so.0"
+grep -Fxq i386 "$1/var/lib/dpkg/arch"
 printf 'Squashfs placeholder for the writer failure test\n' > "$2"
 EOF
 cat > "$work/bin/xorriso" <<'EOF'
