@@ -203,6 +203,7 @@ build_image() {
     [[ ! -e $path && ! -L $path ]] || die "Base already ships a system kdeglobals"
     install -m 0644 -- "$root/usr/share/color-schemes/FluffyNeon.colors" "$path"
     printf '\n[KDE]\nLookAndFeelPackage=org.fluffyos.neon\n' >> "$path"
+    install -D -m 0644 -- "$path" "$root/var/lib/fluffyos/image-kdeglobals"
 
     bash "$repo/tools/install-live-login-branding.sh" "$root"
 

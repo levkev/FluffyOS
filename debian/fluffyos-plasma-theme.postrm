@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+
+# Only the live image creates this record. Keep administrator changes to KDE's
+# system configuration and leave package-only installations alone.
+if [ "$1" = remove ]; then
+    record=${DPKG_ROOT:-}/var/lib/fluffyos/image-kdeglobals
+    defaults=${DPKG_ROOT:-}/etc/xdg/kdeglobals
+
+    if [ -s "$record" ] && [ -f "$record" ] && [ ! -L "$record" ]; then
+        if [ -f "$defaults" ] && [ ! -L "$defaults" ] && cmp -s -- "$record" "$defaults"; then
+            rm -- "$defaults"
+        fi
+        rm -- "$record"
+    fi
+fi
+
+#DEBHELPER#
