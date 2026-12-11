@@ -108,4 +108,4 @@ Dev48 includes all twelve supplied wallpapers and the Forest Green preset. A sig
 | --- | --- | --- |
 | 3 | Personalisation, accessibility and daily use | The combined profile, Studio dock and dock Undo tests passed in the VM. |
 | 4 | Bootable live image, installer and recovery | Dev48 passed encrypted offline installation and disk-only Secure Boot in QEMU. Dev49 passed read-only recovery from that encrypted installation using the exact live ISO. The earlier QEMU TCG boot panic and physical device coverage remain open. |
-| 5 | Release candidate, licensing, coverage and handoff | Dev49 staged for internal review. Native workload measurements, signed-in Steam and distribution rights remain open. |
+| 5 | Release candidate, licensing, coverage and handoff | Dev49 staged and its handoff inputs verified. Native workload measurements, Steam on the first installed desktop, signed-in Proton, and distribution rights remain open. [Candidate](internal-candidate.md#dev49), [Steam image requirement](https://github.com/levkev/FluffyOS/issues/171) |

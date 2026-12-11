@@ -12,6 +12,14 @@
 
 The build verified all 42 package inputs and passed the writer failure check. The image passed SHA-256, media MD5, sanitization and all twelve artwork comparisons. The EFI files, kernel and GRUB configuration matched the verified inputs. The wallpaper removal hook matched the one in the tested Debian package byte-for-byte, and both generated overrides matched the tested input files. The nine FluffyOS versions are the only dev48 manifest changes, and the Snap inventory matches dev48. The image, exact source snapshots and licence inventories are staged on D: for internal review. [Dev49 qualification](https://github.com/levkev/FluffyOS/issues/166)
 
+### Verify the internal handoff
+
+From `D:/FluffyOS-dev/release-review/dev49`, run `sha256sum --check --strict handoff.sha256`. The 79 paths include the exact ISO, all 42 Debian build inputs, both FluffyOS source snapshots, the retained upstream source descriptors and archives, and the package and licence inventories. Keep the relative paths to `release-review/dev45` and `downloads/kubuntu-26.04.1` when moving the handoff. The check reads the retained files in place.
+
+The Kubuntu checksum signature verified against the signer pinned in the [base manifest](../config/base-manifest.json). Both FluffyOS source archives identify the commits listed above. Five retained Debian source descriptors matched the sizes and SHA-256 values of their nine archive components. The package and licence tables matched all 2,302 image manifest entries. All entries reference a notice, and all 1,270 distinct archived notices matched their named checksums. The Snap lists cover ten unique payloads across twenty paths. Eight payloads have blank embedded licence declarations and remain under manual review. [Distribution review](distribution-review.md), [release review](https://github.com/levkev/FluffyOS/issues/79)
+
+The dev49 image manifest contains no native Steam launcher or i386 runtime packages. Fluffy Hub offers Steam setup. The first-desktop native Steam requirement and the signed-in Proton test are separate open checks. [Steam image requirement](https://github.com/levkev/FluffyOS/issues/171), [signed-in Proton](https://github.com/levkev/FluffyOS/issues/133)
+
 ### Fresh installation and removal
 
 The normal installation path completed a guided offline ext4 install on a blank 40 GiB VirtIO disk. After detaching the ISO, fresh Microsoft-enrolled OVMF firmware recreated the FluffyOS signed shim entry. The installed desktop reported Wayland, Secure Boot and integrity lockdown. All nine dev49 packages were present and the package audit was clear.
