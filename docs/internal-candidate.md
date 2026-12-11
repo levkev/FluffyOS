@@ -29,6 +29,14 @@ The offline Safe Graphics live session reported Secure Boot enabled and `nomodes
 
 The first recovery attempt stopped while the piped console waited for passphrase input. A direct terminal retry completed, and both QCOW2 images passed the subsequent QEMU integrity checks.
 
+### Native play and Gaming Mode
+
+In an offline QEMU Wayland overlay of the dev52 installation, the desktop Game Library card opened KMines `4:25.12.3-0ubuntu1`, and a board accepted a move. With one tracked game, the System card showed **Auto**, an active FluffyOS GameMode request, and paused CPU and RAM updates. Closing KMines through its window released the request and resumed the readings. The installed package copyright file records the licences for the game and its bundled files.
+
+The packaged service passed the six On, Auto and Off states with and without a game. Auto stayed active after a launcher crashed while its child and a second game scope survived. Losing one scope kept Auto active. Losing the final scope released the request. An independent Feral GameMode `1.8.2-2build1` request survived switching FluffyOS to Off. A saved Plasma animation duration change made while tracking a session survived policy restoration. Selecting On in Fluffy Hub and Off from the System card updated both controls and their status text.
+
+The backing disk's SHA-256 was unchanged. The 16 service observations, package versions and desktop screenshots are in the internal dev52 evidence on D:. The signed-in Steam game and mod checks remain open. [Gaming policy qualification](https://github.com/levkev/FluffyOS/issues/198), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
+
 ## Dev50
 
 | Item | Value |
