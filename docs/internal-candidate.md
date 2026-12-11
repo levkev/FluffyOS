@@ -17,6 +17,12 @@ The exact dev56 ISO booted offline in QEMU with Secure Boot enabled and no attac
 
 A disposable copy of the affected dev55 installation installed the exact twelve rebuilt packages after the nine FluffyOS packages had been removed. After a disk-only Secure Boot cold boot, Plasma Wayland rendered the original personal PNG and the original Breeze taskbar on screen 0. The personal PNG and document hashes matched, the FluffyOS system defaults remained retired, and the APT and dpkg checks passed. [Wallpaper startup fix](https://github.com/levkev/FluffyOS/pull/226), [Issue #216](https://github.com/levkev/FluffyOS/issues/216)
 
+### Dev56 clean installation and Breeze removal
+
+The exact dev56 ISO completed an offline guided ext4 installation to a blank 40 GiB VirtIO disk. The installed system booted without the ISO using fresh Microsoft-enrolled OVMF variables. Secure Boot and kernel integrity lockdown were active, Fluffy Neon rendered in Plasma Wayland, and the firmware recreated the signed FluffyOS boot entry. The installed audit verified all nine FluffyOS packages, all twelve rebuilt Plasma Workspace versions and the absence of the live installer packages.
+
+A disposable overlay of that installation switched to Breeze and selected a PNG in the original user's home directory. APT removed exactly the nine FluffyOS packages and retired the system login, lock-screen and image-owned KDE overrides. The test reset Plymouth to Kubuntu and rebuilt the initramfs. A disk-only Secure Boot cold boot returned to the Kubuntu greeter, and the original account displayed the same PNG and the Breeze taskbar on screen 0 in Plasma Wayland. The Application Launcher opened Dolphin to browse the saved PNG and document. Both file hashes and the backing disk hash matched their pre-test values, and the installed package audit and APT dependency check passed. Screenshots and logs are in the internal handoff under `verification/fresh-install-removal`.
+
 ## Dev55
 
 | Item | Evidence |
