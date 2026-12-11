@@ -62,7 +62,7 @@ Choose **Fluffy Dawn** in the same panel for warm light surfaces, dark plum text
 
 In **Personalise → Appearance profiles**, name and export the applied palette and card settings. Choose a folder and enter a file name in the save dialog. Open a `.fluffyprofile` file with **Import**, preview it, and select which groups to apply. **Restore previous profile** restores those groups even after reopening the Hub. The file is a local JSON document containing appearance settings and version metadata.
 
-In the same dialog, select **Fluffy Neon**, **Cyber Ice**, **Sakura Night** or **Midnight Stealth**, then choose **Preview preset**. Leave checked the palette, card and wallpaper settings you want to apply. After applying, refine the result under **Personalise**, including the tint used for cards with light text, or export it under a new profile name.
+In the same dialog, select **Fluffy Neon**, **Cyber Ice**, **Sakura Night**, **Midnight Stealth**, **Light** or **Forest Green**. Choose **Wallpaper 1** or **Wallpaper 2**, then select **Preview preset**. To change only the wallpaper on your primary display, leave only the wallpaper option checked before applying. You can refine the result under **Personalise** or export it under a new profile name.
 
 Fluffy Hub, Fluffy Bridge, the FluffyOS Plasma widgets and wallpaper settings, and the offline guide are available in English and German. Choose the interface language in KDE System Settings under **Region & Language**, then log out and back in. Keyboard layouts, dates, numbers and the timezone use the corresponding system settings independently.
 
