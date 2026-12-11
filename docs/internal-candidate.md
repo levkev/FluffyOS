@@ -1,5 +1,11 @@
 # FluffyOS internal review builds
 
+## Dev60 launcher icon packages
+
+The nine dev60 Debian packages were built from `8a4b5a43c9097562c55faad826c49ff998339eea`. All 19 automated checks passed. The packages installed in a disposable Kubuntu 26.04.1 VM with a clean package database. The packaged desktop identity PNG matched the supplied original by SHA-256.
+
+In Plasma Wayland, Qt returned the exact installed icon rasters at 16, 24, 32, 48, 64 and 128 px with both Fluffy Neon and Fluffy Dawn. KRunner showed the wolf-and-star for the Hub in Applications and Windows with Breeze Dark and Breeze Light. The running Hub also showed the icon in Plasma's dock at five panel heights from 24 to 80 px. Package and source checksums, screenshots and test logs are staged under `release-review/dev60-packages` on D:. The verified ISO is dev59. [Launcher icon pull request](https://github.com/levkev/FluffyOS/pull/246)
+
 ## Dev59
 
 | Item | Evidence |
