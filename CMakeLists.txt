@@ -54,6 +54,13 @@ if(BUILD_TESTING)
     find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml Quick)
     find_package(KF6Config REQUIRED)
 
+    add_executable(launcher-icons-test tests/launcher-icons-test.cpp)
+    set_target_properties(launcher-icons-test PROPERTIES AUTOMOC ON)
+    target_compile_definitions(launcher-icons-test PRIVATE
+        FLUFFYOS_LAUNCHER_ICON_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/brand/launcher")
+    target_link_libraries(launcher-icons-test PRIVATE Qt6::Gui Qt6::Test)
+    add_test(NAME launcher-icons COMMAND launcher-icons-test)
+
     add_executable(localization-test tests/localization-test.cpp)
     set_target_properties(localization-test PROPERTIES AUTOMOC ON)
     target_include_directories(localization-test PRIVATE desktop/services)
@@ -168,6 +175,11 @@ install(DIRECTORY desktop/widgets/org.fluffyos.identity
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids")
 install(FILES assets/brand/FluffyOS.png
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/org.fluffyos.identity/contents/images")
+foreach(size IN ITEMS 16 24 32 48 64 128)
+    install(FILES "assets/brand/launcher/${size}.png"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps"
+        RENAME org.fluffyos.Hub.png)
+endforeach()
 install(DIRECTORY desktop/wallpapers/FluffyNeonCity
     DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
 install(FILES assets/wallpapers/bg-fluffy-neon-1.png

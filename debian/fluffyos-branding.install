@@ -1,4 +1,5 @@
 usr/share/plasma/plasmoids/org.fluffyos.identity
+usr/share/icons/hicolor/*/apps/org.fluffyos.Hub.png
 apps/hub/welcome/intro-customization.desktop usr/share/plasma/plasma-welcome
 usr/bin/fluffy-summary
 usr/share/fluffyos/fastfetch.json

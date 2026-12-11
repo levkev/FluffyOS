@@ -94,6 +94,42 @@
   "redistributionReview": "Pending before public distribution",
   "productionArtwork": [
     {
+      "path": "assets/brand/launcher/16.png",
+      "role": "Optically simplified 16 px launcher icon",
+      "sha256": "d1c5034359b596206d9b5f96d015113081f0f93ec3af81456d8c1b2f0f19995d",
+      "provenance": "assets/brand/FluffyOS.png"
+    },
+    {
+      "path": "assets/brand/launcher/24.png",
+      "role": "Optically simplified 24 px launcher icon",
+      "sha256": "76423b91b5023db253f3985109a1d32b962fb6cfb241c8d24f8c3f517fefedea",
+      "provenance": "assets/brand/FluffyOS.png"
+    },
+    {
+      "path": "assets/brand/launcher/32.png",
+      "role": "32 px launcher icon",
+      "sha256": "be320fe77bfba7120a903bef60c9b54f9d66dfca69a59547e35a33b044f77e33",
+      "provenance": "assets/brand/FluffyOS.png"
+    },
+    {
+      "path": "assets/brand/launcher/48.png",
+      "role": "48 px launcher icon",
+      "sha256": "773ebaac8a9e3e858122dd2bd25c547084966d34874d363392b78a4e225b1471",
+      "provenance": "assets/brand/FluffyOS.png"
+    },
+    {
+      "path": "assets/brand/launcher/64.png",
+      "role": "64 px launcher icon",
+      "sha256": "24d85875c888cb2c534e74d02ab8b7464c6b738ead7ce0687bdde4a7680cf961",
+      "provenance": "assets/brand/FluffyOS.png"
+    },
+    {
+      "path": "assets/brand/launcher/128.png",
+      "role": "128 px launcher icon for larger and scaled surfaces",
+      "sha256": "ebebc13a5186cf6bf28dec98c6c6f61a354247f853690cfafc6864bd3f410c2d",
+      "provenance": "assets/brand/FluffyOS.png"
+    },
+    {
       "path": "desktop/wallpapers/FluffyOSPresets/cyber-ice.webp",
       "role": "Cyber Ice preset wallpaper",
       "sha256": "5d15b2c60f0356a72363dee63b3ff8e85c92a96d58740f712f2b95ef84500e94",
