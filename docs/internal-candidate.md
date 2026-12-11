@@ -124,6 +124,8 @@ The exact dev46 ISO completed a guided offline ext4 install to a blank 40 GiB Vi
 
 A separate QEMU TCG live boot reached the Wayland desktop through Safe Graphics. The guest reported Secure Boot enabled and the kernel command line contained nomodeset.
 
+A separate guided ext4/LUKS2 installation from dev46 reached the branded Plymouth prompt on a disk-only Secure Boot cold boot. The retained 1280 × 800 and 800 × 600 retry screenshots show the wrong-passphrase message beneath the focused entry, unlock instructions and keyboard indicator. Entering the correct passphrase reached sign-in at both resolutions. [Passphrase retry qualification](https://github.com/levkev/FluffyOS/issues/119)
+
 Dev46 is for internal review. Physical hardware qualification, native workload measurements and the signed-in Steam Proton flow remain open. [Hardware qualification](https://github.com/levkev/FluffyOS/issues/55), [performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
 
 ## Dev45
