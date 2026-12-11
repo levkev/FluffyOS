@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(FluffyHub VERSION 0.1.0 LANGUAGES CXX)
+project(FluffyHub VERSION 0.1.0 LANGUAGES C CXX)
 
 find_package(Qt6 6.6 REQUIRED COMPONENTS Quick DBus Concurrent Widgets)
 find_package(KF6Config REQUIRED)
@@ -33,8 +33,12 @@ target_sources(fluffy-hub PRIVATE
     ../../desktop/services/libraryclient.h)
 target_include_directories(fluffy-hub PRIVATE ../../desktop/services)
 include(GNUInstallDirs)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LAUNCHER_INSTALL REQUIRED IMPORTED_TARGET flatpak polkit-gobject-1)
+add_executable(fluffyos-flatpak-install flatpakinstall.c)
+target_link_libraries(fluffyos-flatpak-install PRIVATE PkgConfig::LAUNCHER_INSTALL)
 target_compile_definitions(fluffy-hub PRIVATE FLUFFYOS_VERSION="${PROJECT_VERSION}"
     FLUFFYOS_TRANSLATION_DIR="${CMAKE_INSTALL_FULL_DATADIR}/fluffyos/translations")
 target_link_libraries(fluffy-hub PRIVATE Qt6::Quick Qt6::DBus Qt6::Concurrent Qt6::Widgets KF6::ConfigCore)
-install(TARGETS fluffy-hub RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(TARGETS fluffy-hub fluffyos-flatpak-install RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 install(FILES org.fluffyos.Hub.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")

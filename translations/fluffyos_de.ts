@@ -651,6 +651,14 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>DesktopServices</name>
         <message>
+            <source>Authorizing system installation…</source>
+            <translation>Systemweite Installation wird autorisiert …</translation>
+        </message>
+        <message>
+            <source>An administrator must approve this system installation.</source>
+            <translation>Die systemweite Installation muss durch ein Administratorkonto bestätigt werden.</translation>
+        </message>
+        <message>
             <source>Flathub setup is unavailable.</source>
             <translation>Die Flathub-Einrichtung ist nicht verfügbar.</translation>
         </message>

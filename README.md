@@ -14,7 +14,7 @@ Use a disposable Kubuntu 26.04 VM. Install the development packages in that gues
 
 ```sh
 sudo apt update
-sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev libkf6config-dev qml6-module-org-kde-kirigami
+sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev libkf6config-dev libflatpak-dev libpolkit-gobject-1-dev pkgconf qml6-module-org-kde-kirigami
 cmake -S apps/hub -B build/hub -G Ninja
 cmake --build build/hub
 QT_QPA_PLATFORM=wayland build/hub/fluffy-hub --smoke-test

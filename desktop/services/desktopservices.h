@@ -57,7 +57,7 @@ private:
 
     QProcess *m_installProcess = nullptr;
     QString m_installExecutable;
-    QString m_installRef;
+    QString m_installBranch;
     QString m_installId;
     QString m_installRemote;
     QString m_installRepository;

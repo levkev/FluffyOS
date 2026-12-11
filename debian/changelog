@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev59) unstable; urgency=medium
+
+  * Request system Flatpak authorization before downloading launcher runtimes.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 19:15:00 +0000
+
 fluffyos (0.1.0~dev58) unstable; urgency=medium
 
   * Explain system Flatpak authorization and show the reported cause when setup fails.

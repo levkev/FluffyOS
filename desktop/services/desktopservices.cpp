@@ -171,7 +171,7 @@ void DesktopServices::installLauncher(const QString &launcher)
     }
 
     m_installId = id;
-    m_installRef = id + QStringLiteral("//") + branch;
+    m_installBranch = branch;
     m_cancelInstall = false;
     runInstallStep(InstallStep::CheckInstalled);
 }
@@ -179,6 +179,7 @@ void DesktopServices::installLauncher(const QString &launcher)
 void DesktopServices::runInstallStep(InstallStep step)
 {
     QStringList arguments;
+    QString executable = m_installExecutable;
     switch (step) {
     case InstallStep::CheckInstalled:
         m_installStatus = tr("Checking whether the application is installed…");
@@ -194,15 +195,21 @@ void DesktopServices::runInstallStep(InstallStep step)
                      QStringLiteral("--columns=name,url,options")};
         break;
     case InstallStep::Install:
-        m_installStatus = tr("Installing from Flathub. Downloads can take several minutes…");
-        arguments = {QStringLiteral("install"), QStringLiteral("--system"), QStringLiteral("--assumeyes"),
-                     m_installRemote, m_installRef};
+        m_installStatus = tr("Authorizing system installation…");
+        executable = QStandardPaths::findExecutable(QStringLiteral("fluffyos-flatpak-install"));
+        arguments = {m_installRemote, m_installId, m_installBranch};
         break;
     }
 
     auto *process = new QProcess(this);
     m_installProcess = process;
     connect(process, &QProcess::finished, this, [this, step](int code, QProcess::ExitStatus status) {
+        if (step == InstallStep::Install && status == QProcess::NormalExit && code == 3) {
+            m_cancelInstall = true;
+        }
+        if (step == InstallStep::Install && status == QProcess::NormalExit && code == 2) {
+            m_installDetails = tr("An administrator must approve this system installation.");
+        }
         completeInstallStep(step, code == 0 && status == QProcess::NormalExit);
     });
     connect(process, &QProcess::errorOccurred, this, [this, step](QProcess::ProcessError error) {
@@ -211,12 +218,16 @@ void DesktopServices::runInstallStep(InstallStep step)
         }
     });
     if (step == InstallStep::Install) {
-        connect(process, &QProcess::readyReadStandardOutput, process, [process] {
-            // Flatpak prints repetitive transfer progress in a non-terminal session.
-            process->readAllStandardOutput();
+        connect(process, &QProcess::readyReadStandardOutput, this, [this, process] {
+            while (process->canReadLine()) {
+                if (process->readLine().trimmed() == "authorized" && !m_cancelInstall) {
+                    m_installStatus = tr("Installing from Flathub. Downloads can take several minutes…");
+                    emit launcherInstallChanged();
+                }
+            }
         });
     }
-    process->start(m_installExecutable, arguments);
+    process->start(executable, arguments);
     process->closeWriteChannel();
     emit launcherInstallChanged();
 }
@@ -234,7 +245,9 @@ void DesktopServices::completeInstallStep(InstallStep step, bool success)
         return;
     }
     if (!success) {
-        m_installDetails = diagnostics.isEmpty() ? process->errorString() : diagnostics;
+        if (m_installDetails.isEmpty()) {
+            m_installDetails = diagnostics.isEmpty() ? process->errorString() : diagnostics;
+        }
         finishLauncherInstall(tr("Setup did not finish. Review the details and try again."));
         return;
     }

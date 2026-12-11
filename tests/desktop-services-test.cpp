@@ -78,17 +78,26 @@ remotes)
     [ "$FLUFFY_TEST_MODE" != other-remote ] || url=https://example.invalid/repo/
     printf 'flathub\t%s\n' "$url"
     ;;
-install)
-    if [ "$FLUFFY_TEST_MODE" = wait ]; then
-        exec /bin/sleep 30
-    fi
-    printf '%s\n' "$5" | /usr/bin/cut -d / -f 1 >> "$FLUFFY_TEST_APPS"
-    ;;
 *) exit 2 ;;
 esac
 )") > 0);
         QVERIFY(flatpak.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
         flatpak.close();
+
+        QFile installer(directory.filePath("fluffyos-flatpak-install"));
+        QVERIFY(installer.open(QIODevice::WriteOnly));
+        QVERIFY(installer.write(R"(#!/bin/sh
+printf '%s\n' "install $*" >> "$FLUFFY_TEST_LOG"
+case "$FLUFFY_TEST_MODE" in
+denied) exit 2 ;;
+dismissed) exit 3 ;;
+wait) printf '%s\n' authorized; exec /bin/sleep 30 ;;
+esac
+printf '%s\n' authorized
+printf '%s\n' "$2" >> "$FLUFFY_TEST_APPS"
+)") > 0);
+        QVERIFY(installer.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        installer.close();
 
         DesktopServices services;
         services.installLauncher("unknown");
@@ -117,6 +126,19 @@ esac
         QVERIFY(services.launcherInstallStatus().contains("different settings"));
         QVERIFY(!services.flatpakLauncherInstalled("heroic"));
 
+        qputenv("FLUFFY_TEST_MODE", "denied");
+        services.installLauncher("bottles");
+        QTRY_VERIFY(!services.installingLauncher());
+        QCOMPARE(services.launcherInstallDetails(),
+                 QStringLiteral("An administrator must approve this system installation."));
+        QVERIFY(!services.flatpakLauncherInstalled("bottles"));
+
+        qputenv("FLUFFY_TEST_MODE", "dismissed");
+        services.installLauncher("bottles");
+        QTRY_VERIFY(!services.installingLauncher());
+        QVERIFY(services.launcherInstallStatus().contains("canceled"));
+        QVERIFY(!services.flatpakLauncherInstalled("bottles"));
+
         qputenv("FLUFFY_TEST_MODE", "wait");
         services.installLauncher("heroic");
         QTRY_VERIFY(services.launcherInstallStatus().startsWith("Installing"));
@@ -140,8 +162,8 @@ esac
         QFile log(directory.filePath("commands"));
         QVERIFY(log.open(QIODevice::ReadOnly));
         const auto commands = log.readAll();
-        QCOMPARE(commands.count("install --system --assumeyes flathub com.heroicgameslauncher.hgl//stable\n"), 2);
-        QCOMPARE(commands.count("install --system --assumeyes flathub com.usebottles.bottles//stable\n"), 1);
+        QCOMPARE(commands.count("install flathub com.heroicgameslauncher.hgl stable\n"), 2);
+        QCOMPARE(commands.count("install flathub com.usebottles.bottles stable\n"), 3);
     }
 
     void detectsAndOpensSupportedLaunchers()
