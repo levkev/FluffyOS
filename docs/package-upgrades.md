@@ -32,3 +32,30 @@ Dev25 exports portable profile schema 3. Dev28 exports schema 5 with independent
 
 4. Boot back into the existing Plasma session. Verify the package versions, open the Hub and compare the native state and file hashes. Verify the game preference from the running service and launch the installed Windows fixture from its existing shortcut.
 5. Restore the pre-upgrade profile checkpoint. Confirm that only the recorded groups revert, keeping the extra panel and user wallpaper. Import the old exported profile and select the groups to restore. Confirm that newly introduced groups keep their current settings.
+
+## Return a dev54 installation to Breeze
+
+Export any FluffyOS profiles you want to keep and back up your user files. In Plasma System Settings, apply the **Breeze** global theme and include its desktop layout. Selecting the layout replaces your current arrangement of panels and widgets.
+
+In a terminal, preview the package removal. Continue with the second command only if the list consists of the nine named packages and keeps Kubuntu and Plasma installed.
+
+```sh
+set -- fluffyos-branding fluffyos-bridge fluffyos-desktop fluffyos-desktop-widgets \
+  fluffyos-gaming fluffyos-hub fluffyos-plasma-theme fluffyos-translations fluffyos-wallpapers
+apt-get --simulate remove "$@"
+sudo apt-get remove --no-auto-remove "$@"
+sudo dpkg --audit
+sudo apt-get check
+```
+
+On an unmodified dev54 installation, this retires the FluffyOS sign-in and lock-screen overrides. The ISO installs Plymouth boot themes separately. To restore the Kubuntu boot splash as well, select its graphical and text themes and rebuild the installed boot images. Check the current selections first if you have customized Plymouth.
+
+```sh
+update-alternatives --query default.plymouth
+update-alternatives --query text.plymouth
+sudo update-alternatives --set default.plymouth /usr/share/plymouth/themes/kubuntu-logo/kubuntu-logo.plymouth
+sudo update-alternatives --set text.plymouth /usr/share/plymouth/themes/kubuntu-text/kubuntu-text.plymouth
+sudo update-initramfs -u -k all
+```
+
+Reboot after the boot image update finishes. Sign in, open Dolphin, and confirm your files and launcher data are available. The operating system and upstream-managed apps stay installed. The dev54 VM reached the Kubuntu greeter and opened Dolphin, but the Breeze panel stayed off-screen. [Dev54 recovery and removal evidence](internal-candidate.md#dev54-package-recovery-and-removal), [Panel regression](https://github.com/levkev/FluffyOS/issues/216)

@@ -35,6 +35,12 @@ The exact dev54 live ISO booted offline in QEMU with Secure Boot firmware. The o
 
 The encrypted installation booted from its installed kernel and initramfs in a disposable overlay with the ISO detached. With the same renderer restrictions and `console=ttyS0,115200n8`, Plymouth's serial text prompt rejected an incorrect passphrase and accepted the correct one. The guest reached login and reported Secure Boot, integrity lockdown and a LUKS-backed ext4 root. Readability on physical displays remains open. The trace, initramfs audit and sanitized serial transcript are staged on D: under `release-review/dev54/verification/plymouth-text`. [Text fallback qualification](https://github.com/levkev/FluffyOS/issues/112)
 
+### Dev54 package recovery and removal
+
+A disposable overlay of the exact dev54 ext4 installation recovered all nine FluffyOS packages from their unpacked state. Dpkg refused a held frontend lock. APT reported a deliberately unavailable loopback source and refused a wallpaper package download into a 1 MiB cache. The download succeeded and matched the source package byte for byte once adequate space was available. The nine installed versions and both package checks passed after recovery.
+
+After selecting the Breeze layout, APT removed only the nine FluffyOS packages. The original sign-in and lock-screen overrides were removed automatically. Plymouth retained both ISO-installed FluffyOS boot themes until the [documented theme reset](package-upgrades.md#return-a-dev54-installation-to-breeze) selected Kubuntu's default and text themes and rebuilt the initramfs. A cold boot with the ISO and helper disk detached reached the Kubuntu greeter under Secure Boot. Dolphin opened and showed the preserved files in Plasma Wayland. The document, local artwork, launcher and a Bottles-directory fixture retained their SHA-256 hashes. The panel stayed off-screen and the background appeared black, so full Breeze desktop restoration is still unverified. [Breeze panel regression](https://github.com/levkev/FluffyOS/issues/216) Evidence is under `release-review/dev54/verification/package-recovery` on D:. [Package recovery and removal qualification](https://github.com/levkev/FluffyOS/issues/58)
+
 ## Dev53
 
 | Item | Evidence |
