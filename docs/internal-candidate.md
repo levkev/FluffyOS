@@ -20,11 +20,21 @@ A networked overlay of that installation opened Steam from the dock. The bootstr
 
 The exact ISO booted in QEMU WHPX with networking disabled. The [Vulkan probe](../tools/smoke-vulkan-i386.c) entered as an ELF i386 process using `/lib/ld-linux.so.2` and resolved `libvulkan.so.1` from `/usr/lib/i386-linux-gnu`. The live session's unmodified Mesa `26.2.4-1ubuntu1~26.04.1` llvmpipe driver reported Vulkan `1.4.354`, accepted a graphics queue submission and signaled the fence. The probe was built with Clang 23.1.7 against Ubuntu's verified Vulkan headers and the pinned i386 runtime libraries, then transferred on read-only media. The initial Clang build faulted because the raw process entry point inherited a stack layout different from a normal C function call. The corrected probe aligned its stack on entry and passed on a fresh boot. [Dev50 i386 Vulkan qualification](https://github.com/levkev/FluffyOS/issues/176)
 
+### Guided encrypted installation
+
+The exact dev50 ISO completed an offline guided ext4/LUKS2 installation on a blank 40 GiB VirtIO disk. Calamares listed the changes to that disk before confirmation, including a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition and a 35.71 GiB LUKS2 partition for the ext4 root.
+
+With the ISO detached and fresh Microsoft-enrolled OVMF variables, disk boot worked in QEMU TCG with standard VGA. At 1280 × 800 and 800 × 600, a wrong passphrase returned a readable error below the focused retry field, instructions and keyboard indicator. The correct passphrase resumed the branded Plymouth splash and reached sign-in at both resolutions.
+
+The installed 1280 × 800 Wayland session reported Secure Boot enabled and integrity lockdown. The EFI fallback matched the installed signed shim, and a new FluffyOS shim entry appeared first in the boot order. The LUKS2 mapping contained the ext4 root. All nine FluffyOS components and the pinned Steam bootstrap and i386 Vulkan packages were present. The dpkg and APT checks passed. [Dev50 encrypted installation](https://github.com/levkev/FluffyOS/issues/181)
+
 ### Safe Graphics and encrypted recovery
 
 The exact dev50 ISO booted offline through **FluffyOS (safe graphics)** in QEMU with Secure Boot enabled. The kernel command line included `nomodeset`. Try FluffyOS opened the live desktop, and the Assistant opened **Recover from a boot problem** without a network connection.
 
 The live console opened the encrypted dev48 test installation as a read-only LUKS2 mapping and mounted the ext4 root with journal replay disabled. A test file matched the original byte-for-byte and by SHA-256, including after reopening the separate backup disk. Both mounts and the mapping closed. The encrypted source disk's SHA-256 matched before and after recovery. [Dev50 Safe Graphics qualification](https://github.com/levkev/FluffyOS/issues/174)
+
+The same dev50 ISO also recovered a verification file from the fresh dev50 encrypted installation. The Safe Graphics live session confirmed `nomodeset` and Secure Boot. QEMU exposed the source disk read-only, and the console opened the LUKS2 mapping read-only and mounted ext4 with journal replay disabled. The file matched the original bytes and SHA-256, including after the separate backup disk was remounted. The source disk's SHA-256 matched before and after recovery, and both virtual disks passed `qemu-img check`. The internal verification directory on D: contains the installer and unlock screenshots, package audit, recovery log and before-and-after checksums. [Fresh dev50 recovery evidence](https://github.com/levkev/FluffyOS/issues/181)
 
 ### Verify the internal handoff
 
