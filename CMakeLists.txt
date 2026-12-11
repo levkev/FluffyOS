@@ -153,6 +153,12 @@ if(BUILD_TESTING)
     target_link_libraries(bridge-jobs-test PRIVATE Qt6::Test)
     add_test(NAME bridge-jobs COMMAND bridge-jobs-test)
 
+    add_executable(bridge-bottles-test tests/bridge-bottles-test.cpp apps/bridge/bottles.cpp)
+    set_target_properties(bridge-bottles-test PROPERTIES AUTOMOC ON)
+    target_include_directories(bridge-bottles-test PRIVATE apps/bridge)
+    target_link_libraries(bridge-bottles-test PRIVATE Qt6::Test)
+    add_test(NAME bridge-bottles COMMAND bridge-bottles-test)
+
     add_executable(gaming-policy-test tests/gaming-policy-test.cpp)
     target_include_directories(gaming-policy-test PRIVATE desktop/gaming)
     add_test(NAME gaming-policy COMMAND gaming-policy-test)

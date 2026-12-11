@@ -542,8 +542,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Bottles wird geprüft und die Windows-Umgebung vorbereitet. Die ersten Downloads können einige Minuten dauern…</translation>
         </message>
         <message>
-            <source>The environment could not be created. Check the log or continue in Bottles.</source>
-            <translation>Die Umgebung konnte nicht erstellt werden. Prüfen Sie das Protokoll oder fahren Sie in Bottles fort.</translation>
+            <source>Windows environment setup could not be confirmed. Show log has details.</source>
+            <translation>Die Einrichtung der Windows-Umgebung konnte nicht bestätigt werden. Das Protokoll enthält Details.</translation>
         </message>
         <message>
             <source>Could not save the application record.</source>
@@ -2400,6 +2400,41 @@ Anzeigeplattform: %5
         <message>
             <source>Open offline help</source>
             <translation>Offline-Hilfe öffnen</translation>
+        </message>
+    </context>
+    <context>
+        <name>Bottles</name>
+        <message>
+            <source>Flatpak or Bottles stopped unexpectedly.</source>
+            <translation>Flatpak oder Bottles wurde unerwartet beendet.</translation>
+        </message>
+        <message>
+            <source>Flatpak or Bottles exited with status %1.</source>
+            <translation>Flatpak oder Bottles wurde mit Status %1 beendet.</translation>
+        </message>
+        <message>
+            <source>Bottles returned an invalid environment list.</source>
+            <translation>Bottles hat eine ungültige Umgebungsliste zurückgegeben.</translation>
+        </message>
+        <message>
+            <source>Bottles creation command completed.</source>
+            <translation>Der Erstellungsbefehl von Bottles wurde abgeschlossen.</translation>
+        </message>
+        <message>
+            <source>Bottles creation command failed.</source>
+            <translation>Der Erstellungsbefehl von Bottles ist fehlgeschlagen.</translation>
+        </message>
+        <message>
+            <source>Checking Bottles for the saved environment failed.</source>
+            <translation>Die Suche nach der gespeicherten Umgebung in Bottles ist fehlgeschlagen.</translation>
+        </message>
+        <message>
+            <source>The environment is missing from the Bottles list.</source>
+            <translation>Die Umgebung fehlt in der Liste von Bottles.</translation>
+        </message>
+        <message>
+            <source>Bottles lists the saved environment.</source>
+            <translation>Bottles listet die gespeicherte Umgebung auf.</translation>
         </message>
     </context>
 </TS>
