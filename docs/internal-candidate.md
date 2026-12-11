@@ -29,6 +29,12 @@ A signed local APT repository exposed an inert install probe and a single upgrad
 
 In a separate control overlay, administrator authorization installed the first package at `1.0-1` and upgraded the second from `1.0-1` to `1.1-1` through the same Discover flows. The package database and dependency checks passed. The test repository, logs and screenshots are internal QA evidence and the test accounts exist in the disposable overlays. The archived dev50 authorization evidence also passed checksum verification. [Package authorization qualification](https://github.com/levkev/FluffyOS/issues/186)
 
+### Dev54 Plymouth text fallback
+
+The exact dev54 live ISO booted offline in QEMU with Secure Boot firmware. The one-time boot arguments `nomodeset video=efifb:off video=simplefb:off initcall_blacklist=sysfb_init` disabled the graphical renderers while tty1 remained the console. The Plymouth trace showed automatic selection of its 80 × 25 text display and keyboard input handling. The live initramfs linked the text theme to FluffyOS, and the theme bytes matched the repository source.
+
+The encrypted installation booted from its installed kernel and initramfs in a disposable overlay with the ISO detached. With the same renderer restrictions and `console=ttyS0,115200n8`, Plymouth's serial text prompt rejected an incorrect passphrase and accepted the correct one. The guest reached login and reported Secure Boot, integrity lockdown and a LUKS-backed ext4 root. Readability on physical displays remains open. The trace, initramfs audit and sanitized serial transcript are staged on D: under `release-review/dev54/verification/plymouth-text`. [Text fallback qualification](https://github.com/levkev/FluffyOS/issues/112)
+
 ## Dev53
 
 | Item | Evidence |
@@ -512,4 +518,4 @@ Dev34 completed a guided UEFI ext4 install offline on a new 40 GiB VirtIO disk. 
 
 The Debian package series passed the saved-state upgrade, interrupted-update recovery and isolated signed APT tests. A separate dev34 VM booted the newer Ubuntu 7.0.0-48 kernel, then booted the retained 7.0.0-30 kernel through GRUB's **Advanced options** and reached the same Plasma desktop. In a disposable overlay, Breeze and Dolphin remained usable after removing the nine FluffyOS packages, and the document and Bottles fixture hashes matched. [Package upgrades](package-upgrades.md), [signed repository](signed-repository.md)
 
-Physical GPU, display, controller and audio support, performance comparisons, and Plymouth's text fallback remain under qualification. Encryption and snapshot-based recovery require their own supported profiles. Public distribution depends on the source and artwork decisions in the distribution review. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
+Physical GPU, display, controller and audio support, performance comparisons, and text-fallback readability on physical displays remain under qualification. Encryption and snapshot-based recovery require their own supported profiles. Public distribution depends on the source and artwork decisions in the distribution review. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
