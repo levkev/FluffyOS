@@ -53,7 +53,9 @@ kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage
 fluffy-hub
 ```
 
-Expect `org.fluffyos.neon` from the configuration check. Verify the wallpaper, panels, desktop widgets and Hub window on the first login. Open **Install FluffyOS** from the live desktop to verify the FluffyOS welcome page. Use a new empty virtual disk for an installation test.
+Expect `org.fluffyos.neon` from the configuration check. Verify the wallpaper, panels, desktop widgets and Hub window on the first login. Open **Install FluffyOS** from the live desktop dock to verify the FluffyOS welcome page. The live shortcut files are also available in the Desktop folder in Dolphin. Use a new empty virtual disk for an installation test.
+
+Run `sh tools/smoke-desktop-widgets.sh --live-shortcuts` on the default live layout at 1920 × 1080 to check the installer pin and the three supplied shortcuts. Shrink to 800 × 600 at 125% scale and verify that the dock still opens the installer and the desktop cards can scroll to **Desktop help**.
 
 Record Secure Boot, physical hardware, installation and recovery results independently in the [acceptance checks](test-matrix.md).
 

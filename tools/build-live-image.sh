@@ -210,7 +210,8 @@ build_image() {
 
     path=$root/usr/share/applications/kubuntu-calamares.desktop
     grep -Fxq 'Name=Install Kubuntu 26.04' "$path" || die "Unexpected live installer shortcut"
-    sed -i '/^Name\(\[[^]]*\]\)\?=/s/Kubuntu 26\.04/FluffyOS/g' "$path"
+    sed -i -e '/^Name\(\[[^]]*\]\)\?=/s/Kubuntu 26\.04/FluffyOS/g' \
+        -e '/^GenericName\(\[[^]]*\]\)\?=/s/Kubuntu/FluffyOS/g' "$path"
 
     printf 'Compressing the live filesystem\n'
     mksquashfs "$root" "$stage/filesystem.squashfs" -noappend -comp zstd -Xcompression-level 8 \

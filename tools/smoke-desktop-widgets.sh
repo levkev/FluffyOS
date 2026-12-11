@@ -23,6 +23,7 @@ case "${1:-}" in
     --composition-sides) mode=sides ;;
     --compact-startup) mode=compact ;;
     --card-geometry) mode=geometry ;;
+    --live-shortcuts) mode=live-shortcuts ;;
 esac
 if [ -n "$mode" ]; then
     layout_status=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
@@ -91,6 +92,16 @@ if [ -n "$mode" ]; then
             const dockTasks = dock.widgets().find(widget => widget.type === "org.kde.plasma.icontasks");
             dockTasks.currentConfigGroup = ["General"];
             const launchers = String(dockTasks.readConfig("launchers", "")).split(",");
+            if (mode === "live-shortcuts") {
+                desktop.currentConfigGroup = ["General"];
+                const hidden = String(desktop.readConfig("filterPattern", "")).split(" ");
+                return applicationExists("kubuntu-calamares.desktop")
+                    && launchers.includes("applications:kubuntu-calamares.desktop")
+                    && Number(desktop.readConfig("filterMode", 0)) === 2
+                    && ["kubuntu-calamares.desktop", "org.kfocus.web.howtos.desktop",
+                        "org.kubuntu.web.home.desktop"].every(name => hidden.includes(name))
+                    ? "present" : "live installer pin or shortcut filter missing";
+            }
             const steam = ["steam.desktop", "com.valvesoftware.Steam.desktop"].find(id => applicationExists(id));
             const expected = ["applications:org.kde.dolphin.desktop", "applications:org.fluffyos.Hub.desktop"];
             if (defaultApplication("browser")) {
