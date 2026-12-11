@@ -58,4 +58,22 @@ sudo update-alternatives --set text.plymouth /usr/share/plymouth/themes/kubuntu-
 sudo update-initramfs -u -k all
 ```
 
-Reboot after the boot image update finishes. Sign in, open Dolphin, and confirm your files and launcher data are available. The operating system and upstream-managed apps stay installed. The dev54 VM reached the Kubuntu greeter and opened Dolphin, but the Breeze panel stayed off-screen. [Dev54 recovery and removal evidence](internal-candidate.md#dev54-package-recovery-and-removal), [Panel regression](https://github.com/levkev/FluffyOS/issues/216)
+Reboot after the boot image update finishes. Sign in, open Dolphin, and confirm your files and launcher data are available. The operating system and upstream-managed apps stay installed. [Dev54 recovery and removal evidence](internal-candidate.md#dev54-package-recovery-and-removal)
+
+### Recover a missing Breeze taskbar
+
+If signing in after removal leaves a black desktop or a missing taskbar, sign out of Plasma first. Press **Ctrl+Alt+F3** at the greeter and sign in to the text console with the affected account. Run this as that user. It moves the old layout to a backup directory, and Plasma creates a new layout the next time you sign in. Your files stay in place, and the old panel and widget arrangement remains in the backup.
+
+```sh
+config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}
+layout="$config_dir/plasma-org.kde.plasma.desktop-appletsrc"
+if [ -f "$layout" ] && ! pgrep -u "$(id -u)" -x plasmashell >/dev/null; then
+    backup=$(mktemp -d "$config_dir/plasma-layout-backup.XXXXXXXX") &&
+        mv -- "$layout" "$backup/" &&
+        printf 'Saved the previous layout in %s\n' "$backup"
+else
+    printf '%s\n' 'Sign out of Plasma before moving an existing layout.'
+fi
+```
+
+Sign out of the console with `exit` and press **Ctrl+Alt+F1** to return to the greeter. Sign in normally and check the taskbar, application launcher and Dolphin. The reset restored those controls in the dev54 VM, but the taskbar disappeared again after reboot. A new local account on the same installation loaded the standard desktop on its first sign-in. [Breeze layout recovery](internal-candidate.md#dev54-breeze-layout-recovery)
