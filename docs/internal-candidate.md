@@ -23,6 +23,12 @@ The exact dev56 ISO completed an offline guided ext4 installation to a blank 40 
 
 A disposable overlay of that installation switched to Breeze and selected a PNG in the original user's home directory. APT removed exactly the nine FluffyOS packages and retired the system login, lock-screen and image-owned KDE overrides. The test reset Plymouth to Kubuntu and rebuilt the initramfs. A disk-only Secure Boot cold boot returned to the Kubuntu greeter, and the original account displayed the same PNG and the Breeze taskbar on screen 0 in Plasma Wayland. The Application Launcher opened Dolphin to browse the saved PNG and document. Both file hashes and the backing disk hash matched their pre-test values, and the installed package audit and APT dependency check passed. Screenshots and logs are in the internal handoff under `verification/fresh-install-removal`.
 
+### Dev56 Safe Graphics and encrypted recovery
+
+The exact dev56 ISO booted into Safe Graphics under Secure Boot in QEMU with networking disconnected. The running kernel reported `nomodeset` and integrity lockdown. Fluffy Hub opened **Recover from a boot problem** from the desktop Assistant.
+
+The source was the qualified dev54 encrypted installation attached as a read-only virtual disk. The live session opened its LUKS2 root read-only, mounted ext4 with journal replay disabled, and copied a document onto a separate blank 1 GiB virtual disk. The backup matched the original byte for byte, and its SHA-256 still matched after the backup disk was remounted read-only. Both mounts and the LUKS mapping closed. The encrypted source disk hash matched before and after the run. The internal handoff contains the device inventory, screenshots, recovery transcript and hashes under `verification/safe-recovery`. [Recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
+
 ## Dev55
 
 | Item | Evidence |
