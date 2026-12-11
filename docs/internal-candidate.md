@@ -1,5 +1,11 @@
 # FluffyOS internal review builds
 
+## Dev65 packages
+
+Source commit `b2ba5c2783b73c350876542fc118db54e8db105c` built the nine `0.1.0~dev65` packages and passed all 20 automated tests. An offline VM upgraded the dev62 installation from those checksummed packages. All nine installed versions matched dev65. The dpkg and APT checks passed.
+
+The upgrade retained the German locale, 14-point text, 125% scaling, Fluffy High Contrast and the selected Neon wallpaper. The installed Hub showed the full German animation-speed label. Keyboard navigation brought the native Animations action above the footer. Keyboard Apply set Plasma's animation duration factor to zero and the desktop portal's `reduced-motion` value to one. Keyboard Undo restored the inherited factor and cleared the portal setting. The packages, build log, installed package audit and screenshots are in the checksummed `release-review/dev65-packages` handoff on D:. [Dev65 qualification](https://github.com/levkev/FluffyOS/issues/263)
+
 ## Dev62 image
 
 | Item | Evidence |
