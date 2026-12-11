@@ -14,6 +14,10 @@ Dev50 adds Ubuntu's native Steam bootstrap, device rules, and their pinned amd64
 
 The full build passed the injected ISO writer failure test. The staged image's SHA-256 and media MD5 checks passed, its EFI files and kernel matched the base, and all twelve wallpaper comparisons passed. The media audit verified all 245 new package versions, the launcher, the 32-bit graphics libraries and the absence of Steam client state in the image. The Snap inventory is identical to dev49. The ISO, package and licence inventories, image source archive, Steam runtime inputs and logs are staged under `release-review/dev50` on D:. APT emitted a logging diagnostic because the build chroot has no pseudo-terminal. The package installation and image build completed.
 
+The exact image completed a normal guided ext4 installation on a blank 40 GiB disk with networking disabled. With the ISO removed, a cold boot with Secure Boot enabled reached Fluffy Neon on Wayland. The first desktop displayed the Steam dock launcher. The offline audit found the native launcher and device rules, the i386 architecture and the expected 32-bit Vulkan package. The dpkg and APT checks passed.
+
+A networked overlay of that installation opened Steam from the dock. The bootstrap downloaded the client, and Valve's sign-in screen loaded. The test stopped at sign-in, and the offline installation disk still matched its recorded SHA-256. Signed-in Proton, physical hardware and native workload measurements remain open. [Signed-in Proton](https://github.com/levkev/FluffyOS/issues/133), [physical displays](https://github.com/levkev/FluffyOS/issues/55), [performance](https://github.com/levkev/FluffyOS/issues/84)
+
 ## Dev49
 
 | Item | Value |
