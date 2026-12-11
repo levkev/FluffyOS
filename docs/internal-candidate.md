@@ -1,5 +1,24 @@
 # FluffyOS internal review builds
 
+## Dev52
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev52-amd64.iso` |
+| SHA-256 | `8d688cdf53abfca773db2fa48dd2950ea0d721607779eb90daf0b891b743eb64` |
+| Image recipe | `0f0097ced2f15615669447c2b4fb6d67e17c5434` |
+| FluffyOS packages | `0.1.0~dev49` from `499dad314ae26a9951fe5b3668c17af1764d73e2` |
+| Base | Kubuntu 26.04.1 LTS amd64 |
+| Availability | Internal. Image and evidence are staged under `release-review/dev52` on D:. |
+
+The three Software Properties packages move from `0.120.1+fluffyos1` to `0.120.1+fluffyos2`. These are the only manifest changes from dev51. The new Qt package waits for driver detection before the app exits and retains the APT policy fix. Media verification compared the packaged Qt module with its installed bytes, matched the EFI boot files and kernel to the pinned base, checked the GRUB configuration and compared all twelve supplied wallpapers pixel for pixel. [Driver-thread patch](https://github.com/levkev/FluffyOS/pull/192), [Image qualification](https://github.com/levkev/FluffyOS/issues/194)
+
+The handoff includes the recipe and Ubuntu source, 290 pinned Debian package inputs, 2,458 installed package records, copyright notices, the same Snap payloads as dev51, and the build and test logs. Run `sha256sum -c handoff.sha256` inside `release-review/dev52` with the sibling bundles and pinned Kubuntu download available.
+
+The exact image completed an offline guided ext4 installation in QEMU. With the ISO detached, the disk booted to Wayland with Secure Boot enabled and integrity lockdown. The fallback EFI loader matched Ubuntu's signed shim. All three installed package versions matched the image, `dpkg --audit` and `apt-get check` passed, and both APT policy regression checks passed in the installed session.
+
+Fluffy Hub requested administrator authorization and opened native Additional Drivers. After closing the Software Sources dialog, the log contained no driver-thread exception. The two APT settings files and effective periodic policy matched the baseline, with automatic package downloads still at `0`. The virtual graphics adapter exposed no additional drivers. Mesa logged EGL diagnostics during Hub startup in QEMU. [Installed-image qualification](https://github.com/levkev/FluffyOS/issues/194)
+
 ## Dev50
 
 | Item | Value |
