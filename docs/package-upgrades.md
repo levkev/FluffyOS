@@ -62,7 +62,17 @@ Reboot after the boot image update finishes. Sign in, open Dolphin, and confirm 
 
 ### Recover a missing Breeze taskbar
 
-If signing in after removal leaves a black desktop or a missing taskbar, sign out of Plasma first. Press **Ctrl+Alt+F3** at the greeter and sign in to the text console with the affected account. Run this as that user. It moves the old layout to a backup directory, and Plasma creates a new layout the next time you sign in. Your files stay in place, and the old panel and widget arrangement remains in the backup.
+If signing in after removal leaves a black desktop or a missing taskbar, keep the Plasma session signed in and press **Ctrl+Alt+F3** to open a text console. Use **Ctrl+Alt+F4** if Plasma is already on that terminal. Sign in there with the same account. Run this command to switch the current Plasma activity to its built-in solid-colour wallpaper. It keeps the panel layout and leaves your image files in place.
+
+```sh
+DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+    'for (const desktop of desktopsForActivity(currentActivity())) { desktop.wallpaperPlugin = "org.kde.color"; print("Wallpaper plugin " + desktop.wallpaperPlugin + "\n"); }'
+```
+
+After the command prints `Wallpaper plugin org.kde.color`, run `loginctl list-sessions` to find the terminal for your graphical session, usually `tty2`. Type `exit` and return to that session, using **Ctrl+Alt+F2** for `tty2`. Check the application launcher and Dolphin, then restart to check that the taskbar returns. In the dev54 VM, the solid-colour desktop and taskbar survived a cold boot. The same test profile had already had its display settings reset, which by itself left the taskbar hidden. [Breeze layout recovery](internal-candidate.md#dev54-breeze-layout-recovery)
+
+If the wallpaper change does not restore the taskbar, sign out of Plasma first. Press **Ctrl+Alt+F3** at the greeter and sign in to the text console with the affected account. Run this as that user. It moves the old layout to a backup directory, and Plasma creates a new layout the next time you sign in. Your files stay in place, and the old panel and widget arrangement remains in the backup.
 
 ```sh
 config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}

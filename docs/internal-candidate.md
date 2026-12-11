@@ -62,6 +62,8 @@ A new account on the same post-removal system opened the default wallpaper and v
 
 A follow-up boot showed the fresh account retained a visible taskbar on screen 0. In the original account, the panel still reported screen −1 after the ISO's system-wide `/etc/xdg/kdeglobals` was moved aside and the VM rebooted. Its backup matched the exact bytes assembled from the dev54 theme package and the live image default. A separate boot restored that file and signed the original account in through SDDM while a second account ran the serial audit. The original account still reported screen −1 for the panel. All four user-data checksums matched in both runs. The test results are in `release-review/dev54/verification/breeze-reboot-isolation`.
 
+In another offline Secure Boot overlay of the affected dev54 profile, moving aside the Plasma Shell caches left the bottom panel on screen −1. Moving aside the saved Shell and KWin display settings while signed out had the same result. Switching the existing activity to Plasma’s solid-colour wallpaper brought the original bottom panel back on screen 0 without replacing the saved layout. After a power-off and disk-only cold boot, the original account returned to the solid-colour desktop in Plasma Wayland with the bottom panel on screen 0. The application launcher and Dolphin opened, and all four user fixture checksums matched. This qualifies the solid-colour recovery on that test profile. Image-wallpaper startup on the original profile remains open. Evidence is under `release-review/dev54/verification/breeze-solid-wallpaper` on D:. [Issue #216](https://github.com/levkev/FluffyOS/issues/216)
+
 ## Dev53
 
 | Item | Evidence |
