@@ -45,10 +45,10 @@ build_image() {
     for name in branding bridge desktop desktop-widgets gaming hub plasma-theme translations wallpapers; do
         wanted[fluffyos-$name]=local
     done
-    installer_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePackages"]["calamares"])' \
+    installer_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["calamares"])' \
         "$repo/config/base-manifest.json")
     for name in calamares calamares-data libcalamares3.3 libcalamaresui3.3; do
-        wanted[$name]=$installer_version+fluffyos1
+        wanted[$name]=$installer_version
     done
     chooser_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePackages"]["kubuntu-installer-prompt"])' \
         "$repo/config/base-manifest.json")
