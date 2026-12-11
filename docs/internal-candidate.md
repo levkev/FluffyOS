@@ -23,6 +23,12 @@ The exact ISO completed guided encryption offline in QEMU at 800 × 600 and 125%
 
 In a separate offline Secure Boot session, the exact dev54 ISO booted through Safe Graphics with `nomodeset`. QEMU exposed the installed disk read-only. The recovery test opened its LUKS2 mapping read-only and mounted ext4 with journal replay disabled. A file copied to a separate disk matched the original byte for byte and kept the same SHA-256 after remounting the backup. The source QCOW2 hash was identical before and after recovery, and both virtual disks passed their integrity checks. The install, unlock and recovery evidence is staged under `release-review/dev54/verification/luks` on D:. [Safe Graphics recovery](https://github.com/levkev/FluffyOS/issues/212)
 
+### Dev54 Discover authorization
+
+A signed local APT repository exposed an inert install probe and a single upgrade in a disposable dev54 overlay. From a standard Plasma Wayland account, Discover requested administrator authentication for both operations. The standard user's password was rejected, and each cancellation preserved the probe versions, the dpkg status and the offline-update state. Polkit recorded both denied requests.
+
+In a separate control overlay, administrator authorization installed the first package at `1.0-1` and upgraded the second from `1.0-1` to `1.1-1` through the same Discover flows. The package database and dependency checks passed. The test repository, logs and screenshots are internal QA evidence and the test accounts exist in the disposable overlays. The archived dev50 authorization evidence also passed checksum verification. [Package authorization qualification](https://github.com/levkev/FluffyOS/issues/186)
+
 ## Dev53
 
 | Item | Evidence |
@@ -116,7 +122,7 @@ On an offline dev50 overlay, a new account with only its private group signed in
 
 The Hub's Additional Drivers action, Discover's KMines removal, Ubuntu Backports toggle and LVFS testing toggle each requested the VM administrator's credentials. The standard user's password was rejected and cancelling returned to the respective app. KMines remained installed, Backports stayed enabled and the LVFS testing remote stayed disabled. The denial and cancellation checks left the sampled APT and modprobe configuration and dpkg status byte-identical, with no root Software Properties process running. [Standard-user qualification](https://github.com/levkev/FluffyOS/issues/184)
 
-After successful administrator authentication, Ubuntu Software Properties `0.120.1` opened on Additional Drivers and reported no additional drivers for the VM. Closing the window without editing a setting rewrote `/etc/apt/apt.conf.d/10periodic` and `20auto-upgrades`. A fresh dev50 overlay matched the pre-test file hashes and reported `APT::Periodic::Download-Upgradeable-Packages` as `0`. After the authorized launch the effective value was `1`. The backing disk's SHA-256 matched its recorded value after both VM runs. The native package install and update authorization paths and physical driver changes need separate qualification. [APT policy preservation](https://github.com/levkev/FluffyOS/issues/185), [package authorization follow-up](https://github.com/levkev/FluffyOS/issues/186)
+After successful administrator authentication, Ubuntu Software Properties `0.120.1` opened on Additional Drivers and reported no additional drivers for the VM. Closing the window without editing a setting rewrote `/etc/apt/apt.conf.d/10periodic` and `20auto-upgrades`. A fresh dev50 overlay matched the pre-test file hashes and reported `APT::Periodic::Download-Upgradeable-Packages` as `0`. After the authorized launch the effective value was `1`. The backing disk's SHA-256 matched its recorded value after both VM runs. The [native install and update authorization paths](#dev54-discover-authorization) passed in later dev54 testing. Physical driver changes need separate qualification. [APT policy preservation](https://github.com/levkev/FluffyOS/issues/185), [package authorization follow-up](https://github.com/levkev/FluffyOS/issues/186)
 
 ### Guided encrypted installation
 
