@@ -12,7 +12,11 @@
 
 Dev61 replaces nine FluffyOS packages and retains the other 282 package inputs from dev59. The media audit verified the signed EFI and kernel bytes, ISO checksums, all twelve wallpapers, the Bridge executable, all six launcher icons and the empty Flatpak repository. The handoff reconciles 2,459 Debian package and licence rows with the image manifest and verifies 1,276 distinct copyright notices. Snap inventories match dev59. [Image qualification](https://github.com/levkev/FluffyOS/issues/251)
 
-The exact dev61 ISO reached the Fluffy Neon desktop in an offline Plasma Wayland VM under Secure Boot. The guest had only a loopback interface. Native Flatpak remotes and applications were empty. Calamares accepted the guided offline ext4 install on a blank 40 GiB VirtIO disk. Installation completion and a disk-only boot are pending.
+The exact dev61 ISO reached the Fluffy Neon desktop in an offline Plasma Wayland VM under Secure Boot. The guest had only a loopback interface. Native Flatpak remotes and applications were empty. Calamares completed the guided offline ext4 install on a blank 40 GiB VirtIO disk. With fresh Microsoft-enrolled firmware variables and the ISO detached, the installed disk cold-booted to the branded greeter and the Fluffy Neon Wayland desktop.
+
+The installed audit confirmed Secure Boot, integrity lockdown, an ext4 root, nine dev61 packages, empty Flatpak listings, removal of the live installer packages and a clean package database. The installed Bridge binary and all six icons matched the verified inputs. The dock opened the Hub, KRunner showed the new icon in its application and window results, and Konsole displayed the supplied ANSI art.
+
+In the same disconnected live session, a temporary entry for the installed KMines executable referenced an unavailable icon. Fluffy Hub displayed a generic icon, identified the entry as a desktop application, and opened KMines from **Play**. After removing the test entry and refreshing, the same search returned no matching games. The Steam library remained unavailable throughout. Screenshots and the captured Calamares configuration are under `verification/exact-image`.
 
 ## Dev61 Windows file handling
 
