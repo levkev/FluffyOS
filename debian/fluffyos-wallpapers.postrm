@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+# The live image writes these overrides outside dpkg. Remove their stock
+# versions with the artwork so Kubuntu's installed defaults take over.
+if [ "$1" = remove ]; then
+    sddm=${DPKG_ROOT:-}/etc/sddm.conf.d/40-fluffyos-theme.conf
+    locker=${DPKG_ROOT:-}/etc/xdg/kscreenlockerrc
+
+    if [ -f "$sddm" ] && [ ! -L "$sddm" ] &&
+        printf '%s\n' '[Theme]' 'Current=fluffyos' | cmp -s - "$sddm"; then
+        rm -- "$sddm"
+    fi
+    if [ -f "$locker" ] && [ ! -L "$locker" ] &&
+        printf '%s\n' '[Greeter][Wallpaper][org.kde.image][General]' \
+            'Image=file:///usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png' |
+        cmp -s - "$locker"; then
+        rm -- "$locker"
+    fi
+fi
+
+#DEBHELPER#

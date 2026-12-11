@@ -48,6 +48,9 @@ add_fluffy_colorscheme(fluffy-dawn FluffyDawn "Fluffy Dawn")
 add_fluffy_colorscheme(fluffy-high-contrast FluffyHighContrast "Fluffy High Contrast")
 
 if(BUILD_TESTING)
+    add_test(NAME artwork-removal COMMAND sh
+        "${PROJECT_SOURCE_DIR}/tests/artwork-removal-test.sh")
+
     find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml Quick)
     find_package(KF6Config REQUIRED)
 
