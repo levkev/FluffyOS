@@ -1,5 +1,19 @@
 # FluffyOS internal review builds
 
+## Dev61 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev61-amd64.iso` |
+| SHA-256 | `354fe6169e3178dc53ca9cdf591b9bda5735f21e837a6b35f0ba26400eda6e47` |
+| Image source | `ec17adaeef0661b5b7b6b518393155f97cd8d3ea` |
+| Package source | `99f84de2b5876ff2236bbdb323ab7f750b7a2b78` |
+| Availability | Internal. The verified media, sources and inventories are staged under `release-review/dev61` on D:. |
+
+Dev61 replaces nine FluffyOS packages and retains the other 282 package inputs from dev59. The media audit verified the signed EFI and kernel bytes, ISO checksums, all twelve wallpapers, the Bridge executable, all six launcher icons and the empty Flatpak repository. The handoff reconciles 2,459 Debian package and licence rows with the image manifest and verifies 1,276 distinct copyright notices. Snap inventories match dev59. [Image qualification](https://github.com/levkev/FluffyOS/issues/251)
+
+The exact dev61 ISO reached the Fluffy Neon desktop in an offline Plasma Wayland VM under Secure Boot. The guest had only a loopback interface. Native Flatpak remotes and applications were empty. Calamares accepted the guided offline ext4 install on a blank 40 GiB VirtIO disk. Installation completion and a disk-only boot are pending.
+
 ## Dev61 Windows file handling
 
 All 19 checks passed when building the nine dev61 Debian packages from `99f84de`. All packages installed in a disposable Kubuntu 26.04.1 VM with Plasma Wayland and Bottles 67.11. The dependency and package database checks passed.
@@ -12,7 +26,7 @@ A separate run canceled the prompt for temporary access to one selected executab
 
 The nine dev60 Debian packages were built from `8a4b5a43c9097562c55faad826c49ff998339eea`. All 19 automated checks passed. The packages installed in a disposable Kubuntu 26.04.1 VM with a clean package database. The packaged desktop identity PNG matched the supplied original by SHA-256.
 
-In Plasma Wayland, Qt returned the exact installed icon rasters at 16, 24, 32, 48, 64 and 128 px with both Fluffy Neon and Fluffy Dawn. KRunner showed the wolf-and-star for the Hub in Applications and Windows with Breeze Dark and Breeze Light. The running Hub also showed the icon in Plasma's dock at five panel heights from 24 to 80 px. Package and source checksums, screenshots and test logs are staged under `release-review/dev60-packages` on D:. The verified ISO is dev59. [Launcher icon pull request](https://github.com/levkev/FluffyOS/pull/246)
+In Plasma Wayland, Qt returned the exact installed icon rasters at 16, 24, 32, 48, 64 and 128 px with both Fluffy Neon and Fluffy Dawn. KRunner showed the wolf-and-star for the Hub in Applications and Windows with Breeze Dark and Breeze Light. The running Hub also showed the icon in Plasma's dock at five panel heights from 24 to 80 px. Package and source checksums, screenshots and test logs are staged under `release-review/dev60-packages` on D:. [Launcher icon pull request](https://github.com/levkev/FluffyOS/pull/246)
 
 ## Dev59
 
