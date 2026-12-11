@@ -1,5 +1,20 @@
 # FluffyOS internal review builds
 
+## Dev55
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev55-amd64.iso` |
+| SHA-256 | `165e5a5e0de9b66f6276b539a3054a94e11b0b27de9d844a7762314406b88266` |
+| Image source | `61e5c8212671434a979f65532246498ed83bd696` |
+| FluffyOS desktop packages | `0.1.0~dev55` |
+| Base | Kubuntu 26.04.1 LTS amd64 |
+| Availability | Internal. The ISO and handoff are under `release-review/dev55` on D:. |
+
+All 18 package checks passed, including removal with unmodified and edited system defaults. The 281 other Debian inputs and the Snap payloads match dev54. The media verification confirmed the ISO SHA-256 and media MD5, the pinned signed EFI and kernel bytes, the expected GRUB configuration, all twelve supplied wallpapers pixel for pixel, and the compact installer and Steam payloads. The nine rebuilt FluffyOS packages are the only installed version changes. The inventory matches 2,458 Debian package and licence records to the media manifest and includes 1,276 distinct copyright notices.
+
+The exact image contains an executable theme removal hook matching the rebuilt Debian package and a byte-identical record of its image-owned KDE defaults. Installed removal qualification remains in progress. [Theme cleanup](https://github.com/levkev/FluffyOS/pull/221), [Dev55 qualification](https://github.com/levkev/FluffyOS/issues/223)
+
 ## Dev54
 
 | Item | Evidence |
