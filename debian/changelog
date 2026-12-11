@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev55) unstable; urgency=medium
+
+  * Retire the image-owned Plasma defaults when removing the FluffyOS theme.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 10:44:01 +0000
+
 fluffyos (0.1.0~dev53) unstable; urgency=medium
 
   * Put the live installer in the dock and keep its shortcut clear of desktop widgets.
