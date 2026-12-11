@@ -19,6 +19,12 @@ The exact image completed an offline guided ext4 installation in QEMU. With the 
 
 Fluffy Hub requested administrator authorization and opened native Additional Drivers. After closing the Software Sources dialog, the log contained no driver-thread exception. The two APT settings files and effective periodic policy matched the baseline, with automatic package downloads still at `0`. The virtual graphics adapter exposed no additional drivers. Mesa logged EGL diagnostics during Hub startup in QEMU. [Installed-image qualification](https://github.com/levkev/FluffyOS/issues/194)
 
+### Standard live boot with software emulation
+
+QEMU 11.1.4 booted the exact dev52 ISO via the unedited **Try or Install FluffyOS** entry with multi-threaded TCG, four virtual CPUs, 8 GiB RAM, VirtIO graphics and fresh Microsoft-enrolled OVMF variables. The VM was offline and had a read-only LUKS2 source, a blank 1 GiB backup disk and a read-only helper CD. **Try FluffyOS** opened Plasma Wayland. The guest reported Secure Boot and integrity lockdown, and the kernel command line was `BOOT_IMAGE=/casper/vmlinuz --- quiet splash`.
+
+With the same device layout, an exact dev48 repeat stopped at a black screen after GRUB with no further ISO reads for 74 seconds. A fresh dev48 attempt with serial kernel logging reached the live chooser and recorded Secure Boot lockdown. The pinned Kubuntu 26.04.1 ISO also reached its chooser through the default entry with the same recovery devices as dev48. The earlier fatal-interrupt message did not recur during these runs. The stall and the earlier panic remain unexplained. Both encrypted source disk hashes were unchanged. Screenshots, QEMU observations and the serial trace are in the internal handoff. [TCG boot investigation](https://github.com/levkev/FluffyOS/issues/157)
+
 ### Encrypted installation and Safe Graphics recovery
 
 The exact dev52 ISO completed guided ext4 installation with LUKS2 on a blank 40 GiB virtual disk with networking disabled. Calamares created a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition, and a 35.71 GiB LUKS2 partition for the ext4 root.
