@@ -1,5 +1,22 @@
 # FluffyOS internal review builds
 
+## Dev56
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev56-amd64.iso` |
+| SHA-256 | `99967e1b46106db9233fbbce4951241704feeab7f97483e027f627df19067a21` |
+| Image source | `b58968bea17026a0435725db7d0236086fe7ab25` |
+| Plasma Workspace | `4:6.6.6-0ubuntu0.1+fluffyos2` |
+| FluffyOS desktop packages | `0.1.0~dev55`, unchanged |
+| Availability | Internal. ISO, package outputs, source and verification are under `release-review/dev56` on D:. |
+
+The build retained 278 package inputs from dev55 and rebuilt the twelve Plasma Workspace packages from the pinned Kubuntu source. Those twelve versions are the only installed package changes. The ISO passed the media checks, and its signed EFI and kernel files matched the pinned Kubuntu base. The packaged image-wallpaper QML matched the media byte for byte. The audit also verified all twelve supplied wallpapers, 2,458 Debian package and licence records, 1,276 distinct notices, and unchanged Snap inventories.
+
+The exact dev56 ISO booted offline in QEMU with Secure Boot enabled and no attached installation disk. The live session reached Fluffy Neon, reported the rebuilt workspace data package and opened Fluffy Hub from the desktop navigation in Plasma Wayland.
+
+A disposable copy of the affected dev55 installation installed the exact twelve rebuilt packages after the nine FluffyOS packages had been removed. After a disk-only Secure Boot cold boot, Plasma Wayland rendered the original personal PNG and the original Breeze taskbar on screen 0. The personal PNG and document hashes matched, the FluffyOS system defaults remained retired, and the APT and dpkg checks passed. [Wallpaper startup fix](https://github.com/levkev/FluffyOS/pull/226), [Issue #216](https://github.com/levkev/FluffyOS/issues/216)
+
 ## Dev55
 
 | Item | Evidence |
