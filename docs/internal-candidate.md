@@ -1,6 +1,24 @@
 # FluffyOS internal review builds
 
-## Dev49 packages
+## Dev49
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev49-amd64.iso` |
+| SHA-256 | `e08f2c66855afd641a5673d356da3f645187b3a52fa6addc4dad49efb50998ec` |
+| Image recipe checkout | `44419cc4e9a80561563557ae8ea5d0641f00d8c3` |
+| FluffyOS package checkout | `499dad314ae26a9951fe5b3668c17af1764d73e2` |
+| FluffyOS components | Nine `0.1.0~dev49` packages |
+
+The build verified all 42 package inputs and passed the writer failure check. The image passed SHA-256, media MD5, sanitization and all twelve artwork comparisons. The EFI files, kernel and GRUB configuration matched the verified inputs. The wallpaper removal hook matched the one in the tested Debian package byte-for-byte, and both generated overrides matched the tested input files. The nine FluffyOS versions are the only dev48 manifest changes, and the Snap inventory matches dev48. The image, exact source snapshots and licence inventories are staged on D: for internal review. [Dev49 qualification](https://github.com/levkev/FluffyOS/issues/166)
+
+### Fresh installation and removal
+
+The normal installation path completed a guided offline ext4 install on a blank 40 GiB VirtIO disk. After detaching the ISO, fresh Microsoft-enrolled OVMF firmware recreated the FluffyOS signed shim entry. The installed desktop reported Wayland, Secure Boot and integrity lockdown. All nine dev49 packages were present and the package audit was clear.
+
+With Breeze selected, APT removed exactly those nine packages in a writable overlay. The original login overrides were retired automatically. A cold boot with Secure Boot firmware and the helper disk detached reached the readable Kubuntu greeter. Sign-in reached Breeze and the lock screen used the Kubuntu background. The data fixture retained its SHA-256, the package audits passed and the backing disk's SHA-256 matched before and after the test. Physical hardware, native workload and signed-in Steam qualification remain open. [Physical displays](https://github.com/levkev/FluffyOS/issues/55), [Performance](https://github.com/levkev/FluffyOS/issues/84), [Steam](https://github.com/levkev/FluffyOS/issues/133)
+
+### Package checks
 
 The nine `0.1.0~dev49` packages were built from `499dad314ae26a9951fe5b3668c17af1764d73e2` and passed all 18 checks. The new artwork removal test covers package-only installations, an upgrade with installed branding, repeat removal, edited settings and symlinks. The packages, corresponding source archive and checksums are staged in `release-review/dev49` on D:.
 
