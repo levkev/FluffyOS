@@ -43,6 +43,12 @@ A disposable overlay of the exact dev55 installation started with all nine Fluff
 
 The offline upgrade verified the SHA-256 of all twelve dev56 Plasma Workspace packages. The APT simulation targeted those twelve packages without removals, and the installed versions and package checks passed. On a disk-only Secure Boot cold boot, the wallpaper and its crop, the native panel and widget IDs, the favorite and the Gaming Mode setting matched the baseline. Dolphin opened the saved document and wallpaper folder, and the custom Show Desktop control hid its window. The document, wallpaper, gaming settings and dev55 backing disk retained their SHA-256 values. The nine FluffyOS package versions and the image-owned KDE defaults remained in place. The internal handoff records the inputs, snapshots and screenshots under `verification/customized-upgrade`. [Upgrade qualification](https://github.com/levkev/FluffyOS/issues/231)
 
+### Dev56 Steam first launch
+
+A network-enabled disposable overlay of the exact dev56 installation booted into Fluffy Neon with Secure Boot enabled. Fluffy Hub detected the Ubuntu Steam launcher and opened it from Games. The first run reached Valve's client updater, which exited with a segmentation fault during the download. Selecting **Open Steam** again from the same Hub session downloaded and verified the updated native client, then reached Valve's sign-in screen without dependency repairs. The run stopped there. Package checks passed and the original offline installation disk retained its SHA-256. Evidence is under `verification/steam-first-launch` in the internal handoff. [First-launch qualification](https://github.com/levkev/FluffyOS/issues/233), [signed-in Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
+
+The fresh image reported **Setup needed** for Heroic and Bottles. Flatpak was present, but the system had no Flatpak remote and the ISO lacked the Discover Flatpak backend. The earlier launcher and Bridge tests used a guest where those apps were already provisioned. [Fresh-image provisioning](https://github.com/levkev/FluffyOS/issues/234)
+
 ## Dev55
 
 | Item | Evidence |
