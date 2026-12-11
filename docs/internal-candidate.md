@@ -1,5 +1,11 @@
 # FluffyOS internal review builds
 
+## Dev49 packages
+
+The nine `0.1.0~dev49` packages were built from `499dad314ae26a9951fe5b3668c17af1764d73e2` and passed all 18 checks. The new artwork removal test covers package-only installations, an upgrade with installed branding, repeat removal, edited settings and symlinks. The packages, corresponding source archive and checksums are staged in `release-review/dev49` on D:.
+
+A disposable overlay of the encrypted dev48 ISO installation upgraded all nine packages in a single local APT transaction. The original sign-in and lock-screen overrides matched their image contents after the upgrade. Fluffy Neon sign-in and screen lock worked after a cold boot. Removing the nine packages then retired both original overrides without a manual reset. A second cold boot reached the readable Kubuntu greeter, Breeze on Wayland and the Kubuntu lock-screen background. The recovery fixture retained its SHA-256, both package checks passed, and the independent Plymouth disk-unlock theme remained readable. [Sign-in restoration issue](https://github.com/levkev/FluffyOS/issues/162)
+
 ## Dev48
 
 | Item | Value |
