@@ -80,7 +80,7 @@ See the [live-image build and verification guide](docs/live-image.md).
 
 The [offline recovery guide](docs/recovery.md) covers desktop and boot problems, file backup from the live session, and interrupted updates.
 
-See the [dev34 internal review build](docs/internal-candidate.md) for its checksum, verification and outstanding qualification.
+See the [dev54 internal review build](docs/internal-candidate.md#dev54) for its checksum, verification and outstanding qualification.
 
 ## Set up game launchers
 

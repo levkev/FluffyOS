@@ -1,5 +1,22 @@
 # FluffyOS internal review builds
 
+## Dev54
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev54-amd64.iso` |
+| SHA-256 | `bfc9f3971203977a0ded3ec6336b74c6ddec3b03029d5451d8a5ff2b2fc750fb` |
+| Image source | `678fafd62d29423aa54528a6f63692fb2d1d2f84` |
+| FluffyOS desktop packages | `0.1.0~dev53`, unchanged from dev53 |
+| Base | Kubuntu 26.04.1 LTS amd64 |
+| Availability | Internal. The ISO and handoff are under `release-review/dev54` on D:. |
+
+The four Calamares packages moved to `3.3.14-0ubuntu25+fluffyos2`. The other 286 Debian inputs and the Snap payloads match dev53. Media checks verified the ISO SHA-256 and media MD5, exact signed EFI and kernel bytes, GRUB configuration, sanitization, the compact installer executable and libraries, and all twelve user-supplied wallpapers pixel for pixel. The inventory matches 2,458 Debian package and licence records to the ISO manifest and includes 1,276 distinct notices. [Installer fix](https://github.com/levkev/FluffyOS/pull/209), [image qualification](https://github.com/levkev/FluffyOS/issues/210)
+
+In the exact ISO's offline Plasma Wayland session at 800 × 600 and 125% scaling, the dock opened Calamares. The Welcome warning wrapped, Alt+N advanced the steps, and Tab scrolled Location to the focused control. Back, Next and Cancel stayed visible. The guided installer completed on a blank 40 GiB VirtIO disk with a 300 MiB FAT32 EFI partition and a 39.71 GiB ext4 partition. Larger pages may require horizontal scrolling.
+
+The installation cold-booted to the branded greeter and Plasma Wayland in QEMU TCG from the installed disk, with the ISO detached and fresh Microsoft-enrolled firmware variables. Secure Boot was enabled and kernel lockdown was in integrity mode. All nine FluffyOS packages passed the installed package audit. The four Calamares packages and the live chooser were removed, and the installed dock and Folder View used their installed defaults. The stock desktop composition and all seven Hub routes passed on Wayland. The dependency audit was rerun with the required administrator permission and passed.
+
 ## Dev53
 
 | Item | Evidence |
