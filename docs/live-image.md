@@ -40,7 +40,7 @@ sudo bash tools/build-live-image.sh "$base" "$packages" "$output"
 
 The builder enables i386 in the image and installs the local packages in a separate mount and network namespace. APT resolves their installation order with an empty source list and refuses package removals. The builder checks the package database and records i386 entries with their architecture suffix in the image manifest. Steam downloads its client on first launch when a network is available. The image carries the Ubuntu bootstrap and host packages and starts with a fresh user profile.
 
-Run `QT_QPA_PLATFORM=offscreen python3 tests/software-properties-qt-policy.py` in a Kubuntu guest with the rebuilt Software Properties packages installed. The regression covers loading saved APT policy and saving an explicit change in the Qt Updates tab.
+Run `QT_QPA_PLATFORM=offscreen python3 tests/software-properties-qt-policy.py` in a Kubuntu guest with the rebuilt Software Properties packages installed. The regressions cover loading saved APT policy, saving an explicit change in the Qt Updates tab, and exiting Software Sources before or after driver detection finishes.
 
 The builder sets the Fluffy Neon desktop defaults, adds FluffyOS branding to Plymouth, Calamares, SDDM and the Plasma lock screen, and replays the source ISO's boot configuration. The live initrd appends a Plymouth archive to the original initrd. The 192 × 128 Plymouth watermark is a scaled copy of the supplied brand asset and uses the native spinner and text fallback. The output includes a SHA-256 file and a record of the build tools and package hashes. The ISO includes the installed package manifest at `/casper/filesystem.manifest`.
 

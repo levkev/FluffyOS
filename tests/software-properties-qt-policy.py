@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Run against the installed Software Properties Qt package in a disposable Kubuntu VM."""
 
+from threading import Event
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QApplication, QCheckBox, QComboBox, QRadioButton, QWidget
 
 import softwareproperties
-from softwareproperties.qt.SoftwarePropertiesQt import SoftwarePropertiesQt
+from softwareproperties.qt.SoftwarePropertiesQt import DetectDriverThread, SoftwarePropertiesQt
 
 
 class UpdateControls:
@@ -41,7 +43,7 @@ class UpdateControls:
 class UpdatePolicyTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = QApplication([])
+        cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
         self.controls = UpdateControls()
@@ -70,6 +72,58 @@ class UpdatePolicyTest(unittest.TestCase):
         self.ui.radiobutton_updates_download.click()
         save.assert_called_once_with(self.controls, softwareproperties.UPDATE_DOWNLOAD)
         self.assertTrue(self.controls.modified)
+
+
+class DriverExitTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def run_event_loop(self, thread):
+        QTimer.singleShot(0, self.app.quit)
+        owner = SimpleNamespace(detect_driver_thread=thread)
+        globals_ = SoftwarePropertiesQt.run.__globals__
+        with patch.dict(globals_, {"kapp": self.app}):
+            SoftwarePropertiesQt.run(owner)
+
+    def test_exit_joins_active_detection(self):
+        started = Event()
+        release = Event()
+        finished = Event()
+
+        def detect():
+            started.set()
+            if release.wait(5):
+                finished.set()
+
+        thread = DetectDriverThread(SimpleNamespace(detect_drivers=detect))
+        wait = thread.wait
+
+        def release_and_wait():
+            release.set()
+            return wait()
+
+        thread.start()
+        try:
+            self.assertTrue(started.wait(5))
+            with patch.object(thread, "wait", side_effect=release_and_wait) as join:
+                self.run_event_loop(thread)
+                join.assert_called_once_with()
+            self.assertTrue(finished.is_set())
+            self.assertTrue(thread.isFinished())
+        finally:
+            release.set()
+            wait()
+
+    def test_exit_after_detection_finishes(self):
+        thread = DetectDriverThread(SimpleNamespace(detect_drivers=lambda: None))
+        thread.start()
+        self.assertTrue(thread.wait(5000))
+        self.run_event_loop(thread)
+        self.assertTrue(thread.isFinished())
+
+    def test_exit_without_starting_detection(self):
+        self.run_event_loop(None)
 
 
 if __name__ == "__main__":

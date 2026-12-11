@@ -22,10 +22,11 @@ trap 'rm -rf -- "$stage"' EXIT
 dpkg-source -x "$dsc" "$stage/source"
 cd -- "$stage/source"
 patch --fuzz=0 -p1 < "$repo/config/live/software-properties-qt-apt-policy.patch"
-version=$(dpkg-parsechangelog --show-field Version)+fluffyos1
+patch --fuzz=0 -p1 < "$repo/config/live/software-properties-qt-driver-exit.patch"
+version=$(dpkg-parsechangelog --show-field Version)+fluffyos2
 {
     printf 'software-properties (%s) resolute; urgency=medium\n\n' "$version"
-    printf '  * Keep existing APT policy when displaying Qt update controls.\n\n'
+    printf '  * Wait for the Qt driver detection thread before destroying the UI.\n\n'
     printf ' -- FluffyOS Build <build@fluffyos.invalid>  %s\n\n' "$(date -R)"
     cat debian/changelog
 } > debian/changelog.fluffy
