@@ -20,6 +20,14 @@ A networked overlay of that installation opened Steam from the dock. The bootstr
 
 The exact ISO booted in QEMU WHPX with networking disabled. The [Vulkan probe](../tools/smoke-vulkan-i386.c) entered as an ELF i386 process using `/lib/ld-linux.so.2` and resolved `libvulkan.so.1` from `/usr/lib/i386-linux-gnu`. The live session's unmodified Mesa `26.2.4-1ubuntu1~26.04.1` llvmpipe driver reported Vulkan `1.4.354`, accepted a graphics queue submission and signaled the fence. The probe was built with Clang 23.1.7 against Ubuntu's verified Vulkan headers and the pinned i386 runtime libraries, then transferred on read-only media. The initial Clang build faulted because the raw process entry point inherited a stack layout different from a normal C function call. The corrected probe aligned its stack on entry and passed on a fresh boot. [Dev50 i386 Vulkan qualification](https://github.com/levkev/FluffyOS/issues/176)
 
+### Standard-user authorization
+
+On an offline dev50 overlay, a new account with only its private group signed into the active Plasma Wayland session. It opened Desktop setup, applied and undid Compact density, and cancelled the desktop Power prompt. The Hub opened Discover without an administrator prompt.
+
+The Hub's Additional Drivers action, Discover's KMines removal, Ubuntu Backports toggle and LVFS testing toggle each requested the VM administrator's credentials. The standard user's password was rejected and cancelling returned to the respective app. KMines remained installed, Backports stayed enabled and the LVFS testing remote stayed disabled. The denial and cancellation checks left the sampled APT and modprobe configuration and dpkg status byte-identical, with no root Software Properties process running. [Standard-user qualification](https://github.com/levkev/FluffyOS/issues/184)
+
+After successful administrator authentication, Ubuntu Software Properties `0.120.1` opened on Additional Drivers and reported no additional drivers for the VM. Closing the window without editing a setting rewrote `/etc/apt/apt.conf.d/10periodic` and `20auto-upgrades`. A fresh dev50 overlay matched the pre-test file hashes and reported `APT::Periodic::Download-Upgradeable-Packages` as `0`. After the authorized launch the effective value was `1`. The backing disk's SHA-256 matched its recorded value after both VM runs. The native package install and update authorization paths and physical driver changes need separate qualification. [APT policy preservation](https://github.com/levkev/FluffyOS/issues/185), [package authorization follow-up](https://github.com/levkev/FluffyOS/issues/186)
+
 ### Guided encrypted installation
 
 The exact dev50 ISO completed an offline guided ext4/LUKS2 installation on a blank 40 GiB VirtIO disk. Calamares listed the changes to that disk before confirmation, including a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition and a 35.71 GiB LUKS2 partition for the ext4 root.
