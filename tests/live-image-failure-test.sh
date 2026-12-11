@@ -17,7 +17,8 @@ if ! grep -Fxq 'installEFIFallback: false' "$1/etc/calamares/modules/bootloader.
     printf 'The live installer would overwrite the signed EFI fallback\n' >&2
     exit 1
 fi
-test -x "$1/usr/bin/steam"
+chroot "$1" /usr/bin/env PATH=/usr/sbin:/usr/bin:/sbin:/bin:/usr/games \
+    /bin/sh -ec 'test -x "$(command -v steam)"'
 test -f "$1/usr/share/applications/steam.desktop"
 test -e "$1/usr/lib/i386-linux-gnu/libvulkan.so.1"
 test -e "$1/usr/lib/i386-linux-gnu/libEGL_mesa.so.0"

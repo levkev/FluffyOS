@@ -1,5 +1,19 @@
 # FluffyOS internal review builds
 
+## Dev50
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev50-amd64.iso` |
+| SHA-256 | `632a2bf0f3a602f7bfa0ea3c27d1405a179f5eec9977ed23dbaa2de4dcd2878e` |
+| Image recipe checkout | `dd7b80b47ebd6fc88bff4df41858b80d9a374275` |
+| FluffyOS package checkout | `499dad314ae26a9951fe5b3668c17af1764d73e2` |
+| FluffyOS components | Nine `0.1.0~dev49` packages |
+
+Dev50 adds Ubuntu's native Steam bootstrap, device rules, and their pinned amd64 and i386 runtime closure to the dev49 image. The signed Ubuntu archive resolved the 245 additional inputs. In a disposable dev49 installation, the package transaction ran offline, refused removals and passed the dependency and dpkg checks. After a cold boot, Fluffy Hub detected Steam and opened Valve's sign-in screen after downloading the client. [Steam image qualification](https://github.com/levkev/FluffyOS/issues/171)
+
+The full build passed the injected ISO writer failure test. The staged image's SHA-256 and media MD5 checks passed, its EFI files and kernel matched the base, and all twelve wallpaper comparisons passed. The media audit verified all 245 new package versions, the launcher, the 32-bit graphics libraries and the absence of Steam client state in the image. The Snap inventory is identical to dev49. The ISO, package and licence inventories, image source archive, Steam runtime inputs and logs are staged under `release-review/dev50` on D:. APT emitted a logging diagnostic because the build chroot has no pseudo-terminal. The package installation and image build completed.
+
 ## Dev49
 
 | Item | Value |
