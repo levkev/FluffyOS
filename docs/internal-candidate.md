@@ -19,6 +19,16 @@ The exact image completed an offline guided ext4 installation in QEMU. With the 
 
 Fluffy Hub requested administrator authorization and opened native Additional Drivers. After closing the Software Sources dialog, the log contained no driver-thread exception. The two APT settings files and effective periodic policy matched the baseline, with automatic package downloads still at `0`. The virtual graphics adapter exposed no additional drivers. Mesa logged EGL diagnostics during Hub startup in QEMU. [Installed-image qualification](https://github.com/levkev/FluffyOS/issues/194)
 
+### Encrypted installation and Safe Graphics recovery
+
+The exact dev52 ISO completed guided ext4 installation with LUKS2 on a blank 40 GiB virtual disk with networking disabled. Calamares created a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition, and a 35.71 GiB LUKS2 partition for the ext4 root.
+
+With the ISO detached and Secure Boot enabled, Plymouth at 800 × 600 displayed the unlock input, keyboard layout and error message after an incorrect passphrase. The correct passphrase reached the branded sign-in screen. The installed system mounted ext4 on LUKS2, reported integrity lockdown and passed `dpkg --audit` and `apt-get check`. The signed fallback loader and expected component versions matched.
+
+The offline Safe Graphics live session reported Secure Boot enabled and `nomodeset`. The source disk was attached read-only and opened as a read-only LUKS2 mapping. The root mounted with `ro,noload`, without journal replay. A fixture file copied to a separate virtual disk matched byte for byte and retained its SHA-256 after the backup disk was remounted. The encrypted source disk had the same SHA-256 before and after recovery. The ISO handoff on D: contains the screenshots, recovery logs and checksums. [Encrypted recovery qualification](https://github.com/levkev/FluffyOS/issues/196)
+
+The first recovery attempt stopped while the piped console waited for passphrase input. A direct terminal retry completed, and both QCOW2 images passed the subsequent QEMU integrity checks.
+
 ## Dev50
 
 | Item | Value |
