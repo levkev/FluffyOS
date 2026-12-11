@@ -18,6 +18,12 @@ The normal installation path completed a guided offline ext4 install on a blank 
 
 With Breeze selected, APT removed exactly those nine packages in a writable overlay. The original login overrides were retired automatically. A cold boot with Secure Boot firmware and the helper disk detached reached the readable Kubuntu greeter. Sign-in reached Breeze and the lock screen used the Kubuntu background. The data fixture retained its SHA-256, the package audits passed and the backing disk's SHA-256 matched before and after the test. Physical hardware, native workload and signed-in Steam qualification remain open. [Physical displays](https://github.com/levkev/FluffyOS/issues/55), [Performance](https://github.com/levkev/FluffyOS/issues/84), [Steam](https://github.com/levkev/FluffyOS/issues/133)
 
+### Live recovery from an encrypted installation
+
+The staged dev49 ISO booted into the live session in QEMU with Secure Boot enabled and networking disconnected. The live desktop's Assistant opened the offline **Recover from a boot problem** article. In the text console, the recovery check opened the encrypted dev48 test installation as a read-only LUKS2 mapping and mounted its ext4 root with journal replay disabled. It copied a test document to a separate 1 GiB virtual disk. The copies matched byte-for-byte and by SHA-256, including after reopening the backup disk. Both mounts were closed, the LUKS mapping was removed and the encrypted source disk's SHA-256 matched before and after recovery.
+
+The console log, before-and-after source checksums and live desktop screenshots are staged in `release-review/dev49/verification` on D:. [Recovery qualification](https://github.com/levkev/FluffyOS/issues/169)
+
 ### Package checks
 
 The nine `0.1.0~dev49` packages were built from `499dad314ae26a9951fe5b3668c17af1764d73e2` and passed all 18 checks. The new artwork removal test covers package-only installations, an upgrade with installed branding, repeat removal, edited settings and symlinks. The packages, corresponding source archive and checksums are staged in `release-review/dev49` on D:.
