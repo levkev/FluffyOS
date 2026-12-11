@@ -1,5 +1,21 @@
 # FluffyOS internal review builds
 
+## Dev53
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev53-amd64.iso` |
+| SHA-256 | `288111dcdb65b9c4600f577848e45cb9330548fe4f1d5bd0b7d0297616538d3e` |
+| Image recipe and FluffyOS package source | `fb84a7fc52f06da7e43899d3b1a495941fc7953b` |
+| Base | Kubuntu 26.04.1 LTS amd64 |
+| Availability | Internal. The ISO, packages and handoff are under `release-review/dev53` on D:. |
+
+All nine FluffyOS packages moved from `0.1.0~dev49` to `0.1.0~dev53`. The package build passed all 18 tests. The other 281 Debian inputs and the Snap payloads matched dev52. The handoff covers 2,458 Debian package and licence records. Media checks matched the upstream signed EFI files and kernel, verified the media checksums and sanitization, and compared the twelve supplied wallpapers pixel for pixel. [Image qualification](https://github.com/levkev/FluffyOS/issues/204)
+
+The standard entry booted offline to Plasma Wayland at 800 × 600 in QEMU WHPX. After setting 125% scaling, the compact geometry and all seven Hub routes passed. The three shortcut files remained in Desktop, and their labels no longer sat behind widgets. **Install FluffyOS** opened branded Calamares Welcome from the dock. Scrolling the desktop cards reached **Desktop help** and opened the offline guide. [Live dock fix](https://github.com/levkev/FluffyOS/pull/203)
+
+In a separate offline QEMU guest, Calamares installed to a blank 40 GiB VirtIO disk with a FAT32 EFI partition and an ext4 root. With the ISO detached and fresh Microsoft-enrolled firmware variables, the installation cold-booted under QEMU TCG to the FluffyOS greeter and Plasma Wayland. Secure Boot reported enabled and the kernel reported integrity lockdown. All nine dev53 packages were installed. The dock and Folder View used their installed defaults. The package audits, default desktop layout, and all seven Hub routes passed.
+
 ## Dev52
 
 | Item | Evidence |
