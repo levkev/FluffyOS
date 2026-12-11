@@ -107,5 +107,5 @@ Dev48 includes all twelve supplied wallpapers and the Forest Green preset. A sig
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | 3 | Personalisation, accessibility and daily use | The combined profile, Studio dock and dock Undo tests passed in the VM. |
-| 4 | Bootable live image, installer and recovery | Dev48 passed encrypted offline installation and disk-only Secure Boot in QEMU. Dev49 passed read-only recovery from that encrypted installation using the exact live ISO. The earlier QEMU TCG boot panic and physical device coverage remain open. |
+| 4 | Bootable live image, installer and recovery | Dev48 passed encrypted offline installation and disk-only Secure Boot in QEMU. Dev49 passed read-only recovery from that encrypted installation. Dev50 repeated the recovery from its exact live ISO through Safe Graphics with Secure Boot enabled. The earlier QEMU TCG boot panic and physical device coverage remain open. |
 | 5 | Release candidate, licensing, coverage and handoff | Dev50 staged for internal review. The exact ISO passed offline installation and booted with Steam available on the first desktop. The networked test reached Valve sign-in. Native workload measurements, signed-in Proton, and distribution rights remain open. [Candidate](internal-candidate.md#dev50) |

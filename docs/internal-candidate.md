@@ -18,6 +18,18 @@ The exact image completed a normal guided ext4 installation on a blank 40 GiB di
 
 A networked overlay of that installation opened Steam from the dock. The bootstrap downloaded the client, and Valve's sign-in screen loaded. The test stopped at sign-in, and the offline installation disk still matched its recorded SHA-256. Signed-in Proton, physical hardware and native workload measurements remain open. [Signed-in Proton](https://github.com/levkev/FluffyOS/issues/133), [physical displays](https://github.com/levkev/FluffyOS/issues/55), [performance](https://github.com/levkev/FluffyOS/issues/84)
 
+### Safe Graphics and encrypted recovery
+
+The exact dev50 ISO booted offline through **FluffyOS (safe graphics)** in QEMU with Secure Boot enabled. The kernel command line included `nomodeset`. Try FluffyOS opened the live desktop, and the Assistant opened **Recover from a boot problem** without a network connection.
+
+The live console opened the encrypted dev48 test installation as a read-only LUKS2 mapping and mounted the ext4 root with journal replay disabled. A test file matched the original byte-for-byte and by SHA-256, including after reopening the separate backup disk. Both mounts and the mapping closed. The encrypted source disk's SHA-256 matched before and after recovery. [Dev50 Safe Graphics qualification](https://github.com/levkev/FluffyOS/issues/174)
+
+### Verify the internal handoff
+
+Run `sha256sum --check --strict handoff.sha256` from `D:/FluffyOS-dev/release-review/dev50`. The verified list covers 329 files, including the ISO, pinned Kubuntu base, all 287 Debian build inputs, the FluffyOS source snapshots and retained upstream sources. Preserve the relative paths to the dev49 and dev45 bundles and the Kubuntu download. All 2,458 Debian package rows matched the staged image manifest and referenced one of 1,276 verified copyright notices.
+
+The three Ubuntu Steam bootstrap source files are staged in `corresponding-source/steam-installer`. The signed Ubuntu Resolute source index verified with the keyring from the staged ISO. The retained descriptor and archives matched that index, and the archive sizes and SHA-256 values matched the descriptor. [Ubuntu Steam source package](https://packages.ubuntu.com/source/resolute/steam-installer)
+
 ## Dev49
 
 | Item | Value |
