@@ -14,6 +14,10 @@ The image uses the qualified dev59 FluffyOS packages, the pinned Ubuntu `libflat
 
 The exact ISO booted with Secure Boot enabled and no virtual network interface. The live chooser opened Fluffy Neon in Plasma Wayland. Both native system Flatpak listing commands completed and returned no remotes, apps or runtimes. Games offered the optional Heroic and Bottles installations. An offline Heroic attempt showed the source connection error and restored the install action.
 
+Calamares completed the offline guided install on a blank 40 GiB VirtIO disk. With the ISO detached and fresh Microsoft-enrolled firmware variables, the installed system cold-booted to the branded greeter and Fluffy Neon on Plasma Wayland. The audit confirmed Secure Boot, integrity lockdown, an ext4 root, all nine dev59 packages, the pinned Flatpak library, a clean package database and removal of the live installer packages. The installed Flatpak remote and application lists were empty. The disk attachment record, screenshots and audit are in `verification/exact-image`.
+
+The same disposable installation then booted with networking. With Flathub configured by the test administrator, a standard account requested Heroic from Games. KDE asked for administrator credentials before any app or runtime data was staged. Canceling restored the install action, preserved the Flatpak configuration and dpkg database hashes, and left the system application list empty. Flathub's existing repository-metadata cache was present throughout the test. The successful authorized installation was verified separately with the dev59 packages.
+
 ## Dev57
 
 | Item | Evidence |
