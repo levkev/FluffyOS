@@ -100,10 +100,12 @@ Dev40 makes offline guide search results reachable by Tab. Enter and Space open 
 
 Dev45 combines the Plasma display resize fix, compact startup cards with keyboard scrolling, and the GRUB warning fix. The staged ISO passed the offline installation, disk-only cold boot and separate Safe Graphics boot with Secure Boot enabled. Compact and ultrawide desktop checks passed in the live and installed Wayland sessions. [Internal candidate](internal-candidate.md#dev45), [qualification](https://github.com/levkev/FluffyOS/issues/145)
 
+Dev48 includes all twelve supplied wallpapers and the Forest Green preset. A signed dev47 upgrade preserved the saved appearance settings. The exact dev48 ISO installed offline with LUKS2 and booted from disk with Secure Boot enabled. Forest Green preview, apply and restore passed on the installed desktop without card-colour binding warnings. [Internal candidate](internal-candidate.md#dev48)
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | 3 | Personalisation, accessibility and daily use | The combined profile, Studio dock and dock Undo tests passed in the VM. |
-| 4 | Bootable live image, installer and recovery | Dev45 passed the offline install, disk-only cold boot and live Safe Graphics boot with Secure Boot enabled. Physical boot and device coverage remain open. |
-| 5 | Release candidate, licensing, coverage and handoff | Dev45 staged for internal review. Native workload measurements, signed-in Steam and distribution rights remain open. |
+| 4 | Bootable live image, installer and recovery | Dev48 passed encrypted offline installation, disk-only Secure Boot and a verified read-only recovery copy in QEMU. A first-attempt live boot panic in QEMU TCG and physical device coverage remain open. |
+| 5 | Release candidate, licensing, coverage and handoff | Dev48 staged for internal review. Native workload measurements, signed-in Steam and distribution rights remain open. |

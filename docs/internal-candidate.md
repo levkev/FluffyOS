@@ -1,5 +1,25 @@
 # FluffyOS internal review builds
 
+## Dev48
+
+| Item | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev48-amd64.iso` |
+| SHA-256 | `2cd566a0a95b80350edd258b4cdf2f05f9272df4f99cdb710793d17fdf46826a` |
+| Image recipe checkout | `a9ef88ea6d85d28560a36dffe9e98cf871c6d926` |
+| FluffyOS package checkout | `c5386c4078ed1d421f49289973399de664fe2965` |
+| FluffyOS components | Nine `0.1.0~dev48` packages |
+
+The clean package build passed all 17 checks, including the card-colour regression. The disposable signed APT upgrade from dev47 preserved the Forest Green wallpaper and saved appearance settings. APT verified the signed repository and rejected an unrelated key. The ISO build verified 42 package inputs, passed the writer failure check and matched the pinned EFI files and kernel. The staged image passed SHA-256, media MD5, sanitization and artwork checks. Only the nine FluffyOS package versions differ from the dev47 manifest. The source and licence evidence accompany the internal ISO on D:. [Card-colour fix](https://github.com/levkev/FluffyOS/pull/155), [Dev48 qualification](https://github.com/levkev/FluffyOS/issues/156)
+
+The exact dev48 ISO completed a guided offline ext4 installation with LUKS2 encryption on a blank 40 GiB VirtIO disk. With the ISO detached and fresh Microsoft-enrolled OVMF variables, the disk reached the branded 1280 × 800 unlock screen. A deliberately wrong passphrase returned to the unlock field with the error and keyboard hint visible. The correct passphrase reached the branded sign-in screen. The installed session reported Wayland, Secure Boot and integrity lockdown. The firmware recreated the FluffyOS signed shim entry and placed it first in the boot order. All nine dev48 packages were installed, and the dpkg audit and APT dependency check passed.
+
+Fluffy Hub previewed and applied Forest Green with its second wallpaper. Restore previous profile brought back the Fluffy Neon wallpaper and palette. The Hub exited successfully. The log contained two libEGL DRI2 warnings from the VM and no card-colour binding warnings.
+
+A separate Secure Boot live session unlocked the installed LUKS2 root and mounted ext4 read-only with journal replay disabled. It copied the verification file to a separate disposable disk. The file bytes and SHA-256 matched, and both filesystems unmounted before the encrypted mapping closed. The source disk image had the same SHA-256 before and after recovery. The first QEMU TCG live attempt displayed a fatal interrupt before the chooser. The retry reached the chooser with serial diagnostics enabled, and the first failure remains open for investigation. [VM live boot follow-up](https://github.com/levkev/FluffyOS/issues/157)
+
+Dev48 is for internal review. Physical hardware, native performance and the signed-in Steam Proton workflow remain open. [Physical displays](https://github.com/levkev/FluffyOS/issues/55), [Performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
+
 ## Dev47
 
 | Item | Value |
