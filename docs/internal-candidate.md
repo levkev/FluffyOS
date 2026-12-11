@@ -1,5 +1,19 @@
 # FluffyOS internal review builds
 
+## Dev62 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev62-amd64.iso` |
+| SHA-256 | `e2ba1af41ebb14b8f7327033a8835225d7bc4a300077d54b92be4ff024099906` |
+| Image source | `55abb36ca3ac262d6172b485a83df616f5d4f396` |
+| Package source | `99f84de2b5876ff2236bbdb323ab7f750b7a2b78` |
+| Availability | Internal. The ISO, exact sources, checksums and inventories are staged under `release-review/dev62` on D:. |
+
+All 291 Debian package inputs and the installed package and Snap inventories match dev61. The media audit verified checksums, signed EFI and kernel bytes, all twelve wallpapers, the Bridge binary, the six launcher icons and the ext4 and LUKS2 configuration. The handoff reconciles 2,459 Debian package and licence rows and 1,276 notices. The injected writer failure returned status 73 and removed its temporary files. [Guided installer pull request](https://github.com/levkev/FluffyOS/pull/254)
+
+The exact ISO booted offline in a Secure Boot UEFI guest. Guided erase displayed an ext4 plan and optional encryption. The manual partitioning page opened and returned to guided erase without editing the blank test disk. Selecting **Encrypt system** produced a 300 MiB EFI partition, a 4 GiB ext4 `/boot` and a LUKS2 root partition with ext4 inside it. The encrypted installation is in progress.
+
 ## Dev61 image
 
 | Item | Evidence |
