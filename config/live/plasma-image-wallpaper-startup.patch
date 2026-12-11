@@ -1,0 +1,8 @@
+--- a/wallpapers/image/imagepackage/contents/ui/main.qml
++++ b/wallpapers/image/imagepackage/contents/ui/main.qml
+@@ -52,3 +52,4 @@
+         root.configuration.PreviewImage = "null";
+-        root.loading = true; // delays ksplash until the wallpaper has been loaded
++        // Let the desktop become visible while the native image loader waits
++        // for its window to be exposed.
+     }
