@@ -14,7 +14,7 @@ The build retained 281 Debian inputs from dev56. The nine FluffyOS packages are 
 
 All 18 automated tests passed. A separate Kubuntu Plasma guest exercised authorization, cancellation, retry and installation of both launchers from one system Flathub source. Heroic and Bottles opened from Games. Bottles completed its runner setup, and the packaged Fluffy Bridge ran a portable Windows fixture and relaunched it in the saved environment. [Launcher setup](https://github.com/levkev/FluffyOS/pull/236), [Dev57 qualification](https://github.com/levkev/FluffyOS/issues/237)
 
-The exact ISO booted to Fluffy Neon in a QEMU session with Secure Boot firmware and no virtual network interface. Games offered both optional launchers, and an attempted Heroic setup displayed the connection error and restored the install action. The dock opened Calamares with its offline status and enabled the guided installation path.
+The exact ISO booted to Fluffy Neon in a QEMU session with Secure Boot firmware and no virtual network interface. Games offered both optional launchers, and an attempted Heroic setup displayed the connection error and restored the install action. The dock opened Calamares, which completed the guided ext4 installation on a blank 40 GiB virtual disk while offline. A disk-only cold boot reached Fluffy Neon in Plasma Wayland. The installed system reported Secure Boot enabled, all nine dev57 packages, a clean dpkg audit and an empty system Flatpak setup. Games still offered both launcher install actions. Screenshots and the virtual disk attachments are recorded under `verification/exact-image`.
 
 ## Dev56
 
