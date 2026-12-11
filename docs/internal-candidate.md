@@ -47,6 +47,8 @@ A new account on the same post-removal system opened the default wallpaper and v
 
 A follow-up boot showed the fresh account retained a visible taskbar on screen 0. In the original account, the panel still reported screen −1 after the ISO's system-wide `/etc/xdg/kdeglobals` was moved aside and the VM rebooted. Its backup matched the exact bytes assembled from the dev54 theme package and the live image default. A separate boot restored that file and signed the original account in through SDDM while a second account ran the serial audit. The original account still reported screen −1 for the panel. All four user-data checksums matched in both runs. The test results are in `release-review/dev54/verification/breeze-reboot-isolation`.
 
+Selecting the shipped Kubuntu desktop theme in the affected account while preserving its saved layout also failed. Plasma Shell repeatedly exited with SIGSEGV. The captured stack passed through Qt SVG filter rendering and Plasma’s image wallpaper plugin. This is a separate observation from the original Breeze startup, where the panel stayed off-screen. Restoring Breeze and explicitly pointing the saved desktop at the shipped Cascade PNG still left the panel on screen −1 after Secure Boot. The four user-data checksums matched. Screenshots and logs are in `release-review/dev54/verification/breeze-wallpaper`.
+
 ## Dev53
 
 | Item | Evidence |
