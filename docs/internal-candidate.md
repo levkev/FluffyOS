@@ -1,5 +1,13 @@
 # FluffyOS internal review builds
 
+## Dev61 Windows file handling
+
+All 19 checks passed when building the nine dev61 Debian packages from `99f84de`. All packages installed in a disposable Kubuntu 26.04.1 VM with Plasma Wayland and Bottles 67.11. The dependency and package database checks passed.
+
+The native desktop handler opened four portable Windows fixtures with spaces, Unicode, single and double quotes, and leading hyphens in their filenames. Each executable wrote its own marker from inside its new bottle. Bridge saved each portable app and the managed copy matched the source SHA-256. The temporary document exports were gone when the jobs completed.
+
+A separate run canceled the prompt for temporary access to one selected executable. Bridge records, Bottles environments, portal permissions and both the selected and unselected file hashes matched before and after. The fixture's launch marker was absent. The internal packages, checksums, test script and logs are under `release-review/dev61-packages` on D:. [Windows filename pull request](https://github.com/levkev/FluffyOS/pull/250)
+
 ## Dev60 launcher icon packages
 
 The nine dev60 Debian packages were built from `8a4b5a43c9097562c55faad826c49ff998339eea`. All 19 automated checks passed. The packages installed in a disposable Kubuntu 26.04.1 VM with a clean package database. The packaged desktop identity PNG matched the supplied original by SHA-256.
