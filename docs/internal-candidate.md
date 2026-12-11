@@ -12,7 +12,9 @@
 
 All 291 Debian package inputs and the installed package and Snap inventories match dev61. The media audit verified checksums, signed EFI and kernel bytes, all twelve wallpapers, the Bridge binary, the six launcher icons and the ext4 and LUKS2 configuration. The handoff reconciles 2,459 Debian package and licence rows and 1,276 notices. The injected writer failure returned status 73 and removed its temporary files. [Guided installer pull request](https://github.com/levkev/FluffyOS/pull/254)
 
-The exact ISO booted offline in a Secure Boot UEFI guest. Guided erase displayed an ext4 plan and optional encryption. The manual partitioning page opened and returned to guided erase without editing the blank test disk. Selecting **Encrypt system** produced a 300 MiB EFI partition, a 4 GiB ext4 `/boot` and a LUKS2 root partition with ext4 inside it. The encrypted installation is in progress.
+The exact ISO booted offline in a Secure Boot UEFI guest. Guided erase displayed an ext4 plan and optional encryption. The manual partitioning page opened and returned to guided erase without editing the blank test disk. Selecting **Encrypt system** produced a 300 MiB EFI partition, a 4 GiB ext4 `/boot` and a LUKS2 root partition with ext4 inside it. Calamares completed the offline encrypted installation.
+
+With the ISO detached and fresh Secure Boot firmware variables, the installed system rejected an incorrect unlock passphrase and accepted the correct one. Plasma ran under Wayland. The audit found Secure Boot with integrity lockdown, the expected LUKS2 ext4 root, the separate ext4 boot and FAT EFI partitions, and all nine exact project packages. The package database and dependency checks passed. The live installer was absent and system Flatpak listings were empty. The greeter first appeared after switching virtual terminals during the first boot. The repeat cold boot displayed the greeter automatically. Screenshots, the disk inventory and the sanitized audit are in `verification/exact-image` in the internal dev62 handoff.
 
 ## Dev61 image
 
