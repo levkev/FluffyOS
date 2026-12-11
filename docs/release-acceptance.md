@@ -1,6 +1,6 @@
 # Release acceptance evidence
 
-These IDs follow section 31 of the [master specification](FluffyOS_Master_Prompt.txt). **Pass** records verified coverage within the stated environment. **Partial** means a required part or a repeat on the candidate still needs evidence. **Blocked** means the run needs a signed-in library or physical equipment. **Not tested** means a result has yet to be recorded. The [test matrix](test-matrix.md) has the procedures and the development builds used for each check.
+These IDs follow section 31 of the [master specification](FluffyOS_Master_Prompt.txt). **Pass** records verified coverage within the stated environment. **Partial** means a required part or a repeat on the candidate still needs evidence. **Blocked** means the run needs a signed-in library or physical equipment. **Not tested** means a result has yet to be recorded. **Not applicable** means the release does not advertise the capability covered by that criterion. The [test matrix](test-matrix.md) has the procedures and the development builds used for each check.
 
 ## P0 acceptance
 
@@ -36,7 +36,7 @@ These IDs follow section 31 of the [master specification](FluffyOS_Master_Prompt
 | R08 | Partial | Two virtual outputs covered mixed scale, rotation, fullscreen app transitions and display removal. Mixed refresh and physical hotplug remain open. [Display layout results](test-matrix.md), [Physical qualification](https://github.com/levkev/FluffyOS/issues/55) |
 | R09 | Blocked | Supported laptop suspend and resume, hybrid GPU selection and attached displays need a physical laptop. [Physical qualification](https://github.com/levkev/FluffyOS/issues/55) |
 | R10 | Pass | The dev54 overlay covered a held dpkg lock, an unreachable source, a cache too small for a package and interrupted configuration. It finished with clean package and dependency checks. [Package recovery](internal-candidate.md#dev54-package-recovery-and-removal) |
-| R11 | Not tested | The current guided ext4 deployment has no advertised snapshot profile. Read-only file recovery has separate evidence. [Recovery scope](recovery.md) |
+| R11 | Not applicable | R11 applies to advertised snapshot profiles. The guided ext4 candidate uses file backups and retained kernels for recovery. A future snapshot profile requires separate qualification. [Recovery scope](recovery.md), [Snapshot recovery qualification](https://github.com/levkev/FluffyOS/issues/265) |
 | R12 | Blocked | Matched virtual profiles measured desktop CPU and PSS. Native GPU activity, matched frame-time and power comparisons need physical test equipment. [Virtual workload evidence](internal-candidate.md#virtual-desktop-performance), [Native performance qualification](https://github.com/levkev/FluffyOS/issues/84) |
 | R13 | Partial | The matrix covers dark, light and high-contrast settings, fractional scaling and English and German on selected screens. It does not show every combination across the installer, Hub, Bridge and settings. [Compact, translated and high-contrast checks](test-matrix.md) |
 | R14 | Pass | The dev62 media audit verified the sanitized filesystem, signed EFI and kernel files, inventories and bundled assets. Native system Flatpak listings returned no remotes or apps on the disk-only installed candidate. [Dev62 image](internal-candidate.md#dev62-image) |
