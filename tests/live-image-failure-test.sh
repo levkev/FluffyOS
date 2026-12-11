@@ -21,6 +21,11 @@ if ! grep -Fxq 'installEFIFallback: false' "$1/etc/calamares/modules/bootloader.
     printf 'The live installer would overwrite the signed EFI fallback\n' >&2
     exit 1
 fi
+partitions=$1/etc/calamares/modules/partition.conf
+grep -Fxq 'defaultFileSystemType: "ext4"' "$partitions"
+grep -Fxq 'availableFileSystemTypes: ["ext4"]' "$partitions"
+grep -Fxq 'enableLuksAutomatedPartitioning: true' "$partitions"
+grep -Fxq 'luksGeneration: luks2' "$partitions"
 chroot "$1" /usr/bin/env PATH=/usr/sbin:/usr/bin:/sbin:/bin:/usr/games \
     /bin/sh -ec 'test -x "$(command -v steam)"'
 test -f "$1/usr/share/applications/steam.desktop"

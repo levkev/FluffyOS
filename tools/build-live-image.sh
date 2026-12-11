@@ -194,6 +194,14 @@ build_image() {
     # Ubuntu grub-install writes a signed shim fallback. Calamares would replace it with GRUB.
     printf '\ninstallEFIFallback: false\n' >> "$path"
 
+    path=$root/etc/calamares/modules/partition.conf
+    [[ -f $path && ! -L $path ]] || die "Missing Calamares partition configuration in the base image"
+    grep -Fxq 'defaultFileSystemType: "ext4"' "$path" &&
+        [[ $(grep -c '^availableFileSystemTypes:' "$path") == 1 ]] &&
+        grep -Fxq 'availableFileSystemTypes: ["ext4","btrfs","xfs"]' "$path" ||
+        die "Unexpected Calamares guided filesystem choices in the base image"
+    sed -i 's/^availableFileSystemTypes: .*/availableFileSystemTypes: ["ext4"]/' "$path"
+
     path=$root/etc/calamares/modules/packages.conf
     grep -Fxq '      - libcalamaresui3.3' "$path" ||
         die "Unexpected Calamares removal list in the base image"

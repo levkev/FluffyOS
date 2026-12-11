@@ -1,5 +1,25 @@
 # FluffyOS internal review builds
 
+## Dev62 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev62-amd64.iso` |
+| SHA-256 | `e2ba1af41ebb14b8f7327033a8835225d7bc4a300077d54b92be4ff024099906` |
+| Image source | `55abb36ca3ac262d6172b485a83df616f5d4f396` |
+| Package source | `99f84de2b5876ff2236bbdb323ab7f750b7a2b78` |
+| Availability | Internal. The ISO, exact sources, checksums and inventories are staged under `release-review/dev62` on D:. |
+
+All 291 Debian package inputs and the installed package and Snap inventories match dev61. The media audit verified checksums, signed EFI and kernel bytes, all twelve wallpapers, the Bridge binary, the six launcher icons and the ext4 and LUKS2 configuration. The handoff reconciles 2,459 Debian package and licence rows and 1,276 notices. The injected writer failure returned status 73 and removed its temporary files. [Guided installer pull request](https://github.com/levkev/FluffyOS/pull/254)
+
+The exact ISO booted offline in a Secure Boot UEFI guest. Guided erase displayed an ext4 plan and optional encryption. The manual partitioning page opened and returned to guided erase without editing the blank test disk. Selecting **Encrypt system** produced a 300 MiB EFI partition, a 4 GiB ext4 `/boot` and a LUKS2 root partition with ext4 inside it. Calamares completed the offline encrypted installation.
+
+With the ISO detached and fresh Secure Boot firmware variables, the installed system rejected an incorrect unlock passphrase and accepted the correct one. Plasma ran under Wayland. The audit found Secure Boot with integrity lockdown, the expected LUKS2 ext4 root, the separate ext4 boot and FAT EFI partitions, and all nine exact project packages. The package database and dependency checks passed. The live installer was absent and system Flatpak listings were empty. The greeter first appeared after switching virtual terminals during the first boot. The repeat cold boot displayed the greeter automatically. Screenshots, the disk inventory and the sanitized audit are in `verification/exact-image` in the internal dev62 handoff.
+
+### Dev62 unencrypted guided installation
+
+The exact dev62 ISO completed an offline guided erase with a FAT32 EFI partition and an unencrypted ext4 root. The installed disk booted with the ISO detached and fresh Secure Boot firmware variables. Switching virtual terminals brought up the first greeter. The repeat disk-only cold boot displayed the greeter automatically. The installed system reached Fluffy Neon under Plasma Wayland. The audit confirmed Secure Boot with integrity lockdown, direct ext4 on the root partition, the expected nine packages, matching Bridge and launcher assets, clean dpkg and APT state, and empty system Flatpak listings. The VM had only loopback networking. Screenshots, the disk inventory and the sanitized audit are in `verification/plain-install` in the internal dev62 handoff.
+
 ## Dev61 image
 
 | Item | Evidence |
