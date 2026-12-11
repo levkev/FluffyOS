@@ -17,6 +17,12 @@ In the exact ISO's offline Plasma Wayland session at 800 × 600 and 125% scaling
 
 The installation cold-booted to the branded greeter and Plasma Wayland in QEMU TCG from the installed disk, with the ISO detached and fresh Microsoft-enrolled firmware variables. Secure Boot was enabled and kernel lockdown was in integrity mode. All nine FluffyOS packages passed the installed package audit. The four Calamares packages and the live chooser were removed, and the installed dock and Folder View used their installed defaults. The stock desktop composition and all seven Hub routes passed on Wayland. The dependency audit was rerun with the required administrator permission and passed.
 
+### Dev54 encrypted installation and recovery
+
+The exact ISO completed guided encryption offline in QEMU at 800 × 600 and 125% scaling. Calamares planned a 300 MiB FAT32 EFI partition, a separate 4 GiB ext4 boot partition and an encrypted root. With the ISO detached, the 800 × 600 Plymouth prompt rejected an incorrect passphrase and showed the retry message, password field and keyboard layout together. The correct passphrase reached the branded greeter. The installed system reported Secure Boot and integrity lockdown, recreated the FluffyOS EFI entry and verified its signed shim fallback. The audit confirmed a LUKS2-backed ext4 root, all nine FluffyOS packages and a clean package database. [Encrypted qualification](https://github.com/levkev/FluffyOS/issues/212)
+
+In a separate offline Secure Boot session, the exact dev54 ISO booted through Safe Graphics with `nomodeset`. QEMU exposed the installed disk read-only. The recovery test opened its LUKS2 mapping read-only and mounted ext4 with journal replay disabled. A file copied to a separate disk matched the original byte for byte and kept the same SHA-256 after remounting the backup. The source QCOW2 hash was identical before and after recovery, and both virtual disks passed their integrity checks. The install, unlock and recovery evidence is staged under `release-review/dev54/verification/luks` on D:. [Safe Graphics recovery](https://github.com/levkev/FluffyOS/issues/212)
+
 ## Dev53
 
 | Item | Evidence |
