@@ -48,7 +48,7 @@ sudo dpkg --audit
 sudo apt-get check
 ```
 
-On an unmodified dev54 installation, this retires the FluffyOS sign-in and lock-screen overrides. The ISO installs Plymouth boot themes separately. To restore the Kubuntu boot splash as well, select its graphical and text themes and rebuild the installed boot images. Check the current selections first if you have customized Plymouth.
+On stock dev54 and dev55 installations, this retires the FluffyOS sign-in and lock-screen overrides. Dev55 also removes the image-owned KDE defaults when their contents still match the packaged record. The ISO installs Plymouth boot themes separately. To restore the Kubuntu boot splash as well, select its graphical and text themes and rebuild the installed boot images. Check the current selections first if you have customized Plymouth.
 
 ```sh
 update-alternatives --query default.plymouth
