@@ -16,6 +16,8 @@ The exact dev61 ISO reached the Fluffy Neon desktop in an offline Plasma Wayland
 
 The installed audit confirmed Secure Boot, integrity lockdown, an ext4 root, nine dev61 packages, empty Flatpak listings, removal of the live installer packages and a clean package database. The installed Bridge binary and all six icons matched the verified inputs. The dock opened the Hub, KRunner showed the new icon in its application and window results, and Konsole displayed the supplied ANSI art.
 
+The same installed system applied three custom accents and solid cards from **Personalise**. The Navigation and desktop cards updated during the session. **Undo last apply** restored the stock accents and tinted cards. After reapplying, the saved settings had the same SHA-256 before sign-out and in a new Wayland session, and the Hub and desktop cards displayed the reapplied appearance. The audit and screenshots are under `verification/appearance`. [Appearance qualification](https://github.com/levkev/FluffyOS/issues/255)
+
 In the same disconnected live session, a temporary entry for the installed KMines executable referenced an unavailable icon. Fluffy Hub displayed a generic icon, identified the entry as a desktop application, and opened KMines from **Play**. After removing the test entry and refreshing, the same search returned no matching games. The Steam library remained unavailable throughout. Screenshots and the captured Calamares configuration are under `verification/exact-image`.
 
 ## Dev61 Windows file handling
