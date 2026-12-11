@@ -76,4 +76,4 @@ else
 fi
 ```
 
-Sign out of the console with `exit` and press **Ctrl+Alt+F1** to return to the greeter. Sign in normally and check the taskbar, application launcher and Dolphin. The reset restored those controls in the dev54 VM, but the taskbar disappeared again after reboot. A new local account on the same installation loaded the standard desktop on its first sign-in. [Breeze layout recovery](internal-candidate.md#dev54-breeze-layout-recovery)
+Sign out of the console with `exit` and press **Ctrl+Alt+F1** to return to the greeter. Sign in normally and check the taskbar, application launcher and Dolphin. The reset restored those controls in the dev54 VM, but the taskbar disappeared again after reboot. A new local account on the same installation loaded the standard desktop on its first sign-in and again after reboot. [Breeze layout recovery](internal-candidate.md#dev54-breeze-layout-recovery)
