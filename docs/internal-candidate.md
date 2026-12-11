@@ -16,6 +16,12 @@ The exact ISO booted offline in a Secure Boot UEFI guest. Guided erase displayed
 
 With the ISO detached and fresh Secure Boot firmware variables, the installed system rejected an incorrect unlock passphrase and accepted the correct one. Plasma ran under Wayland. The audit found Secure Boot with integrity lockdown, the expected LUKS2 ext4 root, the separate ext4 boot and FAT EFI partitions, and all nine exact project packages. The package database and dependency checks passed. The live installer was absent and system Flatpak listings were empty. The greeter first appeared after switching virtual terminals during the first boot. The repeat cold boot displayed the greeter automatically. Screenshots, the disk inventory and the sanitized audit are in `verification/exact-image` in the internal dev62 handoff.
 
+### Dev62 Bottles runner recovery
+
+A networked overlay of the encrypted dev62 installation ran Bottles 67.11. The first Bridge setup reported a failure after downloading dependencies. **Resume interrupted setup** opened the portable fixture in the existing Soda 11.0-10 environment and registered its launcher. The cause of the first setup failure is tracked separately. [First-setup diagnostics](https://github.com/levkev/FluffyOS/issues/258)
+
+With the Soda environment ready, the test disconnected the guest during the separate Caffe 10.0 runner download. Bottles recorded the download failure and offered retry. The retry installed Caffe after connectivity returned. Three inventories taken before the interruption, after the failure and after the retry matched byte for byte. Each inventory included the existing bottle, the managed Windows application and Bridge record, the original executable and the desktop entry. KRunner then reopened the original app through its saved Soda environment. The screenshots, runner log and checksummed inventories are in `verification/bottles-a08` in the internal dev62 handoff. [Runtime recovery qualification](https://github.com/levkev/FluffyOS/issues/257)
+
 ## Dev61 image
 
 | Item | Evidence |
