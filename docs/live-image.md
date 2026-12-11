@@ -57,6 +57,6 @@ Expect `org.fluffyos.neon` from the configuration check. Verify the wallpaper, p
 
 Run `sh tools/smoke-desktop-widgets.sh --live-shortcuts` on the default live layout at 1920 × 1080 to check the installer pin and the three supplied shortcuts. Shrink to 800 × 600 at 125% scale and verify that the dock still opens the installer and the desktop cards can scroll to **Desktop help**.
 
-Record Secure Boot, physical hardware, installation and recovery results independently in the [acceptance checks](test-matrix.md).
+For guided **Erase disk**, the image builder configures ext4 with optional LUKS2. Verify both choices on disposable disks. Record Secure Boot, physical hardware, installation and recovery results independently in the [acceptance checks](test-matrix.md).
 
 Run `sudo bash tools/collect-image-inventory.sh "$output" /path/to/new-inventory` in the build VM to collect the exact ISO's package and Snap inventories. `licenses.tsv` maps each Debian package to its copyright notice by SHA-256 and lists the license expressions declared in DEP-5 notices. `license-notices.tar.gz` contains the original notice bytes under `copyright/<sha256>` and the image's shared license texts under `common-licenses/`. Use the full notice to review free-form entries and the terms that apply to particular files. Snap licensing is reviewed separately. [Debian copyright format](https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/)
