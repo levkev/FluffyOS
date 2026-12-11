@@ -16,6 +16,10 @@ The exact ISO booted offline in a Secure Boot UEFI guest. Guided erase displayed
 
 With the ISO detached and fresh Secure Boot firmware variables, the installed system rejected an incorrect unlock passphrase and accepted the correct one. Plasma ran under Wayland. The audit found Secure Boot with integrity lockdown, the expected LUKS2 ext4 root, the separate ext4 boot and FAT EFI partitions, and all nine exact project packages. The package database and dependency checks passed. The live installer was absent and system Flatpak listings were empty. The greeter first appeared after switching virtual terminals during the first boot. The repeat cold boot displayed the greeter automatically. Screenshots, the disk inventory and the sanitized audit are in `verification/exact-image` in the internal dev62 handoff.
 
+### Dev62 unencrypted guided installation
+
+The exact dev62 ISO completed an offline guided erase with a FAT32 EFI partition and an unencrypted ext4 root. The installed disk booted with the ISO detached and fresh Secure Boot firmware variables. Switching virtual terminals brought up the first greeter. The repeat disk-only cold boot displayed the greeter automatically. The installed system reached Fluffy Neon under Plasma Wayland. The audit confirmed Secure Boot with integrity lockdown, direct ext4 on the root partition, the expected nine packages, matching Bridge and launcher assets, clean dpkg and APT state, and empty system Flatpak listings. The VM had only loopback networking. Screenshots, the disk inventory and the sanitized audit are in `verification/plain-install` in the internal dev62 handoff.
+
 ## Dev61 image
 
 | Item | Evidence |
