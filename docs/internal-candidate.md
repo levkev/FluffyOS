@@ -74,6 +74,14 @@ Fluffy Neon added 0.98 percentage points of one vCPU at the median. Both install
 
 The opaque cards were visible in the reduced-motion profile. During the KMines run, each policy check showed one tracked game and an effective GameMode request owned by FluffyOS. The card displayed paused readings with the game open and resumed live CPU and RAM readings when the game closed. After sampling, three Wayland `fluffy-hub --smoke-test` runs rendered and exited in 0.398, 0.264 and 0.316 seconds. The runs emitted EGL DRI2 warnings in this guest. The timings cover process launch through smoke-test exit after the first rendered frame. Native startup responsiveness, GPU and power readings, and repeated game frame timings remain open. [Dev50 measurements](https://github.com/levkev/FluffyOS/issues/178), [native qualification](https://github.com/levkev/FluffyOS/issues/84)
 
+## Software Properties fix for the next image
+
+The image recipe stages the matching Qt, Python and common packages rebuilt from signed Ubuntu source `0.120.1` as `0.120.1+fluffyos1`. The Qt form suppresses signals while displaying the saved APT update policy. An explicit action on a radio button still saves the selected policy. The Qt regression tests failed against the unmodified Ubuntu source and passed against the rebuilt packages installed on an offline dev50 overlay. The source build completed with its upstream test suite enabled. [APT policy preservation](https://github.com/levkev/FluffyOS/issues/185)
+
+A standard Wayland account opened Additional Drivers from the Hub. Cancelling and authorizing an open-and-close both preserved the default APT configuration files byte-for-byte. An administrator then selected **Weekly** and **Only notify about available updates** in the native Updates tab. The new APT policy took effect, and reopening Additional Drivers and viewing the Updates tab preserved the custom files and effective values. The upstream Qt driver thread emitted a cleanup diagnostic when closing the window. The tool closed and the package audits passed.
+
+The image writer failure test used all 290 inputs. It installed the packages offline, verified the patched Qt package inside the image filesystem and confirmed that a failed ISO write cleaned up its output. The next ISO still needs a normal build and boot verification.
+
 ## Dev49
 
 | Item | Value |

@@ -7,12 +7,16 @@ if [[ $# != 3 || $EUID != 0 ]]; then
 fi
 
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
+expected_software_properties=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["software-properties"])' \
+    "$repo/config/base-manifest.json")
+export expected_software_properties
 work=$(mktemp -d -- "$(realpath -e -- "$3")/fluffy-image-failure.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 mkdir -- "$work/bin" "$work/output"
 # The writer test only needs a file to reach the ISO-writing step.
 cat > "$work/bin/mksquashfs" <<'EOF'
 #!/usr/bin/env bash
+set -euo pipefail
 if ! grep -Fxq 'installEFIFallback: false' "$1/etc/calamares/modules/bootloader.conf"; then
     printf 'The live installer would overwrite the signed EFI fallback\n' >&2
     exit 1
@@ -23,6 +27,7 @@ test -f "$1/usr/share/applications/steam.desktop"
 test -e "$1/usr/lib/i386-linux-gnu/libvulkan.so.1"
 test -e "$1/usr/lib/i386-linux-gnu/libEGL_mesa.so.0"
 grep -Fxq i386 "$1/var/lib/dpkg/arch"
+[[ $(chroot "$1" dpkg-query -W -f '${Version}' software-properties-qt) == "$expected_software_properties" ]]
 printf 'Squashfs placeholder for the writer failure test\n' > "$2"
 EOF
 cat > "$work/bin/xorriso" <<'EOF'

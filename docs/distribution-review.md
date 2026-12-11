@@ -17,6 +17,8 @@ The pinned Kubuntu ISO supplies the amd64 system, upstream package notices, Linu
 
 Calamares and the Kubuntu installer prompt are rebuilt from pinned Ubuntu source descriptors and separate patches. Retain complete corresponding source, notices and build instructions for the versions distributed. The build helpers verify the source descriptor hashes. [Calamares helper](../tools/build-live-installer.sh), [chooser helper](../tools/build-live-chooser.sh)
 
+The Software Properties build uses a pinned Ubuntu source descriptor and a local Qt patch. Retain the verified Ubuntu source archive, package notices and FluffyOS patch with any image containing the rebuilt packages. [Software Properties helper](../tools/build-image-software-properties.sh)
+
 Canonical’s policy lists Ubuntu and Kubuntu as trademarks and describes how modified images may be distributed. Review the policy against the exact planned image, including remaining Kubuntu identifiers, and establish the approved distribution route before publication. Individual package licenses also apply. [Canonical intellectual property policy](https://canonical.com/legal/intellectual-property-policy)
 
 Record notices and source availability for all binaries in the final media manifest. The base image includes Snap payloads, which need their own inventory and review. Steam, Heroic, Bottles and proprietary game payloads use their respective installation channels. Compare the image and its package inventory with those requirements before sharing it.

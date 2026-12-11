@@ -13,7 +13,7 @@ die() {
 
 build_image() {
     local repo base packages output iso squash root audit identity name version arch key input
-    local expected actual file package_version="" installer_version chooser_version workspace_version path hash
+    local expected actual file package_version="" installer_version chooser_version workspace_version software_properties_version path hash
     local -a debs=() install_paths=()
     local -A wanted=() seen=() locked_hash=()
     repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -60,6 +60,11 @@ build_image() {
     while IFS= read -r name; do
         wanted[$name]=$workspace_version
     done < "$repo/config/live/plasma-workspace-runtime.txt"
+    software_properties_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["software-properties"])' \
+        "$repo/config/base-manifest.json")
+    while IFS= read -r name; do
+        wanted[$name]=$software_properties_version
+    done < "$repo/config/live/software-properties-runtime.txt"
     shopt -s nullglob
     debs=("$packages"/*.deb)
     [[ ${#debs[@]} == "${#wanted[@]}" ]] || die "Expected exactly ${#wanted[@]} .deb inputs"
