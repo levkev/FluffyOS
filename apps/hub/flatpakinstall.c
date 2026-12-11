@@ -43,11 +43,8 @@ int main(int argc, char **argv)
         return report_error(error);
     }
     g_autoptr(PolkitSubject) subject = polkit_system_bus_name_new(g_dbus_connection_get_unique_name(bus));
-    g_autoptr(PolkitDetails) details = polkit_details_new();
-    polkit_details_insert(details, "origin", remote);
-    polkit_details_insert(details, "ref", ref);
     g_autoptr(PolkitAuthorizationResult) result = polkit_authority_check_authorization_sync(
-        authority, subject, "org.freedesktop.Flatpak.app-install", details,
+        authority, subject, "org.freedesktop.Flatpak.app-install", NULL,
         POLKIT_CHECK_AUTHORIZATION_FLAGS_ALLOW_USER_INTERACTION, NULL, &error);
     if (!result) {
         return report_error(error);
