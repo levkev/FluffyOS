@@ -43,6 +43,14 @@ The packaged service passed the six On, Auto and Off states with and without a g
 
 The backing disk's SHA-256 was unchanged. The 16 service observations, package versions and desktop screenshots are in the internal dev52 evidence on D:. The signed-in Steam game and mod checks remain open. [Gaming policy qualification](https://github.com/levkev/FluffyOS/issues/198), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
 
+### Live desktop composition
+
+The exact dev52 ISO ran offline in Plasma Wayland on a single VirtIO output. At 3440 × 1440 and 1920 × 1080 at 100%, the new Fluffy Neon wallpaper framed a separate right-facing V01 wolf-and-star mark, left navigation, centered dock, upper-right status tray and right-hand System, Game Library and Assistant cards. This follows the composition on the screen in V02. The supplied wallpaper depicts the wolf and city. The widgets display live measurements, installed games and the live session account. GPU telemetry was unavailable and indicated as such.
+
+The default theme, dock pins, widget bounds and side placement passed at both large sizes. Fluffy Hub opened from the ultrawide dock. At widescreen size, KMines launched from its Game Library button and the System card showed one tracked game and paused CPU and RAM readings. All seven Hub routes rendered on Wayland and the unsupported route was rejected.
+
+At 800 × 600 and 125% scale, the resized layout passed the widget bounds check. After explicitly resetting the theme layout at that size, the compact check passed and the standalone identity made room for the two scrollable widgets. Scrolling the cards exposed **Desktop help**, which opened the offline guide. Part of the live desktop shortcut labels sat behind the widgets. Selecting the installer shortcut and pressing Enter still reached Calamares Welcome. This VM had no installation target. The screenshots and logs are in the internal handoff. [Composition qualification](https://github.com/levkev/FluffyOS/issues/137), [compact shortcut overlap](https://github.com/levkev/FluffyOS/issues/201)
+
 ## Dev50
 
 | Item | Value |
