@@ -1,5 +1,21 @@
 # FluffyOS internal review builds
 
+## Dev57
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev57-amd64.iso` |
+| SHA-256 | `1f3c4c0191f6a8e5d378f713f7ea10fddd942ee36788a4d20c621a3f887f6778` |
+| Image source | `9d256b39e5b541fed20e6a087507a45d0a929986` |
+| FluffyOS desktop packages | `0.1.0~dev57` |
+| Availability | Internal. The ISO, exact source, package outputs and verification are under `release-review/dev57` on D:. |
+
+The build retained 281 Debian inputs from dev56. The nine FluffyOS packages are the only installed version changes. The media audit checked the signed EFI and kernel files against the pinned Kubuntu base, all twelve wallpapers pixel for pixel, and the exact Hub executable. The mounted image contained no system Flatpak remotes or apps. The inventory matched 2,458 Debian package and licence records, included 1,276 distinct copyright notices, and matched the dev56 Snap inventory.
+
+All 18 automated tests passed. A separate Kubuntu Plasma guest exercised authorization, cancellation, retry and installation of both launchers from one system Flathub source. Heroic and Bottles opened from Games. Bottles completed its runner setup, and the packaged Fluffy Bridge ran a portable Windows fixture and relaunched it in the saved environment. [Launcher setup](https://github.com/levkev/FluffyOS/pull/236), [Dev57 qualification](https://github.com/levkev/FluffyOS/issues/237)
+
+The exact ISO booted to Fluffy Neon in a QEMU session with Secure Boot firmware and no virtual network interface. Games offered both optional launchers, and an attempted Heroic setup displayed the connection error and restored the install action. The dock opened Calamares with its offline status and enabled the guided installation path.
+
 ## Dev56
 
 | Item | Evidence |
