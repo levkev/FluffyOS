@@ -364,7 +364,7 @@ Kirigami.ApplicationWindow {
                 Controls.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
-                    text: qsTr("Install Heroic and Bottles from Flathub for everyone on this system. Internet access is required.")
+                    text: qsTr("Install Heroic and Bottles system-wide from Flathub. Setup requires internet access and may ask for an administrator password.")
                 }
                 Controls.Button {
                     text: qsTr("Refresh launcher status")

@@ -671,8 +671,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Installation abgebrochen. Unter «Spiele» kannst du es erneut versuchen.</translation>
         </message>
         <message>
-            <source>Setup did not finish. Check the connection and retry.</source>
-            <translation>Einrichtung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.</translation>
+            <source>Setup did not finish. Review the details and try again.</source>
+            <translation>Die Einrichtung konnte nicht abgeschlossen werden. Prüfe die Details und versuche es erneut.</translation>
         </message>
         <message>
             <source>The application is already installed.</source>
@@ -1152,8 +1152,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>%1 installieren</translation>
         </message>
         <message>
-            <source>Install Heroic and Bottles from Flathub for everyone on this system. Internet access is required.</source>
-            <translation>Installiere Heroic und Bottles aus Flathub für alle Benutzer dieses Systems. Internetzugang ist erforderlich.</translation>
+            <source>Install Heroic and Bottles system-wide from Flathub. Setup requires internet access and may ask for an administrator password.</source>
+            <translation>Installiere Heroic und Bottles systemweit aus Flathub. Die Einrichtung benötigt Internetzugang und fragt möglicherweise nach einem Administratorkennwort.</translation>
         </message>
         <message>
             <source>Cancel installation</source>

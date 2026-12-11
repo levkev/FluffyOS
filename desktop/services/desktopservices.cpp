@@ -235,7 +235,7 @@ void DesktopServices::completeInstallStep(InstallStep step, bool success)
     }
     if (!success) {
         m_installDetails = diagnostics.isEmpty() ? process->errorString() : diagnostics;
-        finishLauncherInstall(tr("Setup did not finish. Check the connection and retry."));
+        finishLauncherInstall(tr("Setup did not finish. Review the details and try again."));
         return;
     }
 

@@ -68,6 +68,10 @@ remote-add)
         printf '%s\n' 'Connection unavailable' >&2
         exit 1
     fi
+    if [ "$FLUFFY_TEST_MODE" = unauthorized ]; then
+        printf '%s\n' 'Flatpak system operation ConfigureRemote not allowed for user' >&2
+        exit 1
+    fi
     ;;
 remotes)
     url=https://dl.flathub.org/repo/
@@ -94,6 +98,17 @@ esac
         services.installLauncher("heroic");
         QTRY_VERIFY(!services.installingLauncher());
         QCOMPARE(services.launcherInstallDetails(), QStringLiteral("Connection unavailable"));
+        QVERIFY(!services.flatpakLauncherInstalled("heroic"));
+
+        const QString failedStatus = services.launcherInstallStatus();
+        QCOMPARE(failedStatus, QStringLiteral("Setup did not finish. Review the details and try again."));
+
+        qputenv("FLUFFY_TEST_MODE", "unauthorized");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QCOMPARE(services.launcherInstallStatus(), failedStatus);
+        QCOMPARE(services.launcherInstallDetails(),
+                 QStringLiteral("Flatpak system operation ConfigureRemote not allowed for user"));
         QVERIFY(!services.flatpakLauncherInstalled("heroic"));
 
         qputenv("FLUFFY_TEST_MODE", "other-remote");
