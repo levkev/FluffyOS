@@ -18,7 +18,7 @@ Fluffy Hub previewed and applied Forest Green with its second wallpaper. Restore
 
 A separate Secure Boot live session unlocked the installed LUKS2 root and mounted ext4 read-only with journal replay disabled. It copied the verification file to a separate disposable disk. The file bytes and SHA-256 matched, and both filesystems unmounted before the encrypted mapping closed. The source disk image had the same SHA-256 before and after recovery. The first QEMU TCG live attempt displayed a fatal interrupt before the chooser. The retry reached the chooser with serial diagnostics enabled, and the first failure remains open for investigation. [VM live boot follow-up](https://github.com/levkev/FluffyOS/issues/157)
 
-Dev48 is for internal review. Physical hardware, native performance and the signed-in Steam Proton workflow remain open. [Physical displays](https://github.com/levkev/FluffyOS/issues/55), [Performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
+Dev48 is for internal review. The [engineering handoff](dev48-handoff.md) indexes the staged artifacts, runtime screenshots and remaining checks. Physical hardware, native performance and the signed-in Steam Proton workflow remain open. [Physical displays](https://github.com/levkev/FluffyOS/issues/55), [Performance qualification](https://github.com/levkev/FluffyOS/issues/84), [Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
 
 ## Dev47
 
