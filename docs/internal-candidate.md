@@ -1,5 +1,19 @@
 # FluffyOS internal review builds
 
+## Dev59
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev59-amd64.iso` |
+| SHA-256 | `a322cbea3bb7bbfaeea7a4bf8624b38d62446d1904c970988cfc42ff93ec667a` |
+| Image source | `347a1cc71f6e22431221d78e74705bc9d90557f7` |
+| FluffyOS package source | `50b497c26291797952d70d53c21444f931409d4d` |
+| Availability | Internal. Image, exact sources, packages and verification are staged under `release-review/dev59` on D:. |
+
+The image uses the qualified dev59 FluffyOS packages, the pinned Ubuntu `libflatpak0` 1.16.6-1 runtime, and 281 package inputs retained from dev57. The media audit verified the checksum records, signed EFI and kernel bytes, GRUB transform, compact installer, all twelve wallpapers pixel for pixel, and the exact Hub and launcher helper. The handoff matches 2,459 Debian package and licence records to the image manifest and includes 1,276 distinct copyright notices. Snap inventories match dev57. [Pull request](https://github.com/levkev/FluffyOS/pull/244), [Image qualification](https://github.com/levkev/FluffyOS/issues/243)
+
+The exact ISO booted with Secure Boot enabled and no virtual network interface. The live chooser opened Fluffy Neon in Plasma Wayland. Both native system Flatpak listing commands completed and returned no remotes, apps or runtimes. Games offered the optional Heroic and Bottles installations. An offline Heroic attempt showed the source connection error and restored the install action.
+
 ## Dev57
 
 | Item | Evidence |
@@ -26,7 +40,7 @@ The dev58 packages clarify that system-wide launcher setup may require an admini
 
 The dev59 Hub asks PolicyKit for administrator approval before starting the system Flatpak transaction. The clean Kubuntu build produced nine FluffyOS packages and passed all 18 tests. A Secure Boot overlay of the installed dev57 image verified the package hashes from read-only media and passed the APT and dpkg checks after installation. The additional `libflatpak0` runtime comes from Ubuntu (`1.16.6-1`), with package SHA-256 `1a1de26c94ac217a74c2f514d4027477970f083981254d70e29ee7e00b57da26`. Include this dependency in the next internal ISO.
 
-With Flathub configured, a standard Plasma user selected **Install Heroic** and received KDE's administrator prompt while the Flatpak staging directory was still empty. Canceling left zero bytes staged, kept the system Flatpak configuration and dpkg database byte-identical, and restored the install action. Administrator approval changed the Hub status to **Installing from Flathub** and started staging runtime data. Flatpak requested approval again during the slow virtual-machine deployment. After approval, Heroic stable and its Freedesktop 26.08 runtime installed system-wide, and **Open Heroic** launched the app from Games as the standard user. The packages and evidence are in `release-review/dev59-packages` on D:. The internal ISO remains dev57. [Pull request](https://github.com/levkev/FluffyOS/pull/242), [Issue #241](https://github.com/levkev/FluffyOS/issues/241)
+With Flathub configured, a standard Plasma user selected **Install Heroic** and received KDE's administrator prompt while the Flatpak staging directory was still empty. Canceling left zero bytes staged, kept the system Flatpak configuration and dpkg database byte-identical, and restored the install action. Administrator approval changed the Hub status to **Installing from Flathub** and started staging runtime data. Flatpak requested approval again during the slow virtual-machine deployment. After approval, Heroic stable and its Freedesktop 26.08 runtime installed system-wide, and **Open Heroic** launched the app from Games as the standard user. The packages and evidence are in `release-review/dev59-packages` on D:. [Pull request](https://github.com/levkev/FluffyOS/pull/242), [Issue #241](https://github.com/levkev/FluffyOS/issues/241)
 
 ## Dev56
 
