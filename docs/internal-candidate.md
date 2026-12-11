@@ -37,6 +37,12 @@ The disk-only cold boot used fresh Microsoft-enrolled Secure Boot variables. Ply
 
 In a separate offline QEMU run, the same dev56 ISO booted through the standard entry with Secure Boot, VirtIO graphics and the encrypted installation attached read-only. The desktop Assistant opened the offline recovery article. The live console mounted the LUKS2 root read-only with ext4 journal replay disabled, copied the test document to a separate blank virtual disk and verified the copy after remounting the backup read-only. The source disk and test-document hashes matched the values recorded during the installed audit. The recovery logs and screenshots are under `verification/encrypted-install/read-only-recovery`.
 
+### Dev56 upgrade with a customized desktop
+
+A disposable overlay of the exact dev55 installation started with all nine FluffyOS packages installed. In Plasma Wayland the test set a local Forest Green PNG with a 76% horizontal and 38% vertical focal point, added a bottom-left panel with Show Desktop, favorited KMahjongg and set Gaming Mode to Off.
+
+The offline upgrade verified the SHA-256 of all twelve dev56 Plasma Workspace packages. The APT simulation targeted those twelve packages without removals, and the installed versions and package checks passed. On a disk-only Secure Boot cold boot, the wallpaper and its crop, the native panel and widget IDs, the favorite and the Gaming Mode setting matched the baseline. Dolphin opened the saved document and wallpaper folder, and the custom Show Desktop control hid its window. The document, wallpaper, gaming settings and dev55 backing disk retained their SHA-256 values. The nine FluffyOS package versions and the image-owned KDE defaults remained in place. The internal handoff records the inputs, snapshots and screenshots under `verification/customized-upgrade`. [Upgrade qualification](https://github.com/levkev/FluffyOS/issues/231)
+
 ## Dev55
 
 | Item | Evidence |
