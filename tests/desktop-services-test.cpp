@@ -47,6 +47,88 @@ private slots:
         QCOMPARE(log.readAll(), expected);
     }
 
+    void installsKnownLaunchersInSystemScopeAndCanRetry()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        qputenv("PATH", directory.path().toUtf8());
+        qputenv("FLUFFY_TEST_LOG", directory.filePath("commands").toUtf8());
+        qputenv("FLUFFY_TEST_APPS", directory.filePath("apps").toUtf8());
+
+        QFile flatpak(directory.filePath("flatpak"));
+        QVERIFY(flatpak.open(QIODevice::WriteOnly));
+        QVERIFY(flatpak.write(R"(#!/bin/sh
+printf '%s\n' "$*" >> "$FLUFFY_TEST_LOG"
+case "$1" in
+list)
+    [ ! -f "$FLUFFY_TEST_APPS" ] || /bin/cat "$FLUFFY_TEST_APPS"
+    ;;
+remote-add)
+    if [ "$FLUFFY_TEST_MODE" = offline ]; then
+        printf '%s\n' 'Connection unavailable' >&2
+        exit 1
+    fi
+    ;;
+remotes)
+    url=https://dl.flathub.org/repo/
+    [ "$FLUFFY_TEST_MODE" != other-remote ] || url=https://example.invalid/repo/
+    printf 'flathub\t%s\n' "$url"
+    ;;
+install)
+    if [ "$FLUFFY_TEST_MODE" = wait ]; then
+        exec /bin/sleep 30
+    fi
+    printf '%s\n' "$5" | /usr/bin/cut -d / -f 1 >> "$FLUFFY_TEST_APPS"
+    ;;
+*) exit 2 ;;
+esac
+)") > 0);
+        QVERIFY(flatpak.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        flatpak.close();
+
+        DesktopServices services;
+        services.installLauncher("unknown");
+        QVERIFY(!services.installingLauncher());
+
+        qputenv("FLUFFY_TEST_MODE", "offline");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QCOMPARE(services.launcherInstallDetails(), QStringLiteral("Connection unavailable"));
+        QVERIFY(!services.flatpakLauncherInstalled("heroic"));
+
+        qputenv("FLUFFY_TEST_MODE", "other-remote");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QVERIFY(services.launcherInstallStatus().contains("different settings"));
+        QVERIFY(!services.flatpakLauncherInstalled("heroic"));
+
+        qputenv("FLUFFY_TEST_MODE", "wait");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(services.launcherInstallStatus().startsWith("Installing"));
+        services.installLauncher("bottles");
+        services.cancelLauncherInstall();
+        QTRY_VERIFY(!services.installingLauncher());
+        QVERIFY(services.launcherInstallStatus().contains("canceled"));
+        QVERIFY(!services.flatpakLauncherInstalled("heroic"));
+
+        qunsetenv("FLUFFY_TEST_MODE");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QTRY_VERIFY(services.flatpakLauncherInstalled("heroic"));
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QVERIFY(services.launcherInstallStatus().contains("already installed"));
+
+        services.installLauncher("bottles");
+        QTRY_VERIFY(!services.installingLauncher());
+        QTRY_VERIFY(services.flatpakLauncherInstalled("bottles"));
+        QFile log(directory.filePath("commands"));
+        QVERIFY(log.open(QIODevice::ReadOnly));
+        const auto commands = log.readAll();
+        QCOMPARE(commands.count("install --system --assumeyes flathub com.heroicgameslauncher.hgl//stable\n"), 2);
+        QCOMPARE(commands.count("install --system --assumeyes flathub com.usebottles.bottles//stable\n"), 1);
+    }
+
     void detectsAndOpensSupportedLaunchers()
     {
         QTemporaryDir directory;

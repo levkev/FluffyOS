@@ -5,7 +5,11 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTimer>
@@ -118,6 +122,175 @@ void DesktopServices::refreshLaunchers()
                           QStringLiteral("--columns=application")});
 }
 
+bool DesktopServices::installingLauncher() const
+{
+    return m_installProcess != nullptr;
+}
+
+QString DesktopServices::launcherInstallStatus() const
+{
+    return m_installStatus;
+}
+
+QString DesktopServices::launcherInstallDetails() const
+{
+    return m_installDetails;
+}
+
+void DesktopServices::installLauncher(const QString &launcher)
+{
+    const QString id = flatpakId(launcher);
+    if (installingLauncher() || id.isEmpty()) {
+        return;
+    }
+
+    QFile file(QStringLiteral(":/fluffyos/package-plan.json"));
+    QJsonObject plan;
+    if (file.open(QIODevice::ReadOnly)) {
+        plan = QJsonDocument::fromJson(file.readAll()).object()
+                   .value(QStringLiteral("gaming")).toObject().value(QStringLiteral("flatpak")).toObject();
+    }
+    QString branch;
+    for (const auto &application : plan.value(QStringLiteral("applications")).toArray()) {
+        const auto entry = application.toObject();
+        if (entry.value(QStringLiteral("id")).toString() == id) {
+            branch = entry.value(QStringLiteral("branch")).toString();
+            break;
+        }
+    }
+
+    m_installDetails.clear();
+    m_installRemote = plan.value(QStringLiteral("remote")).toString();
+    m_installRepository = plan.value(QStringLiteral("repository")).toString();
+    m_installExecutable = QStandardPaths::findExecutable(QStringLiteral("flatpak"));
+    if (branch.isEmpty() || m_installRemote.isEmpty() || m_installRepository.isEmpty()
+        || plan.value(QStringLiteral("scope")).toString() != QStringLiteral("system")
+        || m_installExecutable.isEmpty()) {
+        finishLauncherInstall(tr("Flathub setup is unavailable."));
+        return;
+    }
+
+    m_installId = id;
+    m_installRef = id + QStringLiteral("//") + branch;
+    m_cancelInstall = false;
+    runInstallStep(InstallStep::CheckInstalled);
+}
+
+void DesktopServices::runInstallStep(InstallStep step)
+{
+    QStringList arguments;
+    switch (step) {
+    case InstallStep::CheckInstalled:
+        m_installStatus = tr("Checking whether the application is installed…");
+        arguments = {QStringLiteral("list"), QStringLiteral("--app"), QStringLiteral("--columns=application")};
+        break;
+    case InstallStep::AddRemote:
+        m_installStatus = tr("Setting up Flathub for this system…");
+        arguments = {QStringLiteral("remote-add"), QStringLiteral("--system"), QStringLiteral("--if-not-exists"),
+                     m_installRemote, m_installRepository};
+        break;
+    case InstallStep::CheckRemote:
+        arguments = {QStringLiteral("remotes"), QStringLiteral("--system"),
+                     QStringLiteral("--columns=name,url,options")};
+        break;
+    case InstallStep::Install:
+        m_installStatus = tr("Installing from Flathub. Downloads can take several minutes…");
+        arguments = {QStringLiteral("install"), QStringLiteral("--system"), QStringLiteral("--assumeyes"),
+                     m_installRemote, m_installRef};
+        break;
+    }
+
+    auto *process = new QProcess(this);
+    m_installProcess = process;
+    connect(process, &QProcess::finished, this, [this, step](int code, QProcess::ExitStatus status) {
+        completeInstallStep(step, code == 0 && status == QProcess::NormalExit);
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, step](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            completeInstallStep(step, false);
+        }
+    });
+    if (step == InstallStep::Install) {
+        connect(process, &QProcess::readyReadStandardOutput, process, [process] {
+            // Flatpak prints repetitive transfer progress in a non-terminal session.
+            process->readAllStandardOutput();
+        });
+    }
+    process->start(m_installExecutable, arguments);
+    process->closeWriteChannel();
+    emit launcherInstallChanged();
+}
+
+void DesktopServices::completeInstallStep(InstallStep step, bool success)
+{
+    auto *process = m_installProcess;
+    const QString output = QString::fromUtf8(process->readAllStandardOutput());
+    const QString diagnostics = QString::fromUtf8(process->readAllStandardError().right(2048)).trimmed();
+    process->deleteLater();
+    m_installProcess = nullptr;
+
+    if (m_cancelInstall) {
+        finishLauncherInstall(tr("Installation canceled. You can retry from Games."));
+        return;
+    }
+    if (!success) {
+        m_installDetails = diagnostics.isEmpty() ? process->errorString() : diagnostics;
+        finishLauncherInstall(tr("Setup did not finish. Check the connection and retry."));
+        return;
+    }
+
+    switch (step) {
+    case InstallStep::CheckInstalled:
+        if (output.split(u'\n').contains(m_installId)) {
+            finishLauncherInstall(tr("The application is already installed."));
+        } else {
+            runInstallStep(InstallStep::AddRemote);
+        }
+        break;
+    case InstallStep::AddRemote:
+        runInstallStep(InstallStep::CheckRemote);
+        break;
+    case InstallStep::CheckRemote: {
+        const auto rows = output.split(u'\n', Qt::SkipEmptyParts);
+        for (const auto &row : rows) {
+            const auto fields = row.split(u'\t');
+            const auto options = fields.value(2).split(u',');
+            if (fields.size() >= 2 && fields[0] == m_installRemote
+                && (fields[1] == QStringLiteral("https://dl.flathub.org/repo/")
+                    || fields[1] == QStringLiteral("https://flathub.org/repo/"))
+                && !options.contains(QStringLiteral("no-gpg-verify"))
+                && !options.contains(QStringLiteral("disabled"))) {
+                runInstallStep(InstallStep::Install);
+                return;
+            }
+        }
+        finishLauncherInstall(tr("The system Flathub source is unavailable or has different settings."));
+        break;
+    }
+    case InstallStep::Install:
+        finishLauncherInstall(tr("Installation finished."));
+        break;
+    }
+}
+
+void DesktopServices::finishLauncherInstall(const QString &status)
+{
+    m_installStatus = status;
+    refreshLaunchers();
+    emit launcherInstallChanged();
+}
+
+void DesktopServices::cancelLauncherInstall()
+{
+    if (auto *process = m_installProcess) {
+        m_cancelInstall = true;
+        m_installStatus = tr("Canceling installation…");
+        process->terminate();
+        QTimer::singleShot(2000, process, [process] { process->kill(); });
+        emit launcherInstallChanged();
+    }
+}
+
 void DesktopServices::start(const QString &program, const QStringList &arguments)
 {
     const QString executable = QStandardPaths::findExecutable(program);
@@ -202,7 +375,7 @@ void DesktopServices::activate(const QString &action)
         if (flatpakLauncherInstalled(action)) {
             start(QStringLiteral("flatpak"), {QStringLiteral("run"), id});
         } else {
-            setError(tr("This launcher is not available. Check its installation in Discover."));
+            setError(tr("This launcher is not available. Check Games in Fluffy Hub."));
         }
     }
 }

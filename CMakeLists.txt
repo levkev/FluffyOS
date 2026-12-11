@@ -129,6 +129,8 @@ if(BUILD_TESTING)
     set_target_properties(desktop-services-test PROPERTIES AUTOMOC ON)
     target_include_directories(desktop-services-test PRIVATE desktop/services)
     target_link_libraries(desktop-services-test PRIVATE Qt6::Test Qt6::DBus)
+    qt_add_resources(desktop-services-test launcher_plan PREFIX "/fluffyos" BASE config
+        FILES config/package-plan.json)
     add_test(NAME desktop-launchers COMMAND desktop-services-test)
 
     add_executable(windows-file-test tests/windows-file-test.cpp apps/bridge/windowsfile.cpp)

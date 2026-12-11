@@ -651,6 +651,46 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>DesktopServices</name>
         <message>
+            <source>Flathub setup is unavailable.</source>
+            <translation>Die Flathub-Einrichtung ist nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>Checking whether the application is installed…</source>
+            <translation>Es wird geprüft, ob die Anwendung installiert ist …</translation>
+        </message>
+        <message>
+            <source>Setting up Flathub for this system…</source>
+            <translation>Flathub wird für dieses System eingerichtet …</translation>
+        </message>
+        <message>
+            <source>Installing from Flathub. Downloads can take several minutes…</source>
+            <translation>Installation aus Flathub. Downloads können mehrere Minuten dauern …</translation>
+        </message>
+        <message>
+            <source>Installation canceled. You can retry from Games.</source>
+            <translation>Installation abgebrochen. Unter «Spiele» kannst du es erneut versuchen.</translation>
+        </message>
+        <message>
+            <source>Setup did not finish. Check the connection and retry.</source>
+            <translation>Einrichtung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>The application is already installed.</source>
+            <translation>Die Anwendung ist bereits installiert.</translation>
+        </message>
+        <message>
+            <source>The system Flathub source is unavailable or has different settings.</source>
+            <translation>Die systemweite Flathub-Quelle ist nicht verfügbar oder anders konfiguriert.</translation>
+        </message>
+        <message>
+            <source>Installation finished.</source>
+            <translation>Installation abgeschlossen.</translation>
+        </message>
+        <message>
+            <source>Canceling installation…</source>
+            <translation>Installation wird abgebrochen …</translation>
+        </message>
+        <message>
             <source>Additional Drivers needs Xwayland in this session.</source>
             <translation>Zusätzliche Treiber benötigt in dieser Sitzung Xwayland.</translation>
         </message>
@@ -667,8 +707,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Die Plasma-Aktion ist nicht verfügbar.</translation>
         </message>
         <message>
-            <source>This launcher is not available. Check its installation in Discover.</source>
-            <translation>Dieser Launcher ist nicht verfügbar. Prüfen Sie die Installation in Discover.</translation>
+            <source>This launcher is not available. Check Games in Fluffy Hub.</source>
+            <translation>Dieser Launcher ist nicht verfügbar. Prüfe «Spiele» in Fluffy Hub.</translation>
         </message>
     </context>
     <context>
@@ -1108,6 +1148,18 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>Main</name>
         <message>
+            <source>Install %1</source>
+            <translation>%1 installieren</translation>
+        </message>
+        <message>
+            <source>Heroic and Bottles are installed for everyone on this system from Flathub. Internet access is required.</source>
+            <translation>Heroic und Bottles werden aus Flathub für alle Benutzer dieses Systems installiert. Internetzugang ist erforderlich.</translation>
+        </message>
+        <message>
+            <source>Cancel installation</source>
+            <translation>Installation abbrechen</translation>
+        </message>
+        <message>
             <source>Continue setup</source>
             <translation>Einrichtung fortsetzen</translation>
         </message>
@@ -1395,10 +1447,10 @@ Sie können die Option „Reduzierte Bewegung“ in den Animationseinstellungen 
             <translation>Spiele-Launcher einrichten</translation>
         </message>
         <message>
-            <source>Use the native Ubuntu Steam installer for Steam. Heroic and Bottles are available through Discover when Flathub is configured. After installation, open Games in Fluffy Hub and choose Refresh launcher status. First-run client downloads and account sign-ins happen in each launcher.
+            <source>Use the native Ubuntu Steam installer for Steam. To install Heroic or Bottles, connect to the internet and choose Install in Games in Fluffy Hub. Setup uses the system Flathub source and can be canceled and retried. First-run client downloads and account sign-ins happen in each launcher.
 
 Gaming readiness shows the renderer, Vulkan support and whether the 32-bit Vulkan loader is present. Loader presence alone does not confirm that a game will render.</source>
-            <translation>Installieren Sie Steam mit dem nativen Ubuntu-Installationspaket. Heroic und Bottles stehen in Discover zur Verfügung, wenn Flathub eingerichtet ist. Öffnen Sie nach der Installation „Spiele“ in Fluffy Hub und wählen Sie „Launcher-Status aktualisieren“. Downloads beim ersten Start und die Kontoanmeldung erfolgen im jeweiligen Launcher.
+            <translation>Installieren Sie Steam mit dem nativen Ubuntu-Installationspaket. Um Heroic oder Bottles zu installieren, stellen Sie eine Internetverbindung her und wählen Sie „Installieren“ unter „Spiele“ in Fluffy Hub. Die Einrichtung verwendet die systemweite Flathub-Quelle und lässt sich abbrechen und erneut starten. Downloads beim ersten Start und die Kontoanmeldung erfolgen im jeweiligen Launcher.
 
 Die Spieletauglichkeit zeigt den Grafiktreiber, die Vulkan-Unterstützung und den 32-Bit-Vulkan-Loader an. Ein installierter Loader allein garantiert keine funktionierende Spielegrafik.</translation>
         </message>
@@ -2294,8 +2346,8 @@ Anzeigeplattform: %5
             <translation>Heroic ist installiert.</translation>
         </message>
         <message>
-            <source>Heroic is available separately in Discover when you are online.</source>
-            <translation>Heroic ist online separat über Discover verfügbar.</translation>
+            <source>Install Heroic and Bottles from Games when you are online.</source>
+            <translation>Installiere Heroic und Bottles unter «Spiele», sobald du online bist.</translation>
         </message>
         <message>
             <source>Open Steam</source>
@@ -2306,8 +2358,8 @@ Anzeigeplattform: %5
             <translation>Heroic öffnen</translation>
         </message>
         <message>
-            <source>Find apps in Discover</source>
-            <translation>Apps in Discover suchen</translation>
+            <source>Set up launchers</source>
+            <translation>Launcher einrichten</translation>
         </message>
         <message>
             <source>Windows apps and controllers</source>
