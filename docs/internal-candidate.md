@@ -29,6 +29,12 @@ The exact dev56 ISO booted into Safe Graphics under Secure Boot in QEMU with net
 
 The source was the qualified dev54 encrypted installation attached as a read-only virtual disk. The live session opened its LUKS2 root read-only, mounted ext4 with journal replay disabled, and copied a document onto a separate blank 1 GiB virtual disk. The backup matched the original byte for byte, and its SHA-256 still matched after the backup disk was remounted read-only. Both mounts and the LUKS mapping closed. The encrypted source disk hash matched before and after the run. The internal handoff contains the device inventory, screenshots, recovery transcript and hashes under `verification/safe-recovery`. [Recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
 
+### Dev56 guided encrypted installation
+
+The exact dev56 ISO completed an offline guided ext4 installation on a blank 40 GiB VirtIO disk with encryption selected. The installer summary showed a 300 MiB EFI system partition, a separate 4 GiB ext4 boot partition and a 35.71 GiB LUKS2 partition.
+
+The disk-only cold boot used fresh Microsoft-enrolled Secure Boot variables. Plymouth rejected an incorrect passphrase and returned to the focused entry with the unlock instructions, the US keyboard indicator and a readable error at 1280 × 800. The correct passphrase reached the FluffyOS greeter and the new user signed into the Fluffy Neon Wayland desktop. The audit confirmed integrity lockdown, an ext4 root on the LUKS2 mapping, a signed EFI fallback matching the installed shim, all nine FluffyOS packages and all twelve rebuilt Plasma Workspace versions. Live installer packages were absent, and the APT dependency check and dpkg audit passed. The internal handoff contains screenshots and the audit under `verification/encrypted-install`. [Encrypted install qualification](https://github.com/levkev/FluffyOS/issues/229)
+
 ## Dev55
 
 | Item | Evidence |
