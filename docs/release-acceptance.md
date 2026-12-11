@@ -1,6 +1,6 @@
 # Release acceptance evidence
 
-These IDs follow the [master specification](FluffyOS_Master_Prompt.txt#31-meaningful-tests-and-release-evidence). **Pass** records verified coverage within the stated environment. **Partial** means a required part or a repeat on the candidate still needs evidence. **Blocked** means the run needs a signed-in library or physical equipment. **Not tested** means a result has yet to be recorded. The [test matrix](test-matrix.md) has the procedures and the development builds used for each check.
+These IDs follow section 31 of the [master specification](FluffyOS_Master_Prompt.txt). **Pass** records verified coverage within the stated environment. **Partial** means a required part or a repeat on the candidate still needs evidence. **Blocked** means the run needs a signed-in library or physical equipment. **Not tested** means a result has yet to be recorded. The [test matrix](test-matrix.md) has the procedures and the development builds used for each check.
 
 ## P0 acceptance
 
@@ -46,7 +46,7 @@ These IDs follow the [master specification](FluffyOS_Master_Prompt.txt#31-meanin
 | R18 | Partial | The VM verified unavailable or stale readings, empty and offline launcher state, and native game discovery. Sleeping discrete GPU and artwork-loss coverage need separate evidence. [Telemetry and game library checks](test-matrix.md), [Physical qualification](https://github.com/levkev/FluffyOS/issues/55) |
 | R19 | Partial | See the [customisation demonstration](#customisation-demonstration) for the results by feature. The evidence spans separate VM runs. A complete repeat on the installed candidate remains open. |
 | R20 | Partial | Virtual tests cover relocation, full-screen app transitions, keyboard access, virtual display removal and the compact fallback. The final dock and status behavior over fullscreen windows and physical display removal need verification. [Desktop and display checks](test-matrix.md) |
-| R21 | Partial | The asset manifest and image screenshots trace the wolf-and-star mark across the desktop, login, installer and terminal. A size-by-size review at 16, 24, 32, 48 and 64 logical pixels remains to be recorded. [Brand inventory](../config/design-reference-manifest.json), [Terminal evidence](https://github.com/levkev/FluffyOS/issues/77) |
+| R21 | Partial | The manifest and screenshots trace the wolf-and-star through the desktop, login, installer and terminal. A dev59 raster review at 16, 24, 32, 48 and 64 px found that the untrimmed launcher icon loses the star and muzzle definition at 16 px. The desktop identity crop retains more detail. The comparison is in the internal handoff. Native testing of simplified launcher icons on dark and light Plasma surfaces remains open. [Brand inventory](../config/design-reference-manifest.json), [Small-icon follow-up](https://github.com/levkev/FluffyOS/issues/245) |
 
 ## Customisation demonstration
 
