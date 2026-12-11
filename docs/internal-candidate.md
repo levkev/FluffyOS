@@ -22,6 +22,12 @@ A networked overlay of the encrypted dev62 installation ran Bottles 67.11. The f
 
 With the Soda environment ready, the test disconnected the guest during the separate Caffe 10.0 runner download. Bottles recorded the download failure and offered retry. The retry installed Caffe after connectivity returned. Three inventories taken before the interruption, after the failure and after the retry matched byte for byte. Each inventory included the existing bottle, the managed Windows application and Bridge record, the original executable and the desktop entry. KRunner then reopened the original app through its saved Soda environment. The screenshots, runner log and checksummed inventories are in `verification/bottles-a08` in the internal dev62 handoff. [Runtime recovery qualification](https://github.com/levkev/FluffyOS/issues/257)
 
+### Dev62 desktop accessibility
+
+In a disposable dev62 installation, Plasma ran at 1280 × 800 and 125% scaling with 14-point Noto Sans and the German locale. Keyboard navigation reached Desktop Help. The bright, dark and busy stock wallpapers were checked with the translucent theme, and Fluffy High Contrast provided opaque surfaces over the busy wallpaper.
+
+The shipped Hub clipped the motion dialog at these settings. A rebuilt Hub let the motion controls scroll and brought keyboard focus into view above the footer. The full German animation-speed label was visible. Keyboard Apply set Plasma's animation duration factor to zero and announced reduced motion through the desktop portal. The native Animations page showed the corresponding setting. Keyboard Undo restored the inherited Plasma setting and cleared the portal value. All 20 automated tests passed, including a smaller-window regression test with the German translation. Screenshots and checksums are in the internal `release-review/motion-accessibility` handoff on D:. [Motion dialog issue](https://github.com/levkev/FluffyOS/issues/261)
+
 ## Dev61 image
 
 | Item | Evidence |

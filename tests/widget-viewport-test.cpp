@@ -4,6 +4,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QTranslator>
 #include <QtTest>
 #include <functional>
 #include <memory>
@@ -117,6 +118,83 @@ private slots:
             QTRY_VERIFY(action->mapRectToItem(library, action->boundingRect()).left() >= 0);
             QTRY_VERIFY(action->mapRectToItem(library, action->boundingRect()).right() <= library->width());
         }
+    }
+
+    void enlargedGermanMotionDialogKeepsLabelAndActionsVisible()
+    {
+        QTranslator translator;
+        QVERIFY(translator.load(QCoreApplication::applicationDirPath() + QStringLiteral("/fluffyos_de.qm")));
+        QVERIFY(QCoreApplication::installTranslator(&translator));
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData(R"(
+            import QtQuick
+            import QtQuick.Controls
+            import "."
+
+            ApplicationWindow {
+                width: 400
+                height: 340
+                MotionEditor {
+                    objectName: "motion"
+                    font.pointSize: 22
+                    motion: QtObject {
+                        property real factor: 1
+                        property bool writable: true
+                        property bool canUndo: false
+                        property string error: ""
+                        function refresh() {}
+                    }
+                    desktopActions: QtObject {}
+                }
+            }
+        )", QUrl(QStringLiteral("qrc:/desktop/services/MotionDialogTest.qml")));
+        std::unique_ptr<QObject> root(component.create());
+        QVERIFY2(root, qPrintable(component.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(root.get());
+        QVERIFY(window);
+        window->show();
+        window->requestActivate();
+
+        auto *dialog = window->findChild<QObject *>(QStringLiteral("motion"));
+        QVERIFY(dialog);
+        QVERIFY(QMetaObject::invokeMethod(dialog, "open"));
+        auto *viewport = dialog->property("contentItem").value<QQuickItem *>();
+        auto *footer = dialog->property("footer").value<QQuickItem *>();
+        QVERIFY(viewport && footer);
+        QTRY_VERIFY(viewport->height() > 0);
+        QTRY_VERIFY(viewport->property("contentHeight").toReal() > viewport->height());
+
+        const std::function<QQuickItem *(QQuickItem *, const char *, const QString &)> find =
+            [&find](QQuickItem *item, const char *property, const QString &value) -> QQuickItem * {
+                if (item->property(property).toString() == value) {
+                    return item;
+                }
+                for (auto *child : item->childItems()) {
+                    if (auto *match = find(child, property, value)) {
+                        return match;
+                    }
+                }
+                return nullptr;
+            };
+        auto *label = find(viewport, "text", QStringLiteral("Animationsgeschwindigkeit"));
+        auto *choices = find(viewport, "currentText", QStringLiteral("Normal"));
+        auto *plasmaAction = find(viewport, "text", QStringLiteral("Plasma-Animationen"));
+        QVERIFY(label && choices && plasmaAction);
+        const auto rectInViewport = [viewport](QQuickItem *item) {
+            return item->mapRectToItem(viewport, item->boundingRect());
+        };
+        QTRY_VERIFY(label->height() >= label->implicitHeight());
+        QTRY_VERIFY(rectInViewport(label).bottom() <= rectInViewport(choices).top());
+        QTRY_VERIFY(rectInViewport(label).right() <= viewport->width());
+        QTRY_VERIFY(rectInViewport(choices).right() <= viewport->width());
+        QTRY_VERIFY(footer->mapToScene(QPointF()).y()
+                    >= viewport->mapToScene(QPointF(0, viewport->height())).y());
+
+        plasmaAction->forceActiveFocus(Qt::TabFocusReason);
+        QTRY_VERIFY(plasmaAction->hasActiveFocus());
+        QTRY_VERIFY(rectInViewport(plasmaAction).top() >= 0);
+        QTRY_VERIFY(rectInViewport(plasmaAction).bottom() <= viewport->height() + 1);
     }
 
     void bringsTheFocusedActionIntoViewAfterShrinking()

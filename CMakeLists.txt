@@ -113,6 +113,9 @@ if(BUILD_TESTING)
     qt_add_resources(widget-viewport-test widget_viewport_test PREFIX "/" FILES
         desktop/services/WidgetViewport.qml desktop/services/GameLibraryView.qml desktop/services/DensityMetrics.qml
         desktop/services/CardSurface.qml)
+    qt_add_resources(widget-viewport-test motion_dialog_test PREFIX "/desktop/services"
+        BASE apps/hub FILES apps/hub/MotionEditor.qml)
+    add_dependencies(widget-viewport-test fluffyos-translations)
     target_link_libraries(widget-viewport-test PRIVATE Qt6::Test Qt6::Quick)
     add_test(NAME desktop-widget-viewport COMMAND widget-viewport-test)
     set_tests_properties(desktop-widget-viewport PROPERTIES
