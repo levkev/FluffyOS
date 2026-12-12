@@ -15,9 +15,15 @@ The exact ISO booted into the branded live session under UEFI Secure Boot with n
 
 ### Dev65 offline installation
 
-Calamares completed a normal offline guided install with a FAT32 EFI partition and an unencrypted ext4 root. With the ISO detached and fresh firmware variables, the virtual disk booted directly to the greeter under Secure Boot. The EFI fallback matched the installed shim byte for byte, and firmware registered a FluffyOS entry. Plasma Wayland started after sign-in. The installed audit verified integrity lockdown, all nine dev65 packages, the Hub and Bridge binary hashes, six launcher icons, empty system Flatpak state and clean dpkg and APT checks. The live installer was absent. The audit and screenshots are in `verification/plain-install`.
+Calamares completed a normal offline guided install with a FAT32 EFI partition and an unencrypted ext4 root. With the ISO detached and fresh firmware variables, the virtual disk booted directly to the greeter under Secure Boot. The EFI fallback matched the installed shim byte for byte, and firmware registered a FluffyOS entry. The repeat cold boot used this new entry and reached the greeter automatically. Plasma Wayland started after sign-in. The installed audit verified integrity lockdown, all nine dev65 packages, the Hub and Bridge binary hashes, six launcher icons, empty system Flatpak state and clean dpkg and APT checks. The live installer was absent. The audit and screenshots are in `verification/plain-install`.
 
 The exact live installer displayed the German offline warning and the English version of the same page. The Customize step and part of the German welcome title remained in English, and the Debug button label was truncated. [German installer follow-up](https://github.com/levkev/FluffyOS/issues/267)
+
+### Dev65 installed desktop accessibility
+
+The fresh installation ran at 1280 × 800 and 125% scaling with German language and 14-point Noto Sans. The left navigation and right cards remained readable over the bright Light, busy Fluffy Neon and dark Midnight Stealth wallpapers. The right column accepted keyboard focus and scrolled to the bottom with End. Tab and Space reached Desktop Help. Fluffy High Contrast made the cards opaque over the busy Neon wallpaper.
+
+The installed Hub displayed the full German motion label and scrolled the native Animations link above its footer. Keyboard Apply set the Plasma animation factor to zero and the desktop portal's `reduced-motion` value to one. The native Animations page showed the speed at **Sofort**. Keyboard Undo restored the inherited Plasma value and cleared the portal flag. Screenshots and the settings audit are in `verification/installed-accessibility`.
 
 ## Dev65 packages
 
