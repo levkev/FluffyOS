@@ -2,6 +2,8 @@
 
 Use this build for internal review only. Start in `D:/FluffyOS-dev/release-review/dev67/`. The [candidate record](internal-candidate.md#dev67-image) covers the exact ISO. The [acceptance table](release-acceptance.md) distinguishes checks on other builds and open hardware tests.
 
+Read the [known issues and recovery routes](dev67-known-issues.md) before starting a test.
+
 ## Verify the files
 
 | Artifact | Value |
@@ -20,6 +22,16 @@ sha256sum --strict --quiet -c handoff.sha256
 ```
 
 The 2,168-entry snapshot for [#325](https://github.com/levkev/FluffyOS/issues/325) has manifest SHA-256 `f6c9177de126526c3ae4d5331c056a42de312f60bc6449f4a64a9d15ecb67964`. Later evidence additions will change this digest without necessarily changing the image.
+
+The [source inventory update](https://github.com/levkev/FluffyOS/pull/331) brought the manifest to 2,175 entries with SHA-256 `455a5d8bf4210e25ed2458c2a054ce0495a8fabaed7e0c3dacaafd24b1d01a0e`. The ISO digest above is unchanged.
+
+Three companion folders sit beside `dev67/` outside that manifest. Keep their relative paths when moving the review materials.
+
+| Folder | Review |
+| --- | --- |
+| `dev67-firmware-review/` | Run `python verify.py --image` in this directory with Python 3.11 or later to compare the ISO hash and recorded evidence for 4,227 files, 2,592 link targets and 2,459 notices. [Scope](https://github.com/levkev/FluffyOS/issues/79) |
+| `dev67-orca-listening/` | Open `listen.html` locally for a seven-clip review. Record responses before revealing labels. The Gaming Mode clip omits a fragment of earlier speech. [Recording details](https://github.com/levkev/FluffyOS/issues/107) |
+| `dev67-hub-startup/` | Read `method.md` alongside the screenshots for the Help search timing and the failed single-Tab trial. [VM measurements](https://github.com/levkev/FluffyOS/issues/335) |
 
 ## Rebuild in a disposable Kubuntu guest
 
