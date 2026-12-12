@@ -44,6 +44,62 @@ The encrypted dev67 disk was attached read-only. The live session opened LUKS2 r
 
 The internal handoff includes the evidence in `verification/safe-recovery`. All 154 entries in `handoff.sha256` passed verification after the encrypted installation and recovery evidence was added. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
 
+### Dev67 virtual desktop performance
+
+Clean Kubuntu 26.04.1 and the exact dev67 installation ran sequentially in disposable QEMU 11.1.4 WHPX overlays on an Intel Core Ultra 7 265KF. Each guest used four vCPUs, 8 GiB RAM, no network adapter and VirtIO video at 1280 × 800, 74.99 Hz and 100% scale. Both sessions were active and unlocked on Wayland. Both used Linux `7.0.0-30-generic` and KWin `4:6.6.6-0ubuntu0.1`. Kubuntu used Plasma Workspace `4:6.6.6-0ubuntu0.1` and Mesa `26.0.8-1ubuntu0.3`. Dev67 used Workspace `4:6.6.6-0ubuntu0.1+fluffyos2`, Mesa `26.2.4-1ubuntu1~26.04.1` and the dev65 desktop packages.
+
+Each profile settled for 30 seconds before three 60-second samples. The CPU measurement uses active guest ticks from `/proc/stat` and expresses them as a percentage of one vCPU. Memory is total process proportional set size (PSS) from `/proc/*/smaps_rollup`, which apportions shared pages. Shipped Fluffy Neon used the static wallpaper, translucent cards and normal Plasma motion. The reduced-motion run used the same wallpaper with opaque High Contrast cards and a zero Plasma animation factor.
+
+| Profile | Guest CPU samples (% of one vCPU) | Median CPU (%) | Guest PSS samples (MiB) | Median PSS (MiB) |
+| --- | --- | ---: | --- | ---: |
+| Stock Kubuntu | 0.22, 12.83, 0.20 | 0.22 | 1445.87, 1445.96, 1446.03 | 1445.96 |
+| Shipped Fluffy Neon | 1.58, 2.75, 1.70 | 1.70 | 1317.82, 1322.69, 1323.79 | 1322.69 |
+| Fluffy High Contrast, reduced motion | 1.62, 1.47, 1.67 | 1.62 | 1329.68, 1327.68, 1324.88 | 1327.68 |
+| Fluffy Neon with tracked KMines | 0.55, 2.28, 0.43 | 0.55 | 1388.01, 1367.84, 1367.86 | 1367.86 |
+
+| Profile | Plasma Shell PSS (MiB) | KWin PSS (MiB) | Sensor service PSS (MiB) | FluffyOS gaming service PSS (MiB) | KMines PSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock Kubuntu | 328.82 | 125.40 | — | — | — |
+| Shipped Fluffy Neon | 349.54 | 113.45 | 6.79 | 3.07 | — |
+| Fluffy High Contrast, reduced motion | 354.97 | 114.05 | 6.91 | 3.12 | — |
+| Fluffy Neon with tracked KMines | 355.55 | 115.46 | 6.87 | 3.11 | 60.98 |
+
+The shipped desktop's median CPU was 1.48 percentage points above stock in this VM run, above the initial 1-point engineering target. Stock reached 12.83% in the second interval. The Discover notifier and PackageKit had combined median PSS of 188.09 MiB in stock and 57.33 MiB under Fluffy Neon. The background-service and package differences limit attribution of the total CPU and memory gaps. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
+
+FluffyOS owned GameMode for one tracked KMines process throughout the gaming run. The System card reported that CPU and RAM updates were paused. The D-Bus trace recorded both sensor unsubscriptions when GameMode activated and both subscriptions after the game stopped. The game sat at its initial board. Native GPU utilization, game frame-time and power measurements remain open. Logs, screenshots and the sampler are in the internal handoff under `verification/desktop-performance`. [Native performance qualification](https://github.com/levkev/FluffyOS/issues/84)
+
+#### Dev67 desktop idle CPU attribution
+
+A fresh offline overlay repeated the dev67 Wayland setup at 1280 × 800 and 74.99 Hz. In one sign-in, the System card started in its shipped state, paused when Gaming Mode was forced on without a game, resumed under Auto, stopped when the card was hidden, and resumed when the card was restored. Each phase settled for 18 seconds and ran for 45 seconds. Aggregate CPU came from `/proc/stat`. Per-process CPU came from the user and system tick differences of processes present at both endpoints with the same PID and start time.
+
+| Phase | Guest | Plasma Shell | KWin | Sensor service | KDE Connect |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default before Gaming Mode | 1.64 | 0.67 | 0.31 | 0.09 | 0.36 |
+| Gaming Mode on, no game | 0.58 | 0.07 | 0.00 | 0.02 | 0.36 |
+| Default before hiding System | 1.55 | 0.67 | 0.36 | 0.09 | 0.36 |
+| System card hidden, Gaming Mode inactive | 0.91 | 0.04 | 0.00 | 0.02 | 0.33 |
+| Default restored | 1.60 | 0.69 | 0.33 | 0.11 | 0.36 |
+
+Values are percentages of one vCPU. The D-Bus trace confirmed that both sensor subscriptions stopped and resumed in each control. Guest CPU fell in both controls and rose again when the shipped setup returned. Most of the change appeared in Plasma Shell and KWin. The sensor daemon was a smaller contributor. The forced mode also changes GameMode state, while hiding the card changes its layout. These controls point to updating and rendering the System card as a combined cost. An isolated change is still needed to measure the cost of repainting the rings. The logs and screenshots are in the internal handoff under `verification/idle-attribution`. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
+
+#### Dev67 System card rendering controls
+
+Two fresh dev67 overlays used the same offline Wayland display and normal Fluffy Neon appearance as the attribution run. Each phase restarted Plasma Shell, settled for 24 seconds and measured 45 seconds with Gaming Mode inactive and the System card visible. The rounding experiment used the same whole percent for the text and arc. The second experiment tested a separate freshness flag that retained expiry, disabled expiry as a diagnostic, and froze the displayed values while leaving the sensors and timer running.
+
+| Phase | Guest | Plasma Shell | KWin | Sensor service |
+| --- | ---: | ---: | ---: | ---: |
+| Rounding comparison, first baseline | 1.55 | 0.60 | 0.33 | 0.09 |
+| Rounding comparison, first rounded-ring run | 1.71 | 0.73 | 0.38 | 0.13 |
+| Rounding comparison, second baseline | 1.62 | 0.80 | 0.36 | 0.11 |
+| Rounding comparison, second rounded-ring run | 2.62 | 1.04 | 0.49 | 0.13 |
+| Freshness comparison, first baseline | 1.58 | 0.78 | 0.33 | 0.07 |
+| Separate freshness flag with seven-second expiry | 1.24 | 0.49 | 0.20 | 0.09 |
+| Diagnostic without the freshness timer | 1.31 | 0.58 | 0.27 | 0.11 |
+| Diagnostic with fixed readings on screen | 2.02 | 0.69 | 0.33 | 0.09 |
+| Freshness comparison, final baseline | 6.93 | 0.95 | 5.40 | 0.11 |
+
+Values are percentages of one vCPU. Rounding the rings showed no CPU reduction in either interval. Freezing the display also showed no reduction. A separate freshness flag, with expiry still enabled, measured 1.24% versus 1.58% in the first baseline of its series. Removing expiry measured 1.31%. The final baseline spiked to 6.93%, including 5.40% in KWin. Repeat the freshness comparison and check the timeout and recovery behavior before drawing a release performance conclusion. These are short VM diagnostics using the dev67 guest, with the original source restored in both overlays. Logs, exact QML variants and screenshots are in the internal handoff under `verification/metric-ring-controls`. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
+
 ## Dev66 image
 
 | Item | Evidence |
