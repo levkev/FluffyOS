@@ -93,7 +93,7 @@ After a successful run, reboot and verify that the disk-unlock prompt, sign-in a
 
 The dev48 removal test used a disposable overlay of the encrypted install. The APT simulation and transaction selected only the nine FluffyOS packages, and the audits passed. A document, local wallpaper and application launcher matched their pre-removal SHA-256 hashes. After a cold boot with the reset, disk unlock, sign-in, the lock screen and Dolphin worked. The original virtual disk hash matched before and after the overlay test. The uncorrected and restored sign-in screens are recorded in `dev48/verification/dev48-package-removed-signin.png` and `dev48/verification/dev48-kubuntu-signin-restored.png`. [Removal qualification](https://github.com/levkev/FluffyOS/issues/161), [automatic greeter restoration follow-up](https://github.com/levkev/FluffyOS/issues/162)
 
-Removing the nine FluffyOS packages and resetting the themes leaves the image's rebuilt Plasma Workspace and Welcome packages installed. Restoring upstream versions of those packages still needs verification. [Kubuntu package migration](https://github.com/levkev/FluffyOS/issues/163)
+Removing the nine FluffyOS packages and resetting the themes leaves the image's rebuilt Plasma Workspace and Welcome packages installed. The [upstream Plasma migration guide](kubuntu-migration.md) records the replacement transaction and its dev49 VM qualification.
 
 ## Qualification status
 
