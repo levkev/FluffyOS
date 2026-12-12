@@ -1,0 +1,9 @@
+Description: Give each sidebar utility its own row
+Forwarded: no
+
+--- a/src/calamares/CalamaresWindow.cpp
++++ b/src/calamares/CalamaresWindow.cpp
+@@ -145,2 +145,2 @@
+-    QHBoxLayout* extraButtons = new QHBoxLayout;
++    QVBoxLayout* extraButtons = new QVBoxLayout;
+     sideLayout->addLayout( extraButtons );

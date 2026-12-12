@@ -50,6 +50,11 @@ build_image() {
     for name in calamares calamares-data libcalamares3.3 libcalamaresui3.3; do
         wanted[$name]=$installer_version
     done
+    version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["calamares-settings-ubuntu"])' \
+        "$repo/config/base-manifest.json")
+    for name in calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data; do
+        wanted[$name]=$version
+    done
     chooser_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePackages"]["kubuntu-installer-prompt"])' \
         "$repo/config/base-manifest.json")
     wanted[kubuntu-installer-prompt]=$chooser_version+fluffyos1
@@ -181,6 +186,8 @@ build_image() {
     mkdir -- "$branding"
     install -m 0644 -- "$repo/config/live/calamares-branding.desc" "$branding/branding.desc"
     install -m 0644 -- "$repo/config/live/slideshow.qml" "$branding/slideshow.qml"
+    install -D -m 0644 -- "$root/usr/share/calamares/fluffyos/calamares-fluffyos_de.qm" \
+        "$branding/lang/calamares-fluffyos_de.qm"
     install -m 0644 -- "$root/usr/share/plasma/plasmoids/org.fluffyos.identity/contents/images/FluffyOS.png" \
         "$branding/logo.png"
     install -m 0644 -- "$root/usr/share/pixmaps/org.fluffyos.Hub.png" "$branding/icon.png"
