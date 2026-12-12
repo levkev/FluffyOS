@@ -13,6 +13,12 @@ Dev65 replaces nine FluffyOS packages and retains the other 282 package inputs f
 
 The exact ISO booted into the branded live session under UEFI Secure Boot with networking disabled. The guest reported Plasma Wayland, all nine dev65 package versions and empty system Flatpak listings. The live Hub and Bridge executable hashes matched the verified package upgrade. The live audit is in `verification/exact-image`. [Dev65 qualification](https://github.com/levkev/FluffyOS/issues/263)
 
+### Dev65 offline installation
+
+Calamares completed a normal offline guided install with a FAT32 EFI partition and an unencrypted ext4 root. With the ISO detached and fresh firmware variables, the virtual disk booted directly to the greeter under Secure Boot. The EFI fallback matched the installed shim byte for byte, and firmware registered a FluffyOS entry. Plasma Wayland started after sign-in. The installed audit verified integrity lockdown, all nine dev65 packages, the Hub and Bridge binary hashes, six launcher icons, empty system Flatpak state and clean dpkg and APT checks. The live installer was absent. The audit and screenshots are in `verification/plain-install`.
+
+The exact live installer displayed the German offline warning and the English version of the same page. The Customize step and part of the German welcome title remained in English, and the Debug button label was truncated. [German installer follow-up](https://github.com/levkev/FluffyOS/issues/267)
+
 ## Dev65 packages
 
 Source commit `b2ba5c2783b73c350876542fc118db54e8db105c` built the nine `0.1.0~dev65` packages and passed all 20 automated tests. An offline VM upgraded the dev62 installation from those checksummed packages. All nine installed versions matched dev65. The dpkg and APT checks passed.
