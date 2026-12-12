@@ -37,6 +37,7 @@ done
     index=dists/resolute/main/binary-amd64/Packages
     apt-ftparchive packages pool > "$index"
     gzip -n -k "$index"
+    lifetime=$((14 * 24 * 60 * 60))
     apt-ftparchive \
         -o APT::FTPArchive::Release::Origin=FluffyOS \
         -o APT::FTPArchive::Release::Label=FluffyOS \
@@ -44,8 +45,17 @@ done
         -o APT::FTPArchive::Release::Codename=resolute \
         -o APT::FTPArchive::Release::Architectures=amd64 \
         -o APT::FTPArchive::Release::Components=main \
-        -o "APT::FTPArchive::Release::Valid-Until=$(date -u -R -d '+14 days')" \
+        -o "APT::FTPArchive::Release::ValidTime=$lifetime" \
         release dists/resolute > Release
+    # apt-ftparchive can silently ignore an unsupported expiry option.
+    issued=$(sed -n 's/^Date: //p' Release)
+    expires=$(sed -n 's/^Valid-Until: //p' Release)
+    if [[ -z $issued || -z $expires ]] ||
+        ! start=$(date -u -d "$issued" +%s) || ! end=$(date -u -d "$expires" +%s) ||
+        (( end - start != lifetime )); then
+        echo 'Refusing to sign Release without a 14-day validity window' >&2
+        exit 1
+    fi
     mv -- Release dists/resolute/
     gpg --local-user "$signer" --armor --output dists/resolute/InRelease --clearsign dists/resolute/Release
     gpg --local-user "$signer" --armor --output dists/resolute/Release.gpg --detach-sign dists/resolute/Release
