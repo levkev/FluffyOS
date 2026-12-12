@@ -27,15 +27,7 @@ Forwarded: no
      setMinimumSize( minimumSize );
 
      cDebug() << "Available desktop" << availableSize << "minimum size" << minimumSize;
-@@ -450,6 +450,7 @@
-     }
-
-     m_viewManager = Calamares::ViewManager::instance( baseWidget );
-+    m_viewManager->setScrollPages( compact );
-     if ( branding->windowExpands() )
-     {
-         connect( m_viewManager, &Calamares::ViewManager::ensureSize, this, &CalamaresWindow::ensureSize );
-@@ -467,6 +468,8 @@
+@@ -467,6 +467,8 @@
      QBoxLayout* contentsLayout = new QVBoxLayout;
      contentsLayout->setSpacing( 0 );
 
@@ -44,7 +36,7 @@ Forwarded: no
      QWidget* sideBox
          = flavoredWidget( branding->sidebarFlavor(),
                            ::orientation( branding->sidebarSide() ),
-@@ -474,7 +477,7 @@
+@@ -474,7 +476,7 @@
                            baseWidget,
                            ::getWidgetSidebar,
                            ::getQmlSidebar,
@@ -53,24 +45,6 @@ Forwarded: no
      QWidget* navigation = flavoredWidget( branding->navigationFlavor(),
                                            ::orientation( branding->navigationSide() ),
                                            m_debugManager,
---- a/src/libcalamaresui/ViewManager.h
-+++ b/src/libcalamaresui/ViewManager.h
-@@ -71,6 +71,7 @@
-      * view module).
-      */
-     QWidget* centralWidget();
-+    void setScrollPages( bool scrollPages ) { m_scrollPages = scrollPages; }
-
-     /**
-      * @brief addViewStep appends a view step to the roster.
-@@ -257,6 +258,7 @@
-
-     QWidget* m_widget;
-     QStackedWidget* m_stack;
-+    bool m_scrollPages = false;
-
-     bool m_nextEnabled = false;
-     QString m_nextLabel;
 --- a/src/libcalamaresui/ViewManager.cpp
 +++ b/src/libcalamaresui/ViewManager.cpp
 @@ -34,6 +34,7 @@
@@ -81,22 +55,14 @@ Forwarded: no
 
  #define UPDATE_BUTTON_PROPERTY( name, value ) \
      do \
-@@ -138,7 +139,17 @@
-             layout->setContentsMargins( margins.width(), margins.height(), margins.width(), margins.height() );
-         }
-
+@@ -141,4 +142,9 @@
 -        m_stack->insertWidget( before, step->widget() );
-+        QWidget* page = step->widget();
-+        if ( m_scrollPages )
-+        {
-+            // Give each page its own scroll area so inactive pages cannot dictate its size.
-+            auto* scrollArea = new QScrollArea( m_stack );
-+            scrollArea->setFrameShape( QFrame::NoFrame );
-+            scrollArea->setWidgetResizable( true );
-+            scrollArea->setWidget( page );
-+            page = scrollArea;
-+        }
-+        m_stack->insertWidget( before, page );
++        // Use an independent viewport so a display change can make an open page scroll.
++        auto* scrollArea = new QScrollArea( m_stack );
++        scrollArea->setFrameShape( QFrame::NoFrame );
++        scrollArea->setWidgetResizable( true );
++        scrollArea->setWidget( step->widget() );
++        m_stack->insertWidget( before, scrollArea );
          m_stack->setCurrentIndex( 0 );
          step->widget()->setFocus();
      }
