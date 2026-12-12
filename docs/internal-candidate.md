@@ -1,5 +1,18 @@
 # FluffyOS internal review builds
 
+## Dev65 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev65-amd64.iso` |
+| SHA-256 | `52d69b1f8e1cf2ebbdbb31a706d09ca911922d7e696037fbf69dead6e21c2260` |
+| Image and package source | `b2ba5c2783b73c350876542fc118db54e8db105c` |
+| Availability | Internal. Media, source, checksums and inventories are staged under `release-review/dev65` on D:. |
+
+Dev65 replaces nine FluffyOS packages and retains the other 282 package inputs from dev62. The audit verified the signed boot files, media checksums, all twelve supplied wallpapers, the Bridge and Hub executables, six launcher icons and image sanitization. The handoff reconciles 2,459 Debian package and licence rows and 1,276 copyright notices.
+
+The exact ISO booted into the branded live session under UEFI Secure Boot with networking disabled. The guest reported Plasma Wayland, all nine dev65 package versions and empty system Flatpak listings. The live Hub and Bridge executable hashes matched the verified package upgrade. The live audit is in `verification/exact-image`. [Dev65 qualification](https://github.com/levkev/FluffyOS/issues/263)
+
 ## Dev65 packages
 
 Source commit `b2ba5c2783b73c350876542fc118db54e8db105c` built the nine `0.1.0~dev65` packages and passed all 20 automated tests. An offline VM upgraded the dev62 installation from those checksummed packages. All nine installed versions matched dev65. The dpkg and APT checks passed.
