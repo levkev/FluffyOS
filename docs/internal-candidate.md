@@ -11,7 +11,11 @@
 
 The internal image combines the nine verified dev65 application packages with four Calamares packages at `3.3.14-0ubuntu25+fluffyos4` and two common installer settings packages at `1:26.04.12+fluffyos1`. The build verified all 293 package inputs. The installed media manifest differs from dev65 in exactly those six installer versions. The media audit verified the signed EFI and kernel files against the pinned Kubuntu media, the installer binaries and German catalogue against their packages, all twelve supplied wallpapers pixel for pixel and image sanitization. The handoff reconciles 2,459 Debian package and licence rows and 1,276 distinct copyright notices.
 
-The separate Kubuntu installer fixture verified the German welcome and package selection and the compact navigation flow. Exact-image runtime qualification is tracked in the dev66 issue. [German localisation](https://github.com/levkev/FluffyOS/pull/268), [Compact navigation](https://github.com/levkev/FluffyOS/pull/270), [Dev66 qualification](https://github.com/levkev/FluffyOS/issues/271)
+### Dev66 offline live session
+
+The exact ISO reached the branded live desktop under Secure Boot without a network adapter. The runtime audit confirmed Plasma Wayland, the six rebuilt installer packages, all nine dev65 packages and the verified Hub and Bridge executable hashes.
+
+The English wizard reached Location, Keyboard and Customize at 1280 × 800. At 800 × 600 and 125% scaling, switching to German translated the welcome title, offline warning and Customize choices. The Location page scrolled while Back, Next and Cancel stayed visible, and both Keyboard and Customize were reachable. The Welcome step text and the trailing edge of the Debug label still clipped in the compact sidebar. Screenshots and runtime output are in `verification/exact-image`. [German localisation](https://github.com/levkev/FluffyOS/pull/268), [Compact navigation](https://github.com/levkev/FluffyOS/pull/270), [Sidebar follow-up](https://github.com/levkev/FluffyOS/issues/273)
 
 ## Dev65 image
 
