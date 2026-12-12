@@ -296,7 +296,12 @@ def main() -> int:
         body=body,
         token=token,
     )
-    print(f"Posted review event={posted_event} (verdict={verdict})", flush=True)
+    approved = verdict == "APPROVE" and posted_event == "APPROVE"
+    github_output = os.environ.get("GITHUB_OUTPUT", "").strip()
+    if github_output:
+        with open(github_output, "a", encoding="utf-8") as out:
+            out.write(f"approved={'true' if approved else 'false'}\n")
+    print(f"Posted review event={posted_event} (verdict={verdict}, approved={approved})", flush=True)
     return 0 if verdict == "APPROVE" else 1
 
 
