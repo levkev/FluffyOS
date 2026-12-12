@@ -1,10 +1,17 @@
 # FluffyOS internal review builds
 
-## Dev66 image inputs
+## Dev66 image
 
-The next internal image combines the nine verified dev65 application packages with four Calamares packages at `3.3.14-0ubuntu25+fluffyos4` and two common installer settings packages at `1:26.04.12+fluffyos1`. The archived image source is `ae34d6e7ffdb646d500b55e2f86a679098695a85`. The remaining binary inputs are inherited from the dev65 media. The initial build verified all 293 package inputs against their recorded hashes.
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev66-amd64.iso` |
+| SHA-256 | `a52ac64986666c6c53d23617b97d7ea5c492787521bf1ea0e6e2b04afe2768a1` |
+| Image source | `ae34d6e7ffdb646d500b55e2f86a679098695a85` |
+| Availability | Internal handoff on D: under `release-review/dev66`. |
 
-The separate Kubuntu installer fixture verified the German welcome and package selection and the compact navigation flow. Exact-media verification and runtime qualification are in progress. [German localisation](https://github.com/levkev/FluffyOS/pull/268), [Compact navigation](https://github.com/levkev/FluffyOS/pull/270), [Dev66 qualification](https://github.com/levkev/FluffyOS/issues/271)
+The internal image combines the nine verified dev65 application packages with four Calamares packages at `3.3.14-0ubuntu25+fluffyos4` and two common installer settings packages at `1:26.04.12+fluffyos1`. The build verified all 293 package inputs. The installed media manifest differs from dev65 in exactly those six installer versions. The media audit verified the signed EFI and kernel files against the pinned Kubuntu media, the installer binaries and German catalogue against their packages, all twelve supplied wallpapers pixel for pixel and image sanitization. The handoff reconciles 2,459 Debian package and licence rows and 1,276 distinct copyright notices.
+
+The separate Kubuntu installer fixture verified the German welcome and package selection and the compact navigation flow. Exact-image runtime qualification is tracked in the dev66 issue. [German localisation](https://github.com/levkev/FluffyOS/pull/268), [Compact navigation](https://github.com/levkev/FluffyOS/pull/270), [Dev66 qualification](https://github.com/levkev/FluffyOS/issues/271)
 
 ## Dev65 image
 
