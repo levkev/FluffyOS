@@ -35,9 +35,32 @@ The embedded Snap recipes identify Mozilla's 154.0 build 1 for Firefox revision 
 
 A disposable Kubuntu guest read both Snaps from the dev67 image and confirmed their handoff SHA-256 values. The Firefox application and platform source stamps and the Thunderbird application source stamp match Mozilla's candidate build records. Thunderbird's platform source stamp matches the Gecko revision pinned in `comm/.gecko_rev.yml` inside its signed source archive. The Snap build IDs differ from the upstream candidate build IDs.
 
-The retained public packaging archives contain byte-identical copies of the two embedded `snapcraft.yaml` recipes. The exact publisher checkout remains unconfirmed. [Firefox recipe commit](https://github.com/canonical/firefox-snap/commit/659a47f45dd7ad6a3c85d42545f5ff093b81cc77) · [Thunderbird recipe commit](https://github.com/ubuntu/thunderbird/commit/8994bd233d077f5d84d2791bd7bd5e64807c736d)
+### Packaging and language packs
 
-The internal handoff stores the source archives, detached signatures and packaging archives under `corresponding-source/firefox-snap-8763/` and `corresponding-source/thunderbird-snap-1228/`. Signed checksum indexes, build records, embedded Snap metadata and verification logs are under `verification/mozilla-snap-sources/`. Complete staged dependency and language pack coverage, a reproducible Snap build and redistribution approval remain open. [Snap review issue](https://github.com/levkev/FluffyOS/issues/293) · [Distribution approval issue](https://github.com/levkev/FluffyOS/issues/79)
+The Launchpad records identify both packaging checkouts and Store revisions. The embedded recipes matched the archived commits byte for byte. Each Snap read from the ISO matched its handoff SHA-256, seed assertion SHA3-384 and build log SHA-512.
+
+| Snap | Launchpad build | Packaging commit | Language packs | Staged Ubuntu packages |
+| --- | --- | --- | ---: | ---: |
+| Firefox 8763 | [3245119](https://launchpad.net/~mozilla-snaps/firefox/+snap/firefox-snap-stable/+build/3245119) | [659a47f](https://github.com/canonical/firefox-snap/commit/659a47f45dd7ad6a3c85d42545f5ff093b81cc77) | 103 | 33 |
+| Thunderbird 1228 | [3251280](https://launchpad.net/~desktop-snappers/+snap/thunderbird/+build/3251280) | [8994bd2](https://github.com/ubuntu/thunderbird/commit/8994bd233d077f5d84d2791bd7bd5e64807c736d) | 66 | 27 |
+
+The Kubuntu guest verified Mozilla's signatures on both candidate checksum lists. Every embedded XPI matched its `linux-x86_64/xpi/` entry by SHA-512, passed ZIP integrity checks and declared the expected locale. The lists and payloads contained the same set of locales for each application. [Firefox checksums](https://archive.mozilla.org/pub/firefox/candidates/154.0-candidates/build1/SHA512SUMS) · [Thunderbird checksums](https://archive.mozilla.org/pub/thunderbird/candidates/154.0-candidates/build2/SHA512SUMS)
+
+### Ubuntu packages and additional build inputs
+
+The guest checked the signed Noble indexes at the two build request times, 14 August 2026 at 07:45:11 UTC and 19 August 2026 at 14:00:14 UTC. The manifests and logged Ubuntu downloads together identified 544 distinct Debian package hashes. All downloads matched. The logs include build tools and packages downloaded separately, including 73 Hunspell packages per build.
+
+The comparison found 178 regular files in Firefox and 406 in Thunderbird with identical content in those packages, including all 144 regular dictionary files in each Snap. It accounted for Thunderbird moving `gpg` to `real-gpg` and checked the replacement wrapper against the packaging commit. File matches alone cannot establish which package supplied a file when multiple packages have identical contents.
+
+The handoff covers 304 Ubuntu source descriptors and their 677 associated files. It reuses 136 source sets from the GNOME review and adds 168. The guest extracted 79 source sets selected from the staged packages, dictionaries, file matches and Firefox's separately fetched Kerberos source. All changelog versions matched. The Firefox patch applied to `krb5` version `1.20.1-6ubuntu2.8` with zero fuzz. The signed indexes authenticate the descriptors. The guest could not verify the individual uploader signatures.
+
+### Internal evidence and limits
+
+The Mozilla source archives, detached signatures and packaging commits are under `corresponding-source/firefox-snap-8763/` and `corresponding-source/thunderbird-snap-1228/`. The additional Ubuntu sources, [dump_syms checkout](https://github.com/mozilla/dump_syms/commit/01b3559d5b3692e731d768d94e2eef42984c737b) and [cbindgen 0.29.4 crate](https://crates.io/crates/cbindgen/0.29.4) are under `corresponding-source/mozilla-dependencies/`.
+
+Under `verification/mozilla-snap-sources/`, `moz-evidence.tar.gz` contains the publisher records, signed release metadata, verification scripts and logs. Use `source-bundles.tsv` to locate reused source sets, `all-source-files.tsv` for hashes and `deb-file-map.tsv` for file comparisons. Each application's `language-packs.tsv` records the locale, version, path and verified digest.
+
+The checks cover the packaged translations and recorded inputs. Translation source revisions, remaining transitive dependencies, reproducible Snap builds and redistribution approval remain open. [Source review #293](https://github.com/levkev/FluffyOS/issues/293) · [Distribution approval #79](https://github.com/levkev/FluffyOS/issues/79)
 
 ## Breeze GTK and Breeze Icons source records
 
