@@ -17,6 +17,14 @@ The exact ISO reached the branded live desktop under Secure Boot without a netwo
 
 The English wizard reached Location, Keyboard and Customize at 1280 × 800. At 800 × 600 and 125% scaling, switching to German translated the welcome title, offline warning and Customize choices. The Location page scrolled while Back, Next and Cancel stayed visible, and both Keyboard and Customize were reachable. The Welcome step text and the trailing edge of the Debug label still clipped in the compact sidebar. Screenshots and runtime output are in `verification/exact-image`. [German localisation](https://github.com/levkev/FluffyOS/pull/268), [Compact navigation](https://github.com/levkev/FluffyOS/pull/270), [Sidebar follow-up](https://github.com/levkev/FluffyOS/issues/273)
 
+The separate `+fluffyos5` installer packages fixed both clipped sidebar labels in a Kubuntu fixture. The full German labels stayed visible through Customize at the same 800 × 600 and 125% settings. English navigation also passed at 1280 × 800. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274)
+
+### Dev66 unencrypted offline installation
+
+The exact ISO completed all 43 jobs in the normal guided offline ext4 installation. With the ISO detached and fresh Secure Boot firmware variables, the installed disk reached the FluffyOS greeter and signed in to Plasma Wayland. The running system reported integrity lockdown, a FAT32 EFI partition and unencrypted ext4 root. Firmware registered FluffyOS, and the EFI fallback matched shim byte for byte. All nine application packages, the Hub and Bridge binary hashes, six launcher icons, clean dpkg and APT state and empty system Flatpak state passed verification. The installed audit and screenshots are in `verification/plain-install`.
+
+On that installation, Fluffy Hub listed all six palettes and previewed both Forest Green wallpapers. Applying Wallpaper 2 changed the desktop and card tint. **Restore previous profile** returned the original Fluffy Neon wallpaper and accents. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
+
 ## Dev65 image
 
 | Item | Evidence |
