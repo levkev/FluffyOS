@@ -25,6 +25,12 @@ The fresh installation ran at 1280 × 800 and 125% scaling with German language 
 
 The installed Hub displayed the full German motion label and scrolled the native Animations link above its footer. Keyboard Apply set the Plasma animation factor to zero and the desktop portal's `reduced-motion` value to one. The native Animations page showed the speed at **Sofort**. Keyboard Undo restored the inherited Plasma value and cleared the portal flag. Screenshots and the settings audit are in `verification/installed-accessibility`.
 
+### Dev65 installed appearance profiles
+
+Fluffy Hub previewed both supplied Forest Green wallpapers and applied the second to the desktop. A new standard account previewed and imported the exported profile through the native file picker. The Forest Green palette, card tint and bundled wallpaper survived sign-out and sign-in with the same settings hash. Restore returned the stock Fluffy Neon desktop. Screenshots, the exported profile and the settings audit are in `verification/forest-green`. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
+
+The standard account then applied the three Ocean accents, a bottom-to-top gradient, solid cards and 24 px corners. The colours and material propagated to the desktop cards. Undo removed all overrides and restored the stock appearance. The account reapplied the Ocean accents and solid cards with a flat border and signed out. A new Wayland session retained the desktop appearance and the same settings hash. The audit and screenshots are in `verification/appearance`.
+
 ## Dev65 packages
 
 Source commit `b2ba5c2783b73c350876542fc118db54e8db105c` built the nine `0.1.0~dev65` packages and passed all 20 automated tests. An offline VM upgraded the dev62 installation from those checksummed packages. All nine installed versions matched dev65. The dpkg and APT checks passed.
