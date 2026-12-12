@@ -28,7 +28,21 @@ The exact dev67 ISO completed all 43 jobs of the guided offline installation on 
 
 The installed disk had a FAT32 EFI partition and unencrypted ext4 root. Secure Boot and kernel integrity lockdown were enabled. The firmware registered FluffyOS and the fallback boot file matched shim byte for byte. The nine pinned FluffyOS application packages, Hub and Bridge hashes, and six launcher icons matched the verified inputs. APT and dpkg checks passed, the live installer packages were absent, and the system Flatpak scope was empty.
 
-The separate encrypted installation reached filesystem copying. The host stopped responding to reads on D: before installation completion could be observed. Encrypted boot and Safe Graphics recovery for dev67 are still pending. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+### Dev67 encrypted offline installation
+
+The first encrypted run stopped during filesystem copying after Windows logged repeated USB storage resets on D:. After the host restarted, the full ISO checksum matched. A fresh offline run on a blank 40 GiB virtual disk completed all 44 Calamares jobs. Guided encryption created a 300 MiB FAT32 EFI partition, a 4 GiB ext4 boot partition and an ext4 root inside LUKS2.
+
+The disk booted with the ISO detached and fresh Microsoft-enrolled Secure Boot variables. Plymouth displayed the US keyboard indicator, rejected an incorrect passphrase and accepted the correct one. The installed system reached the FluffyOS greeter and signed into Plasma Wayland.
+
+The audit verified kernel integrity lockdown, the FluffyOS firmware entry and the EFI fallback matching shim. The nine pinned FluffyOS packages, Hub and Bridge executable hashes and all six launcher icons matched the image inputs. APT and dpkg checks passed, the live installer was absent and system Flatpak was empty. Evidence is in the internal handoff under `verification/encrypted-install`. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
+### Dev67 Safe Graphics recovery
+
+The exact dev67 ISO booted offline in Safe Graphics under Secure Boot with kernel integrity lockdown and `nomodeset`. **Try FluffyOS** reached Plasma Wayland, and **Desktop help** opened the Hub's **Recover from a boot problem** topic.
+
+The encrypted dev67 disk was attached read-only. The live session opened LUKS2 read-only, mounted ext4 without journal replay and copied the test user's shell configuration and Plasma layout to a separate blank 1 GiB virtual backup disk. Both copied files matched their original SHA-256 values after the backup was remounted. Both mounts and the mapping closed, and the source disk's full SHA-256 matched before and after recovery.
+
+The internal handoff includes the evidence in `verification/safe-recovery`. All 154 entries in `handoff.sha256` passed verification after the encrypted installation and recovery evidence was added. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
 
 ## Dev66 image
 
