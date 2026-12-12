@@ -28,7 +28,21 @@ The exact dev67 ISO completed all 43 jobs of the guided offline installation on 
 
 The installed disk had a FAT32 EFI partition and unencrypted ext4 root. Secure Boot and kernel integrity lockdown were enabled. The firmware registered FluffyOS and the fallback boot file matched shim byte for byte. The nine pinned FluffyOS application packages, Hub and Bridge hashes, and six launcher icons matched the verified inputs. APT and dpkg checks passed, the live installer packages were absent, and the system Flatpak scope was empty.
 
-The separate encrypted installation reached filesystem copying. The host stopped responding to reads on D: before installation completion could be observed. Encrypted boot and Safe Graphics recovery for dev67 are still pending. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+### Dev67 encrypted offline installation
+
+The first encrypted run stopped during filesystem copying after Windows logged repeated USB storage resets on D:. After the host restarted, the full ISO checksum matched. A fresh offline run on a blank 40 GiB virtual disk completed all 44 Calamares jobs. Guided encryption created a 300 MiB FAT32 EFI partition, a 4 GiB ext4 boot partition and an ext4 root inside LUKS2.
+
+The disk booted with the ISO detached and fresh Microsoft-enrolled Secure Boot variables. Plymouth displayed the US keyboard indicator, rejected an incorrect passphrase and accepted the correct one. The installed system reached the FluffyOS greeter and signed into Plasma Wayland.
+
+The audit verified kernel integrity lockdown, the FluffyOS firmware entry and the EFI fallback matching shim. The nine pinned FluffyOS packages, Hub and Bridge executable hashes and all six launcher icons matched the image inputs. APT and dpkg checks passed, the live installer was absent and system Flatpak was empty. Evidence is in the internal handoff under `verification/encrypted-install`. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
+### Dev67 Safe Graphics recovery
+
+The exact dev67 ISO booted offline in Safe Graphics under Secure Boot with kernel integrity lockdown and `nomodeset`. **Try FluffyOS** reached Plasma Wayland, and **Desktop help** opened the Hub's **Recover from a boot problem** topic.
+
+The encrypted dev67 disk was attached read-only. The live session opened LUKS2 read-only, mounted ext4 without journal replay and copied the test user's shell configuration and Plasma layout to a separate blank 1 GiB virtual backup disk. Both copied files matched their original SHA-256 values after the backup was remounted. Both mounts and the mapping closed, and the source disk's full SHA-256 matched before and after recovery.
+
+The internal handoff includes the evidence in `verification/safe-recovery`. All 154 entries in `handoff.sha256` passed verification after the encrypted installation and recovery evidence was added. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
 
 ## Dev66 image
 
@@ -54,6 +68,18 @@ The separate `+fluffyos5` installer packages fixed both clipped sidebar labels i
 The exact ISO completed all 43 jobs in the normal guided offline ext4 installation. With the ISO detached and fresh Secure Boot firmware variables, the installed disk reached the FluffyOS greeter and signed in to Plasma Wayland. The running system reported integrity lockdown, a FAT32 EFI partition and unencrypted ext4 root. Firmware registered FluffyOS, and the EFI fallback matched shim byte for byte. All nine application packages, the Hub and Bridge binary hashes, six launcher icons, clean dpkg and APT state and empty system Flatpak state passed verification. The installed audit and screenshots are in `verification/plain-install`.
 
 On that installation, Fluffy Hub listed all six palettes and previewed both Forest Green wallpapers. Applying Wallpaper 2 changed the desktop and card tint. **Restore previous profile** returned the original Fluffy Neon wallpaper and accents. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
+
+### Dev66 standard-account authorization
+
+A standard account with only its private group exercised the installed desktop offline. Backports, LVFS testing, Discover Software Sources, Fluffy Hub's Additional Drivers entry and Discover's KMines removal requested administrator credentials. Entering the standard account's password failed. Cancelling each prompt preserved the configured APT sources, firmware remotes and sampled package state, and KMines stayed installed.
+
+A scoped, signed local APT fixture supplied an install candidate and an update in Discover. Both actions requested administrator credentials and rejected the standard account's password. After cancellation the install probe was absent, the update probe stayed at version `1.0-1`, and no offline update was prepared.
+
+With the Flathub descriptor staged in the disposable guest, the installed Flatpak helper also requested administrator credentials, rejected the standard account's password and returned a denial after cancellation. The system Flatpak app list stayed empty and the remote configuration hash matched its baseline. The Hub's offline Bottles setup stopped at the remote network preflight.
+
+With virtual networking enabled, Fluffy Hub's Install Bottles action denied the standard account password in two cases. With Flathub configured, the system application install stopped before any app or runtime appeared. With the remote absent, Flathub setup stopped before any remote appeared. Cancelling preserved each baseline and left the Install Bottles action available. Actual driver and firmware writes remain open.
+
+The screenshots and sampled state are in `verification/authorization`. The dev66 handoff contains 194 checksummed entries. [Dev66 authorization](https://github.com/levkev/FluffyOS/issues/277)
 
 ### Dev66 encrypted offline installation
 
