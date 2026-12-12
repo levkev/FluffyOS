@@ -172,6 +172,8 @@ if(BUILD_TESTING)
     add_test(NAME kde-light-contrast COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tools/check-kde-contrast.py" "${PROJECT_BINARY_DIR}/FluffyDawn.colors"
         --minimum-text 4.5)
+    add_test(NAME image-license-inventory COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tests/image-license-inventory-test.py")
 endif()
 
 install(DIRECTORY desktop/global-themes/org.fluffyos.neon
