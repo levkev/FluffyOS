@@ -1829,6 +1829,18 @@ Anzeigeplattform: %5
     <context>
         <name>ProfileEditor</name>
         <message>
+            <source>Fit</source>
+            <translation>Einpassen</translation>
+        </message>
+        <message>
+            <source>Centre</source>
+            <translation>Zentrieren</translation>
+        </message>
+        <message>
+            <source>%1 · %2 · %3</source>
+            <translation>%1 · %2 · %3</translation>
+        </message>
+        <message>
             <source>Character presence · %1</source>
             <translation>Figurenpräsenz · %1</translation>
         </message>
@@ -2072,6 +2084,30 @@ Anzeigeplattform: %5
     </context>
     <context>
         <name>config</name>
+        <message>
+            <source>Image placement</source>
+            <translation>Bildposition</translation>
+        </message>
+        <message>
+            <source>Fill</source>
+            <translation>Ausfüllen</translation>
+        </message>
+        <message>
+            <source>Fit</source>
+            <translation>Einpassen</translation>
+        </message>
+        <message>
+            <source>Centre</source>
+            <translation>Zentrieren</translation>
+        </message>
+        <message>
+            <source>Show the full image without cropping.</source>
+            <translation>Das ganze Bild ohne Zuschnitt anzeigen.</translation>
+        </message>
+        <message>
+            <source>Centre the image without stretching it. Edges may be cropped.</source>
+            <translation>Das Bild ohne Streckung zentrieren. Die Ränder können abgeschnitten werden.</translation>
+        </message>
         <message>
             <source>Choose a wallpaper image</source>
             <translation>Hintergrundbild auswählen</translation>

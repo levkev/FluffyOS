@@ -5,6 +5,8 @@ Rectangle {
     id: frame
 
     property string imageUrl
+    property string placement: "fill"
+    property real centreScale: 1
     property int focusX: 50
     property int focusY: 50
     property int decodeLimit: 4096
@@ -17,21 +19,23 @@ Rectangle {
     color: "#080b14"
 
     component CropLayer: Image {
-        readonly property real scaleToCover: Crop.coverScale(
-            frame.width, frame.height, implicitWidth, implicitHeight)
+        readonly property real imageScale: Crop.imageScale(
+            frame.width, frame.height, implicitWidth, implicitHeight, frame.placement, frame.centreScale)
 
         asynchronous: true
         autoTransform: true
-        sourceSize: Qt.size(frame.decodeLimit, frame.decodeLimit)
-        width: implicitWidth * scaleToCover
-        height: implicitHeight * scaleToCover
-        x: Crop.focalOffset(frame.width, width, frame.focusX)
-        y: Crop.focalOffset(frame.height, height, frame.focusY)
+        // Centre previews need the same decode limit as the wallpaper itself.
+        sourceSize: frame.placement === "centre" ? Qt.size(4096, 4096)
+                                                : Qt.size(frame.decodeLimit, frame.decodeLimit)
+        width: implicitWidth * imageScale
+        height: implicitHeight * imageScale
+        x: Crop.imageOffset(frame.width, width, frame.focusX, frame.placement)
+        y: Crop.imageOffset(frame.height, height, frame.focusY, frame.placement)
         fillMode: Image.Stretch
     }
 
     CropLayer {
-        source: !frame.hasLocalImage || custom.status !== Image.Ready
+        source: frame.visible && (!frame.hasLocalImage || custom.status !== Image.Ready)
             ? "file:///usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png" : ""
     }
 

@@ -5,6 +5,9 @@
         <entry name="ImageUrl" type="String">
             <default></default>
         </entry>
+        <entry name="Placement" type="String">
+            <default>fill</default>
+        </entry>
         <entry name="FocusX" type="Int">
             <default>50</default>
             <min>0</min>

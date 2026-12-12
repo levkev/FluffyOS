@@ -12,6 +12,9 @@ ColumnLayout {
     property var wallpaperConfiguration
 
     property string cfg_ImageUrl
+    property string cfg_Placement
+    readonly property var placements: ["fill", "fit", "centre"]
+    readonly property bool usesFocus: cfg_Placement !== "fit" && cfg_Placement !== "centre"
     property alias cfg_FocusX: horizontal.value
     property alias cfg_FocusY: vertical.value
 
@@ -24,12 +27,30 @@ ColumnLayout {
         onAccepted: settings.cfg_ImageUrl = selectedFile.toString()
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+        Controls.Label {
+            id: placementLabel
+            text: qsTr("Image placement")
+        }
+        Controls.ComboBox {
+            Layout.fillWidth: true
+            Accessible.name: placementLabel.text
+            model: [qsTr("Fill"), qsTr("Fit"), qsTr("Centre")]
+            currentIndex: Math.max(0, settings.placements.indexOf(settings.cfg_Placement))
+            onActivated: index => settings.cfg_Placement = settings.placements[index]
+        }
+    }
+
     FocalImage {
         id: preview
         Layout.alignment: Qt.AlignHCenter
-        Layout.preferredWidth: Math.min(settings.width, Kirigami.Units.gridUnit * 24)
+        Layout.preferredWidth: Math.min(settings.width, Kirigami.Units.gridUnit * 24,
+                                        Math.min(13 * Kirigami.Units.gridUnit, Screen.height * 0.28) * settings.screenAspect)
         Layout.preferredHeight: Layout.preferredWidth / settings.screenAspect
         decodeLimit: 768
+        placement: settings.cfg_Placement
+        centreScale: width / Math.max(Screen.width, 1)
         imageUrl: settings.cfg_ImageUrl
         focusX: horizontal.value
         focusY: vertical.value
@@ -56,7 +77,7 @@ ColumnLayout {
         }
         Controls.Button {
             text: qsTr("Center focal point")
-            enabled: horizontal.value !== 50 || vertical.value !== 50
+            enabled: settings.usesFocus && (horizontal.value !== 50 || vertical.value !== 50)
             onClicked: {
                 horizontal.value = 50;
                 vertical.value = 50;
@@ -66,6 +87,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
+        enabled: settings.usesFocus
         Controls.Label { text: qsTr("Horizontal focus") }
         Controls.Slider {
             id: horizontal
@@ -82,6 +104,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
+        enabled: settings.usesFocus
         Controls.Label { text: qsTr("Vertical focus") }
         Controls.Slider {
             id: vertical
@@ -101,6 +124,8 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         text: preview.customImageUnavailable
             ? qsTr("This image is unavailable. The desktop will show Fluffy Neon City.")
+            : settings.cfg_Placement === "fit" ? qsTr("Show the full image without cropping.")
+            : settings.cfg_Placement === "centre" ? qsTr("Centre the image without stretching it. Edges may be cropped.")
             : qsTr("The crop follows the selected point as the display changes shape.")
     }
 }

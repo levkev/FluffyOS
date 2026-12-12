@@ -65,7 +65,7 @@ Under **Personalise → Desktop layout**, preview Fluffy Desktop, Classic, Studi
 
 Under **Personalise → Motion settings**, preview animation speed, apply Reduced motion or a speed preset, and undo the previous change while the Hub is open. These controls use Plasma’s session-wide animation preference. The **Plasma Animations** button opens System Settings for individual effects.
 
-To change the wallpaper crop, right-click the desktop on the display you want to change, open **Desktop and Wallpaper**, and select **FluffyOS Focal Image**. Choose a local image or the bundled Fluffy Neon City, adjust the focus sliders using the preview, and select **OK**. Use **Center focal point** to reset the crop.
+To set a wallpaper for one display, right-click its desktop, open **Desktop and Wallpaper** and select **FluffyOS Focal Image**. Choose a local image or the bundled Fluffy Neon City. **Fill** crops to the display and lets you adjust the focal point. **Fit** shows the entire image with margins as needed. **Centre** keeps the decoded size, so large images may extend beyond the screen. The preview shows the placement. Select **OK** to apply it. Switching back to Fill restores the focus controls. At 800 × 600 with 125% scaling, maximize the settings window to reach the bottom buttons.
 
 For high contrast, open **Plasma colour schemes** from Personalise and select **Fluffy High Contrast**. The Hub and desktop cards use opaque surfaces and the high-contrast accents while the scheme is active. Select your previous colour scheme to bring back your saved palette and material.
 
@@ -77,7 +77,7 @@ In the same dialog, select **Fluffy Neon**, **Cyber Ice**, **Sakura Night**, **M
 
 Fluffy Hub, Fluffy Bridge, the FluffyOS Plasma widgets and wallpaper settings, and the offline guide are available in English and German. Choose the interface language in KDE System Settings under **Region & Language**, then log out and back in. Keyboard layouts, dates, numbers and the timezone use the corresponding system settings independently.
 
-Choose **Include supported Plasma settings** to export dock edge and thickness, desktop card order and visibility, animation speed, and the bundled wallpaper and its focus when active in FluffyOS Focal Image. Imports target the primary display for desktop cards and wallpaper. When an import moves or resizes the dock, choose **Keep changes** within 15 seconds. **Restore previous profile** uses a local checkpoint after reopening the Hub or an interrupted confirmation.
+Choose **Include supported Plasma settings** to export dock edge and thickness, desktop card order and visibility, animation speed, and the bundled wallpaper with its placement and focus when active in FluffyOS Focal Image. Profiles with Fit or Centre require a Hub that supports profile version 6. Older profiles use Fill. Imports target the primary display for desktop cards and wallpaper. When an import moves or resizes the dock, choose **Keep changes** within 15 seconds. **Restore previous profile** uses a local checkpoint after reopening the Hub or an interrupted confirmation.
 
 The **Help** tab contains a searchable offline guide and desktop recovery steps. The desktop Assistant card opens the same guide. **Preview support report** shows the system version and display details that the Hub can save as a local text file.
 

@@ -17,12 +17,16 @@ set_source_files_properties(../../desktop/services/DensityMetrics.qml PROPERTIES
 set_source_files_properties(../../desktop/services/WidgetViewport.qml PROPERTIES QT_RESOURCE_ALIAS WidgetViewport.qml)
 set_source_files_properties(../../desktop/services/GamingModeControl.qml PROPERTIES QT_RESOURCE_ALIAS GamingModeControl.qml)
 set_source_files_properties(../../desktop/services/GameLibraryView.qml PROPERTIES QT_RESOURCE_ALIAS GameLibraryView.qml)
+set(wallpaper_ui ../../desktop/wallpapers/org.fluffyos.focalimage/contents/ui)
+set_source_files_properties(${wallpaper_ui}/FocalImage.qml PROPERTIES QT_RESOURCE_ALIAS FocalImage.qml)
+set_source_files_properties(${wallpaper_ui}/crop.js PROPERTIES QT_RESOURCE_ALIAS crop.js)
 qt_add_qml_module(fluffy-hub
     URI FluffyOS.Hub
     QML_FILES Main.qml SetupPage.qml HelpPage.qml Personalise.qml AccentGradient.qml CouchDialog.qml DockEditor.qml LayoutEditor.qml MotionEditor.qml ProfileEditor.qml ../../desktop/services/CardSurface.qml
         ../../desktop/services/WidgetViewport.qml ../../desktop/services/DensityMetrics.qml
         ../../desktop/services/GamingModeControl.qml
         ../../desktop/services/GameLibraryView.qml
+        ${wallpaper_ui}/FocalImage.qml ${wallpaper_ui}/crop.js
 )
 target_sources(fluffy-hub PRIVATE
     ../../desktop/services/desktopservices.cpp
