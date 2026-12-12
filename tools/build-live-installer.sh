@@ -23,15 +23,16 @@ dpkg-source -x "$dsc" "$stage/source"
 
 cd -- "$stage/source"
 base_version=$(dpkg-parsechangelog --show-field Version)
-version=$base_version+fluffyos2
-for patch in partition-label-palette.patch compact-installer.patch; do
+version=$base_version+fluffyos3
+for patch in partition-label-palette.patch compact-installer.patch installer-sidebar-utilities.patch; do
     install -m 0644 -- "$repo/config/live/$patch" "debian/patches/$patch"
     printf '\n%s\n' "$patch" >> debian/patches/series
 done
 {
     printf 'calamares (%s) resolute; urgency=medium\n\n' "$version"
     printf '  * Draw partition legend text with the widget palette.\n'
-    printf '  * Keep navigation visible and make large pages scroll on compact displays.\n\n'
+    printf '  * Keep navigation visible and make large pages scroll on compact displays.\n'
+    printf '  * Give translated sidebar utilities room for their labels.\n\n'
     printf ' -- FluffyOS Build <build@fluffyos.invalid>  %s\n\n' "$(date -R)"
     cat debian/changelog
 } > debian/changelog.fluffy

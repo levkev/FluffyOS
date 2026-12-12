@@ -15,7 +15,7 @@ The development images are for internal testing. Public distribution terms for t
 
 The pinned Kubuntu ISO supplies the amd64 system, upstream package notices, Linux kernel and signed boot components. The image build records the ISO and package hashes and keeps the underlying distribution identification. The installed system continues to use the Ubuntu archive for base updates. [Base manifest](../config/base-manifest.json), [image recipe](live-image.md)
 
-Calamares and the Kubuntu installer prompt are rebuilt from pinned Ubuntu source descriptors and separate patches. Retain complete corresponding source, notices and build instructions for the versions distributed. The build helpers verify the source descriptor hashes. [Calamares helper](../tools/build-live-installer.sh), [chooser helper](../tools/build-live-chooser.sh)
+Calamares, the common Ubuntu installer settings and the Kubuntu installer prompt are rebuilt from pinned Ubuntu source descriptors and separate patches. Retain complete corresponding source, notices and build instructions for the versions distributed. The build helpers verify the source descriptor hashes. [Calamares helper](../tools/build-live-installer.sh), [settings helper](../tools/build-live-settings.sh), [chooser helper](../tools/build-live-chooser.sh)
 
 The Software Properties build uses a pinned Ubuntu source descriptor and a local Qt patch. Retain the verified Ubuntu source archive, package notices and FluffyOS patch with any image containing the rebuilt packages. [Software Properties helper](../tools/build-image-software-properties.sh)
 

@@ -21,6 +21,9 @@ if ! grep -Fxq 'installEFIFallback: false' "$1/etc/calamares/modules/bootloader.
     printf 'The live installer would overwrite the signed EFI fallback\n' >&2
     exit 1
 fi
+catalog=calamares-fluffyos_de.qm
+test -s "$1/etc/calamares/branding/fluffyos/lang/$catalog"
+cmp -- "$1/usr/share/calamares/fluffyos/$catalog" "$1/etc/calamares/branding/fluffyos/lang/$catalog"
 partitions=$1/etc/calamares/modules/partition.conf
 grep -Fxq 'defaultFileSystemType: "ext4"' "$partitions"
 grep -Fxq 'availableFileSystemTypes: ["ext4"]' "$partitions"
