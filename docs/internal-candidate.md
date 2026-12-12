@@ -22,6 +22,14 @@ The English wizard at 1280 × 800 reached Customize. A separate wizard started a
 
 A wizard started at ordinary size and then resized to the compact output retained its navigation buttons and sidebar labels, but clipped the right side of the time zone control. The compact page scroll areas are selected at startup. [Display resize follow-up](https://github.com/levkev/FluffyOS/issues/279)
 
+### Dev67 unencrypted installation
+
+The exact dev67 ISO completed all 43 jobs of the guided offline installation on a disposable 40 GiB virtual disk. With the ISO detached and fresh Secure Boot firmware variables, it reached the FluffyOS sign-in screen. The first sign-in session closed after the test switched virtual consoles during startup. After restarting the display manager and repeating sign-in without switching consoles, the audit confirmed an active Plasma Wayland session.
+
+The installed disk had a FAT32 EFI partition and unencrypted ext4 root. Secure Boot and kernel integrity lockdown were enabled. The firmware registered FluffyOS and the fallback boot file matched shim byte for byte. The nine pinned FluffyOS application packages, Hub and Bridge hashes, and six launcher icons matched the verified inputs. APT and dpkg checks passed, the live installer packages were absent, and the system Flatpak scope was empty.
+
+The separate encrypted installation reached filesystem copying. The host stopped responding to reads on D: before installation completion could be observed. Encrypted boot and Safe Graphics recovery for dev67 are still pending. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
 ## Dev66 image
 
 | Item | Evidence |
