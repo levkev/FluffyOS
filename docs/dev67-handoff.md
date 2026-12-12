@@ -1,0 +1,61 @@
+# Dev67 internal engineering handoff
+
+Use this build for internal review only. Start in `D:/FluffyOS-dev/release-review/dev67/`. The [candidate record](internal-candidate.md#dev67-image) covers the exact ISO. The [acceptance table](release-acceptance.md) distinguishes checks on other builds and open hardware tests.
+
+## Verify the files
+
+| Artifact | Value |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev67-amd64.iso` |
+| Image SHA-256 | `777d1d53eeedf9239972d7d999294ee1b3987c96d243817cdf0d91c5e0d5a2bd` |
+| Base | `../../downloads/kubuntu-26.04.1/kubuntu-26.04.1-desktop-amd64.iso` |
+| Base SHA-256 | `831e4d4bb85098339ba43d3502cd6619b27e76daf37246a084cd68a6413090b8` |
+| Image build inputs | `FluffyOS-0.1.0-dev67-amd64.iso.inputs.txt` |
+| Installed content and notices | `filesystem.manifest`, `packages.tsv`, `snaps.tsv`, `licenses.tsv`, `license-notices.tar.gz`, `snap-licenses.tsv` |
+
+From a Linux or MSYS2 shell in the dev67 directory, run the following check. Keep the relative paths intact. The manifest also references the base ISO, shared packages and `../dev66/handoff.sha256`.
+
+```sh
+sha256sum --strict --quiet -c handoff.sha256
+```
+
+The 2,168-entry snapshot for [#325](https://github.com/levkev/FluffyOS/issues/325) has manifest SHA-256 `f6c9177de126526c3ae4d5331c056a42de312f60bc6449f4a64a9d15ecb67964`. Later evidence additions will change this digest without necessarily changing the image.
+
+## Rebuild in a disposable Kubuntu guest
+
+Each source archive is named `source-<commit>.tar`. Extract each into its own directory.
+
+| Source | Commit |
+| --- | --- |
+| Image recipe | `500a73a8f7e41affffa4171ceefa0d937d92d3f0` |
+| Nine FluffyOS packages at `0.1.0~dev65` | `b2ba5c2783b73c350876542fc118db54e8db105c` |
+| Four Calamares packages at `3.3.14-0ubuntu25+fluffyos5` | `40d9334d7ecf6d91b690713c6892d1bfd2067719` |
+
+1. Verify the base against the [base manifest](../config/base-manifest.json). Use the [package instructions](../README.md#build-local-debian-packages) and [live image guide](live-image.md) with the archived sources. Retained upstream files and patches are under `corresponding-source/`.
+2. To reuse the original inputs, collect only the 293 files ending in `.deb` listed by `handoff.sha256` into an empty package directory. The manifest lists 16 in `packages/`, 17 in `../dev45/packages/`, 245 in `../dev50/steam-inputs/`, three in `../dev52/software-properties-packages/` and 12 in `../dev56/packages/`. All names and hashes matched the image input list.
+3. Run the archived image recipe with the verified base, package directory and a fresh output path. Compare its input list with the original. Use `verification/build-image.sh`, `verification/iso-build.log` and `verification/verify-media.sh` as records of the original VM layout and checks. Qualify the rebuilt media separately.
+
+## Screenshots from installed dev67 sessions
+
+The paths below are relative to `verification/`. These are actual VM screenshots. The customized layout comes from the [profile and upgrade test](https://github.com/levkev/FluffyOS/issues/286).
+
+| View | Screenshot |
+| --- | --- |
+| Default Fluffy Neon at 1280 × 800 | `desktop-views/neon.png` |
+| Forest Green night wallpaper, solid cards and left dock | `appearance/custom-desktop.png` |
+| Opaque Fluffy High Contrast at 1280 × 800 | `desktop-views/high-contrast.png` |
+| Compact high contrast at 800 × 600, before and after scrolling | `desktop-views/compact-hc.png`, `desktop-views/compact-scrolled.png` |
+| Offline help search and article | `desktop-views/help-focus.png`, `desktop-views/help-article.png` |
+| Fluffy Neon restored at 800 × 600 | `desktop-views/compact-neon.png` |
+
+A fresh overlay of the guided installation booted without networking or installation media. On Plasma Wayland, changing to Fluffy High Contrast made the cards opaque. At 800 × 600, the columns scrolled independently to expose **Power** and **Desktop help**. After clicking the search field and typing “high contrast”, Tab focused the result and Enter opened the offline article. Both colour changes succeeded with Mesa DRI2 warnings. The GPU reading stayed unavailable in this VM.
+
+See the [brand inventory](../config/design-reference-manifest.json), [wallpapers](design/preset-wallpapers.md), [palette schema](../schemas/palette-v1.schema.json) and [theme capabilities](../config/theme-capabilities.json) for the design sources and supported controls.
+
+## Recovery and release limits
+
+- The offline guided ext4 and LUKS2 checks are under `verification/plain-install/` and `verification/encrypted-install/`. The read-only recovery copy is under `verification/safe-recovery/`. Follow the [recovery guide](recovery.md) for readable defaults, retained kernels, file backup and interrupted updates.
+- Use the [upgrade and Breeze removal guide](package-upgrades.md) to preserve profiles and preview removal. The dev67 [customization walkthrough](release-acceptance.md#customisation-demonstration) used a test update. The [APT rehearsal](https://github.com/levkev/FluffyOS/issues/323) used temporary keys.
+- An open installer window can clip the time zone control after the display shrinks. [Installer retest](https://github.com/levkev/FluffyOS/issues/283), [KWin crashes](https://github.com/levkev/FluffyOS/issues/288) and [idle CPU](https://github.com/levkev/FluffyOS/issues/305) remain tracked separately.
+- [Physical hardware](https://github.com/levkev/FluffyOS/issues/55), [native performance](https://github.com/levkev/FluffyOS/issues/84), [signed-in Steam play](https://github.com/levkev/FluffyOS/issues/133) and [screen reader listening](https://github.com/levkev/FluffyOS/issues/107) still need confirmation.
+- Review [Snap sources](dev67-snap-review.md) and [distribution terms](distribution-review.md) before any release decision. The handoff provides no authorization to publish.
