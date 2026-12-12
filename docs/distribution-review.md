@@ -27,6 +27,14 @@ Use the internal candidate bundle's `licenses.tsv` to locate the full notice in 
 
 For Snaps, `snap-licenses.tsv` ties each embedded declaration to an exact payload hash and revision. A blank declaration needs manual review. Review staged components and their sources before approving redistribution. [Dev40 Snap evidence](https://github.com/levkev/FluffyOS/issues/117)
 
+## Dev67 provenance
+
+The internal handoff on D: contains the eight upstream source descriptors and every archive they reference for Calamares, Calamares settings, the live chooser, Plasma Welcome, Plasma Workspace, Software Properties, libplasma and the Steam installer package. The corresponding-source directory includes the FluffyOS build helpers and patches for the six modified upstream sources. The project archive identifies the source commit for all nine FluffyOS packages. [Dev67 handoff](internal-candidate.md#dev67-image)
+
+The files under `verification/provenance/` map all 293 pinned package inputs to hash-verified copies on D: and associate the retained sources with their exact installed binary versions. The Kubuntu media checksum verified against the pinned Ubuntu CD Image signing key, and the downloaded base ISO matched that signed checksum. The 2,459 Debian inventory entries matched the image manifest and referenced 1,276 distinct archived notices. Eight of ten distinct Snap payloads had no embedded licence declaration and remain on the review list.
+
+Canonical’s policy was checked on 2026-12-12. It permits internal modifications and describes an approval or licensing route for redistribution of a modified image associated with its marks, including Kubuntu. Package licences also apply. Dev67 remains internal pending the owner’s distribution decision and review of the exact image, upstream marks, and bundled assets. [Canonical intellectual property policy](https://canonical.com/legal/intellectual-property-policy)
+
 ## Approval record
 
 Before public distribution, record project license choices, permissions and origin for supplied and derived artwork, a product-name review, and the approved plan for the base image, source obligations and any proprietary payloads. Keep the exact reviewed image hash with these decisions. [Release review issue](https://github.com/levkev/FluffyOS/issues/79)
