@@ -26,10 +26,21 @@ Check the proposed solid-background contrast with `python3 tools/check-palette.p
 
 ## Build local Debian packages
 
-In the Kubuntu development guest, install `debhelper`, `libglib2.0-dev`, `pkgconf` and `python3` along with the development packages above, then run `dpkg-buildpackage -b -us -uc` from the checkout. The package build runs the appearance and palette checks and writes the Debian packages to the parent directory. From that directory, install the local desktop metapackage with its matching component packages.
+Start in a fresh checkout or an extracted source archive in a disposable Kubuntu 26.04 VM. Use an empty parent directory for this build so packages from earlier builds cannot enter the install command. From the source root, ask APT to read the build dependencies from [debian/control](debian/control). This also installs the Qt translation tools required by the full build.
 
 ```sh
-sudo apt install ./fluffyos-*.deb
+sudo apt update
+sudo apt install build-essential
+sudo apt-get build-dep ./
+dpkg-checkbuilddeps
+dpkg-buildpackage -b -us -uc
+```
+
+The build runs the project tests and writes the nine FluffyOS packages into the parent directory. From the same source root, preview the installation and check that the nine FluffyOS packages have matching versions before installing them.
+
+```sh
+apt-get --simulate install ../fluffyos-*.deb
+sudo apt install ../fluffyos-*.deb
 ```
 
 In the disposable Plasma session, apply Fluffy Neon with its wallpaper, branding, dock, status panel and desktop widgets. The layout reset replaces the current Plasma panels and desktop widget arrangement.
@@ -62,7 +73,7 @@ Choose **Fluffy Dawn** in the same panel for warm light surfaces, dark plum text
 
 In **Personalise → Appearance profiles**, name and export the applied palette and card settings. Choose a folder and enter a file name in the save dialog. Open a `.fluffyprofile` file with **Import**, preview it, and select which groups to apply. **Restore previous profile** restores those groups even after reopening the Hub. The file is a local JSON document containing appearance settings and version metadata.
 
-In the same dialog, select **Fluffy Neon**, **Cyber Ice**, **Sakura Night**, **Midnight Stealth**, **Light** or **Forest Green**, then choose **Preview preset**. Leave checked the palette, card and wallpaper settings you want to apply. After applying, refine the result under **Personalise**, including the tint used for cards with light text, or export it under a new profile name.
+In the same dialog, select **Fluffy Neon**, **Cyber Ice**, **Sakura Night**, **Midnight Stealth**, **Light** or **Forest Green**. Choose **Wallpaper 1** or **Wallpaper 2**, then select **Preview preset**. To change only the wallpaper on your primary display, leave only the wallpaper option checked before applying. After applying, refine the result under **Personalise**, including the tint used for cards with light text, or export it under a new profile name.
 
 Fluffy Hub, Fluffy Bridge, the FluffyOS Plasma widgets and wallpaper settings, and the offline guide are available in English and German. Choose the interface language in KDE System Settings under **Region & Language**, then log out and back in. Keyboard layouts, dates, numbers and the timezone use the corresponding system settings independently.
 
@@ -80,7 +91,7 @@ See the [live-image build and verification guide](docs/live-image.md).
 
 The [offline recovery guide](docs/recovery.md) covers desktop and boot problems, file backup from the live session, and interrupted updates.
 
-See the [dev62 internal review build](docs/internal-candidate.md#dev62-image) for its checksum, verification and outstanding qualification.
+See the [dev67 internal engineering handoff](docs/dev67-handoff.md) for checksums, rebuild inputs, VM screenshots and outstanding qualification.
 
 ## Set up game launchers
 

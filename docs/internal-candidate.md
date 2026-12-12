@@ -28,7 +28,83 @@ The exact dev67 ISO completed all 43 jobs of the guided offline installation on 
 
 The installed disk had a FAT32 EFI partition and unencrypted ext4 root. Secure Boot and kernel integrity lockdown were enabled. The firmware registered FluffyOS and the fallback boot file matched shim byte for byte. The nine pinned FluffyOS application packages, Hub and Bridge hashes, and six launcher icons matched the verified inputs. APT and dpkg checks passed, the live installer packages were absent, and the system Flatpak scope was empty.
 
-The separate encrypted installation reached filesystem copying. The host stopped responding to reads on D: before installation completion could be observed. Encrypted boot and Safe Graphics recovery for dev67 are still pending. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+### Dev67 encrypted offline installation
+
+The first encrypted run stopped during filesystem copying after Windows logged repeated USB storage resets on D:. After the host restarted, the full ISO checksum matched. A fresh offline run on a blank 40 GiB virtual disk completed all 44 Calamares jobs. Guided encryption created a 300 MiB FAT32 EFI partition, a 4 GiB ext4 boot partition and an ext4 root inside LUKS2.
+
+The disk booted with the ISO detached and fresh Microsoft-enrolled Secure Boot variables. Plymouth displayed the US keyboard indicator, rejected an incorrect passphrase and accepted the correct one. The installed system reached the FluffyOS greeter and signed into Plasma Wayland.
+
+The audit verified kernel integrity lockdown, the FluffyOS firmware entry and the EFI fallback matching shim. The nine pinned FluffyOS packages, Hub and Bridge executable hashes and all six launcher icons matched the image inputs. APT and dpkg checks passed, the live installer was absent and system Flatpak was empty. Evidence is in the internal handoff under `verification/encrypted-install`. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
+### Dev67 Safe Graphics recovery
+
+The exact dev67 ISO booted offline in Safe Graphics under Secure Boot with kernel integrity lockdown and `nomodeset`. **Try FluffyOS** reached Plasma Wayland, and **Desktop help** opened the Hub's **Recover from a boot problem** topic.
+
+The encrypted dev67 disk was attached read-only. The live session opened LUKS2 read-only, mounted ext4 without journal replay and copied the test user's shell configuration and Plasma layout to a separate blank 1 GiB virtual backup disk. Both copied files matched their original SHA-256 values after the backup was remounted. Both mounts and the mapping closed, and the source disk's full SHA-256 matched before and after recovery.
+
+The internal handoff includes the evidence in `verification/safe-recovery`. All 154 entries in `handoff.sha256` passed verification after the encrypted installation and recovery evidence was added. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
+### Dev67 virtual desktop performance
+
+Clean Kubuntu 26.04.1 and the exact dev67 installation ran sequentially in disposable QEMU 11.1.4 WHPX overlays on an Intel Core Ultra 7 265KF. Each guest used four vCPUs, 8 GiB RAM, no network adapter and VirtIO video at 1280 × 800, 74.99 Hz and 100% scale. Both sessions were active and unlocked on Wayland. Both used Linux `7.0.0-30-generic` and KWin `4:6.6.6-0ubuntu0.1`. Kubuntu used Plasma Workspace `4:6.6.6-0ubuntu0.1` and Mesa `26.0.8-1ubuntu0.3`. Dev67 used Workspace `4:6.6.6-0ubuntu0.1+fluffyos2`, Mesa `26.2.4-1ubuntu1~26.04.1` and the dev65 desktop packages.
+
+Each profile settled for 30 seconds before three 60-second samples. The CPU measurement uses active guest ticks from `/proc/stat` and expresses them as a percentage of one vCPU. Memory is total process proportional set size (PSS) from `/proc/*/smaps_rollup`, which apportions shared pages. Shipped Fluffy Neon used the static wallpaper, translucent cards and normal Plasma motion. The reduced-motion run used the same wallpaper with opaque High Contrast cards and a zero Plasma animation factor.
+
+| Profile | Guest CPU samples (% of one vCPU) | Median CPU (%) | Guest PSS samples (MiB) | Median PSS (MiB) |
+| --- | --- | ---: | --- | ---: |
+| Stock Kubuntu | 0.22, 12.83, 0.20 | 0.22 | 1445.87, 1445.96, 1446.03 | 1445.96 |
+| Shipped Fluffy Neon | 1.58, 2.75, 1.70 | 1.70 | 1317.82, 1322.69, 1323.79 | 1322.69 |
+| Fluffy High Contrast, reduced motion | 1.62, 1.47, 1.67 | 1.62 | 1329.68, 1327.68, 1324.88 | 1327.68 |
+| Fluffy Neon with tracked KMines | 0.55, 2.28, 0.43 | 0.55 | 1388.01, 1367.84, 1367.86 | 1367.86 |
+
+| Profile | Plasma Shell PSS (MiB) | KWin PSS (MiB) | Sensor service PSS (MiB) | FluffyOS gaming service PSS (MiB) | KMines PSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock Kubuntu | 328.82 | 125.40 | — | — | — |
+| Shipped Fluffy Neon | 349.54 | 113.45 | 6.79 | 3.07 | — |
+| Fluffy High Contrast, reduced motion | 354.97 | 114.05 | 6.91 | 3.12 | — |
+| Fluffy Neon with tracked KMines | 355.55 | 115.46 | 6.87 | 3.11 | 60.98 |
+
+The shipped desktop's median CPU was 1.48 percentage points above stock in this VM run, above the initial 1-point engineering target. Stock reached 12.83% in the second interval. The Discover notifier and PackageKit had combined median PSS of 188.09 MiB in stock and 57.33 MiB under Fluffy Neon. The background-service and package differences limit attribution of the total CPU and memory gaps. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
+
+FluffyOS owned GameMode for one tracked KMines process throughout the gaming run. The System card reported that CPU and RAM updates were paused. The D-Bus trace recorded both sensor unsubscriptions when GameMode activated and both subscriptions after the game stopped. The game sat at its initial board. Native GPU utilization, game frame-time and power measurements remain open. Logs, screenshots and the sampler are in the internal handoff under `verification/desktop-performance`. [Native performance qualification](https://github.com/levkev/FluffyOS/issues/84)
+
+#### Dev67 desktop idle CPU attribution
+
+A fresh offline overlay repeated the dev67 Wayland setup at 1280 × 800 and 74.99 Hz. In one sign-in, the System card started in its shipped state, paused when Gaming Mode was forced on without a game, resumed under Auto, stopped when the card was hidden, and resumed when the card was restored. Each phase settled for 18 seconds and ran for 45 seconds. Aggregate CPU came from `/proc/stat`. Per-process CPU came from the user and system tick differences of processes present at both endpoints with the same PID and start time.
+
+| Phase | Guest | Plasma Shell | KWin | Sensor service | KDE Connect |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default before Gaming Mode | 1.64 | 0.67 | 0.31 | 0.09 | 0.36 |
+| Gaming Mode on, no game | 0.58 | 0.07 | 0.00 | 0.02 | 0.36 |
+| Default before hiding System | 1.55 | 0.67 | 0.36 | 0.09 | 0.36 |
+| System card hidden, Gaming Mode inactive | 0.91 | 0.04 | 0.00 | 0.02 | 0.33 |
+| Default restored | 1.60 | 0.69 | 0.33 | 0.11 | 0.36 |
+
+Values are percentages of one vCPU. The D-Bus trace confirmed that both sensor subscriptions stopped and resumed in each control. Guest CPU fell in both controls and rose again when the shipped setup returned. Most of the change appeared in Plasma Shell and KWin. The sensor daemon was a smaller contributor. The forced mode also changes GameMode state, while hiding the card changes its layout. These controls point to updating and rendering the System card as a combined cost. An isolated change is still needed to measure the cost of repainting the rings. The logs and screenshots are in the internal handoff under `verification/idle-attribution`. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
+
+#### Dev67 System card rendering controls
+
+Two fresh dev67 overlays used the same offline Wayland display and normal Fluffy Neon appearance as the attribution run. Each phase restarted Plasma Shell, settled for 24 seconds and measured 45 seconds with Gaming Mode inactive and the System card visible. The rounding experiment used the same whole percent for the text and arc. The second experiment tested a separate freshness flag that retained expiry, disabled expiry as a diagnostic, and froze the displayed values while leaving the sensors and timer running.
+
+| Phase | Guest | Plasma Shell | KWin | Sensor service |
+| --- | ---: | ---: | ---: | ---: |
+| Rounding comparison, first baseline | 1.55 | 0.60 | 0.33 | 0.09 |
+| Rounding comparison, first rounded-ring run | 1.71 | 0.73 | 0.38 | 0.13 |
+| Rounding comparison, second baseline | 1.62 | 0.80 | 0.36 | 0.11 |
+| Rounding comparison, second rounded-ring run | 2.62 | 1.04 | 0.49 | 0.13 |
+| Freshness comparison, first baseline | 1.58 | 0.78 | 0.33 | 0.07 |
+| Separate freshness flag with seven-second expiry | 1.24 | 0.49 | 0.20 | 0.09 |
+| Diagnostic without the freshness timer | 1.31 | 0.58 | 0.27 | 0.11 |
+| Diagnostic with fixed readings on screen | 2.02 | 0.69 | 0.33 | 0.09 |
+| Freshness comparison, final baseline | 6.93 | 0.95 | 5.40 | 0.11 |
+
+Values are percentages of one vCPU. Rounding the rings showed no CPU reduction in either interval. Freezing the display also showed no reduction. A separate freshness flag, with expiry still enabled, measured 1.24% versus 1.58% in the first baseline of its series. Removing expiry measured 1.31%. The final baseline spiked to 6.93%, including 5.40% in KWin. Repeat the freshness comparison and check the timeout and recovery behavior before drawing a release performance conclusion. These are short VM diagnostics using the dev67 guest, with the original source restored in both overlays. Logs, exact QML variants and screenshots are in the internal handoff under `verification/metric-ring-controls`. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
+
+### Dev67 Orca audio
+
+On the verified dev67 installation, a disposable offline QEMU WHPX overlay ran the bundled Orca 50.2 with Speech Dispatcher 0.12.1 and its eSpeak backend. In the English (America) voice, Orca requested labels for the offline guide search and its first recovery result, the controller test, audio device chooser, Steam Big Picture, Gaming Mode and System Monitor. The emulated Intel HDA output recorded PCM clips while each control was focused.
+
+A local English transcription pass without a label prompt recovered the complete labels for Search the offline guide, Test a game controller, Choose an audio device, Open Steam Big Picture and System Monitor. It rendered Restore a usable desktop and Gaming mode imperfectly. The logs include both transcription passes, the matching Orca requests and the focus screenshots under `verification/orca-audio` in the internal handoff. The result covers the tested virtual output and leaves human listening and physical audio open. [Screen-reader qualification](https://github.com/levkev/FluffyOS/issues/107), [Transcription tool](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907)
 
 ## Dev66 image
 
@@ -54,6 +130,18 @@ The separate `+fluffyos5` installer packages fixed both clipped sidebar labels i
 The exact ISO completed all 43 jobs in the normal guided offline ext4 installation. With the ISO detached and fresh Secure Boot firmware variables, the installed disk reached the FluffyOS greeter and signed in to Plasma Wayland. The running system reported integrity lockdown, a FAT32 EFI partition and unencrypted ext4 root. Firmware registered FluffyOS, and the EFI fallback matched shim byte for byte. All nine application packages, the Hub and Bridge binary hashes, six launcher icons, clean dpkg and APT state and empty system Flatpak state passed verification. The installed audit and screenshots are in `verification/plain-install`.
 
 On that installation, Fluffy Hub listed all six palettes and previewed both Forest Green wallpapers. Applying Wallpaper 2 changed the desktop and card tint. **Restore previous profile** returned the original Fluffy Neon wallpaper and accents. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
+
+### Dev66 standard-account authorization
+
+A standard account with only its private group exercised the installed desktop offline. Backports, LVFS testing, Discover Software Sources, Fluffy Hub's Additional Drivers entry and Discover's KMines removal requested administrator credentials. Entering the standard account's password failed. Cancelling each prompt preserved the configured APT sources, firmware remotes and sampled package state, and KMines stayed installed.
+
+A scoped, signed local APT fixture supplied an install candidate and an update in Discover. Both actions requested administrator credentials and rejected the standard account's password. After cancellation the install probe was absent, the update probe stayed at version `1.0-1`, and no offline update was prepared.
+
+With the Flathub descriptor staged in the disposable guest, the installed Flatpak helper also requested administrator credentials, rejected the standard account's password and returned a denial after cancellation. The system Flatpak app list stayed empty and the remote configuration hash matched its baseline. The Hub's offline Bottles setup stopped at the remote network preflight.
+
+With virtual networking enabled, Fluffy Hub's Install Bottles action denied the standard account password in two cases. With Flathub configured, the system application install stopped before any app or runtime appeared. With the remote absent, Flathub setup stopped before any remote appeared. Cancelling preserved each baseline and left the Install Bottles action available. Actual driver and firmware writes remain open.
+
+The screenshots and sampled state are in `verification/authorization`. The dev66 handoff contains 194 checksummed entries. [Dev66 authorization](https://github.com/levkev/FluffyOS/issues/277)
 
 ### Dev66 encrypted offline installation
 
