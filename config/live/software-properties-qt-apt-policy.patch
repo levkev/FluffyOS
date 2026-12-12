@@ -1,0 +1,49 @@
+--- a/softwareproperties/qt/SoftwarePropertiesQt.py
++++ b/softwareproperties/qt/SoftwarePropertiesQt.py
+@@ -251,18 +251,24 @@
+
+   def show_auto_update_level(self):
+     """Represent the level of update automation in the user interface"""
+-    level = self.get_update_automation_level()
+-    if level == None:
+-        self.userinterface.radiobutton_updates_inst_sec.setChecked(False)
+-        self.userinterface.radiobutton_updates_download.setChecked(False)
+-        self.userinterface.radiobutton_updates_notify.setChecked(False)
+-    if level == softwareproperties.UPDATE_MANUAL or\
+-       level == softwareproperties.UPDATE_NOTIFY:
+-        self.userinterface.radiobutton_updates_notify.setChecked(True)
+-    elif level == softwareproperties.UPDATE_DOWNLOAD:
+-        self.userinterface.radiobutton_updates_download.setChecked(True)
+-    elif level == softwareproperties.UPDATE_INST_SEC:
+-        self.userinterface.radiobutton_updates_inst_sec.setChecked(True)
++    # Rendering the saved policy must not invoke the write handler.
++    with (
++        QSignalBlocker(self.userinterface.radiobutton_updates_inst_sec),
++        QSignalBlocker(self.userinterface.radiobutton_updates_download),
++        QSignalBlocker(self.userinterface.radiobutton_updates_notify),
++    ):
++        level = self.get_update_automation_level()
++        if level == None:
++            self.userinterface.radiobutton_updates_inst_sec.setChecked(False)
++            self.userinterface.radiobutton_updates_download.setChecked(False)
++            self.userinterface.radiobutton_updates_notify.setChecked(False)
++        if level == softwareproperties.UPDATE_MANUAL or\
++           level == softwareproperties.UPDATE_NOTIFY:
++            self.userinterface.radiobutton_updates_notify.setChecked(True)
++        elif level == softwareproperties.UPDATE_DOWNLOAD:
++            self.userinterface.radiobutton_updates_download.setChecked(True)
++        elif level == softwareproperties.UPDATE_INST_SEC:
++            self.userinterface.radiobutton_updates_inst_sec.setChecked(True)
+
+   def init_distro(self):
+     text = _("Software updates")
+@@ -445,6 +451,9 @@
+   def set_update_automation_level(self, selected):
+     """Call the backend to set the update automation level to the given
+        value"""
++    if not selected:
++        return
++
+     if self.userinterface.radiobutton_updates_download.isChecked():
+         SoftwareProperties.set_update_automation_level(self, softwareproperties.UPDATE_DOWNLOAD)
+     elif self.userinterface.radiobutton_updates_inst_sec.isChecked():

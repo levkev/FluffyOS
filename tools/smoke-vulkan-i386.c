@@ -22,7 +22,8 @@ static void check(const char *operation, VkResult value)
     }
 }
 
-void _start(void)
+/* The kernel enters here directly, without a C caller's return address. */
+__attribute__((force_align_arg_pointer)) void _start(void)
 {
     VkInstance instance;
     const VkInstanceCreateInfo instance_info = { .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };

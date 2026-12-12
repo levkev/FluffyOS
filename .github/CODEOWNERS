@@ -1,0 +1,15 @@
+# Default owners for FluffyOS — at least one maintainer reviews every PR
+* @satixfied @admiraly
+
+# Governance, CI, and agent guardrails
+/.github/ @satixfied @admiraly
+/REPO_RULES.md @satixfied @admiraly
+/AGENTS.md @satixfied @admiraly
+/CLAUDE.md @satixfied @admiraly
+
+# Architecture decisions, packaging, and live-image tooling
+/docs/decisions/ @satixfied @admiraly
+/debian/ @satixfied @admiraly
+/config/live/ @satixfied @admiraly
+/tools/build-live-* @satixfied @admiraly
+/tools/build-image-* @satixfied @admiraly

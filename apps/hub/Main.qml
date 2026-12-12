@@ -58,7 +58,10 @@ Kirigami.ApplicationWindow {
         density: window.appearance.effective.density
     }
     onClosing: close => {
-        if (dockLayout.pending || dockLayout.busy || profiles.pending) {
+        if (desktopActions.installingLauncher) {
+            close.accepted = false;
+            desktopActions.cancelLauncherInstall();
+        } else if (dockLayout.pending || dockLayout.busy || profiles.pending) {
             close.accepted = false;
         }
     }
@@ -300,6 +303,24 @@ Kirigami.ApplicationWindow {
                     onClicked: couchDialog.open()
                 }
 
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    wrapMode: Text.Wrap
+                    text: desktopActions.launcherInstallStatus
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    wrapMode: Text.WrapAnywhere
+                    textFormat: Text.PlainText
+                    text: desktopActions.launcherInstallDetails
+                }
+                Controls.Button {
+                    visible: desktopActions.installingLauncher
+                    text: qsTr("Cancel installation")
+                    onClicked: desktopActions.cancelLauncherInstall()
+                }
                 Repeater {
                     model: [
                         { title: qsTr("Steam"), route: "steam" },
@@ -327,11 +348,23 @@ Kirigami.ApplicationWindow {
                         }
                         Controls.Button {
                             Layout.minimumHeight: metrics.rowHeight
-                            text: qsTr("Open %1").arg(parent.modelData.title)
-                            enabled: parent.installed && !parent.checking
-                            onClicked: desktopActions.activate(parent.modelData.route)
+                            text: (parent.nativeLauncher || parent.installed ? qsTr("Open %1")
+                                : qsTr("Install %1")).arg(parent.modelData.title)
+                            enabled: parent.installed || (!parent.nativeLauncher && !parent.checking
+                                && !desktopActions.installingLauncher)
+                            onClicked: {
+                                if (parent.installed)
+                                    desktopActions.activate(parent.modelData.route);
+                                else
+                                    desktopActions.installLauncher(parent.modelData.route);
+                            }
                         }
                     }
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    text: qsTr("Install Heroic and Bottles system-wide from Flathub. Setup requires internet access and may ask for an administrator password.")
                 }
                 Controls.Button {
                     text: qsTr("Refresh launcher status")

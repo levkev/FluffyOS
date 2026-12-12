@@ -10,7 +10,12 @@ dock.writeConfig("role", "dock");
 dock.addWidget("org.kde.plasma.kickoff");
 const tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
+const liveInstaller = "kubuntu-calamares.desktop";
+const liveSession = applicationExists(liveInstaller);
 const launchers = ["applications:org.kde.dolphin.desktop"];
+if (liveSession) {
+    launchers.push("applications:" + liveInstaller);
+}
 if (defaultApplication("browser")) {
     launchers.push("preferred://browser");
 }
@@ -36,6 +41,15 @@ status.addWidget("org.kde.plasma.digitalclock");
 // Place desktop widgets only on the primary Plasma screen, leaving secondary displays clear.
 const desktop = desktopsForActivity(currentActivity()).find(item => item.screen === 0);
 if (desktop) {
+    if (liveSession) {
+        desktop.currentConfigGroup = ["General"];
+        if (Number(desktop.readConfig("filterMode", 0)) === 0) {
+            // Keep the live shortcut files in Desktop without drawing them beneath the widgets.
+            desktop.writeConfig("filterPattern",
+                [liveInstaller, "org.kfocus.web.howtos.desktop", "org.kubuntu.web.home.desktop"].join(" "));
+            desktop.writeConfig("filterMode", 2);
+        }
+    }
     const area = screenGeometry(desktop.screen);
     const margin = Math.round(gridUnit * 1.35);
     const compact = area.width < 1400 || area.height < 850;

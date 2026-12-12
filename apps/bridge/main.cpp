@@ -578,14 +578,10 @@ private:
                     || inspectWindowsFile(ownedFile(id, record)).type != selected.type) {
                     return CommandResult{false, {}, QObject::tr("Could not prepare a valid copy of the selected file.")};
                 }
-                auto result = Bottles::create(bottleName(id));
-                const auto available = Bottles::environments();
-                result.ok = result.ok && available.ok
-                    && QJsonDocument::fromJson(available.output.toUtf8()).object().contains(bottleName(id));
-                return result;
+                return Bottles::create(bottleName(id));
             }, [this, id, record, install](const auto &result) {
                 if (!result.ok) {
-                    progress->setText(tr("The environment could not be created. Check the log or continue in Bottles."));
+                    progress->setText(tr("Windows environment setup could not be confirmed. Show log has details."));
                     return;
                 }
                 launchNew(id, record, install);

@@ -1,6 +1,9 @@
 #include "bottles.h"
 
+#include <QCoreApplication>
 #include <QDir>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
@@ -36,8 +39,16 @@ Bridge::CommandResult runFlatpak(const QStringList &args, int timeout)
     }
     const QString output = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
     const QString errors = QString::fromUtf8(process.readAllStandardError()).trimmed();
-    return {process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0,
-            output, (errors + u'\n' + output).trimmed().right(16000)};
+    const QString log = (output.right(6000) + u'\n' + errors.right(5000)).trimmed();
+    if (process.exitStatus() != QProcess::NormalExit) {
+        return {false, output, QCoreApplication::translate("Bottles", "Flatpak or Bottles stopped unexpectedly.")
+                  + u'\n' + log};
+    }
+    if (process.exitCode() != 0) {
+        return {false, output, QCoreApplication::translate("Bottles", "Flatpak or Bottles exited with status %1.")
+                  .arg(process.exitCode()) + u'\n' + log};
+    }
+    return {true, output, log};
 }
 }
 
@@ -56,13 +67,36 @@ CommandResult Bottles::capabilities()
 
 CommandResult Bottles::environments()
 {
-    return cli({QStringLiteral("--json"), QStringLiteral("list"), QStringLiteral("bottles")});
+    auto result = cli({QStringLiteral("--json"), QStringLiteral("list"), QStringLiteral("bottles")});
+    if (result.ok && !QJsonDocument::fromJson(result.output.toUtf8()).isObject()) {
+        result.ok = false;
+        result.log.prepend(QCoreApplication::translate("Bottles", "Bottles returned an invalid environment list.")
+                           + u'\n');
+    }
+    return result;
 }
 
 CommandResult Bottles::create(const QString &environment)
 {
-    return cli({QStringLiteral("new"), QStringLiteral("--bottle-name"), environment,
-                QStringLiteral("--environment"), QStringLiteral("application")}, 900000);
+    auto creation = cli({QStringLiteral("new"), QStringLiteral("--bottle-name"), environment,
+                         QStringLiteral("--environment"), QStringLiteral("application")}, 900000);
+    const auto listing = environments();
+    const bool found = listing.ok && QJsonDocument::fromJson(listing.output.toUtf8()).object().contains(environment);
+    const QString creationStatus = creation.ok
+        ? QCoreApplication::translate("Bottles", "Bottles creation command completed.")
+        : QCoreApplication::translate("Bottles", "Bottles creation command failed.");
+    QString listingStatus;
+    if (!listing.ok) {
+        listingStatus = QCoreApplication::translate("Bottles", "Checking Bottles for the saved environment failed.");
+    } else if (!found) {
+        listingStatus = QCoreApplication::translate("Bottles", "The environment is missing from the Bottles list.");
+    } else {
+        listingStatus = QCoreApplication::translate("Bottles", "Bottles lists the saved environment.");
+    }
+    creation.log = (creationStatus + u'\n' + creation.log + QStringLiteral("\n\n")
+                    + listingStatus + u'\n' + listing.log).trimmed();
+    creation.ok = creation.ok && found;
+    return creation;
 }
 
 CommandResult Bottles::programs(const QString &environment)

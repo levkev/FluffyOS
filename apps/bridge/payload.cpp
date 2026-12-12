@@ -41,9 +41,14 @@ namespace Bridge
 QStringList payloadNames(const QString &source, const QStringList &companions)
 {
     const QFileInfo main(source);
-    if (!main.isFile() || main.isSymLink()) {
+    if (!main.isFile() || main.isSymLink() || !main.isReadable()) {
         return {};
     }
+    if (companions.isEmpty()) {
+        // Standalone files are staged as source.exe or source.msi.
+        return {main.fileName()};
+    }
+
     const auto directory = main.canonicalPath();
     QStringList names;
     QSet<QString> insensitiveNames;

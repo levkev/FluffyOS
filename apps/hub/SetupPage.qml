@@ -156,7 +156,7 @@ ColumnLayout {
                 text: setup.desktopActions.inspectingLaunchers ? qsTr("Checking for Heroic…")
                     : !setup.desktopActions.flatpakStatusKnown ? qsTr("Heroic status is unavailable.")
                     : setup.desktopActions.flatpakLauncherInstalled("heroic") ? qsTr("Heroic is installed.")
-                    : qsTr("Heroic is available separately in Discover when you are online.")
+                    : qsTr("Install Heroic and Bottles from Games when you are online.")
             }
             Flow {
                 Layout.fillWidth: true
@@ -172,8 +172,8 @@ ColumnLayout {
                     onClicked: setup.desktopActions.activate("heroic")
                 }
                 Controls.Button {
-                    text: qsTr("Find apps in Discover")
-                    onClicked: setup.desktopActions.activate("discover")
+                    text: qsTr("Set up launchers")
+                    onClicked: setup.hubPageRequested(1)
                 }
             }
 

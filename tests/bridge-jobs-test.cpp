@@ -52,6 +52,33 @@ private slots:
         QVERIFY(QFileInfo::exists(shortcut.fileName()));
     }
 
+    void stagesStandaloneFilesWithLinuxOnlyNames()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        qputenv("XDG_DATA_HOME", directory.path().toUtf8());
+        const QString name = QStringLiteral("--Résumé \"quoted\" 'notes'.exe");
+        const QString source = directory.filePath(name);
+        const QString companion = directory.filePath(QStringLiteral("payload.cab"));
+        for (const auto &path : {source, companion}) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write("fixture"), qsizetype(7));
+        }
+
+        QCOMPARE(payloadNames(source, {}), QStringList{name});
+        QVERIFY(payloadNames(source, {companion}).isEmpty());
+        const auto id = stableId();
+        const QJsonObject record{{QStringLiteral("suffix"), QStringLiteral("exe")}};
+        QVERIFY(saveJob(id, record));
+        QVERIFY(stagePayload(id, record, source, {}));
+        QFile copy(ownedFile(id, record));
+        QCOMPARE(QFileInfo(copy).fileName(), QStringLiteral("source.exe"));
+        QVERIFY(copy.open(QIODevice::ReadOnly));
+        QCOMPARE(copy.readAll(), QByteArray("fixture"));
+        QVERIFY(QFileInfo::exists(source));
+    }
+
     void stagesOnlyTheApprovedCompanionFiles()
     {
         QTemporaryDir directory;

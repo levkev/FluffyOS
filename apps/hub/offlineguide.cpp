@@ -35,7 +35,7 @@ OfflineGuide::OfflineGuide(const QString &displayPlatform, QObject *parent)
           tr("In Personalise, open Plasma colour schemes and choose Fluffy High Contrast for opaque cards and high-contrast colours. Your saved palette returns when you switch back to your previous system colour scheme.\n\n"
              "Use Motion settings to preview and apply Reduced motion. Plasma and apps that follow the system preference use it for new transitions. Use KDE System Settings to change font size or display scale."));
     topic(tr("Set up game launchers"),
-          tr("Use the native Ubuntu Steam installer for Steam. Heroic and Bottles are available through Discover when Flathub is configured. After installation, open Games in Fluffy Hub and choose Refresh launcher status. First-run client downloads and account sign-ins happen in each launcher.\n\n"
+          tr("Use the native Ubuntu Steam installer for Steam. To install Heroic or Bottles, connect to the internet and choose Install in Games in Fluffy Hub. Setup uses the system Flathub source and can be canceled and retried. First-run client downloads and account sign-ins happen in each launcher.\n\n"
              "Gaming readiness shows the renderer, Vulkan support and whether the 32-bit Vulkan loader is present. Loader presence alone does not confirm that a game will render."), QStringLiteral("discover"));
     topic(tr("Gaming mode and installed games"),
           tr("Game Library finds installed desktop games and Steam games in known libraries. Refresh after installing or removing a game. Pin favorites to make them easier to find.\n\n"

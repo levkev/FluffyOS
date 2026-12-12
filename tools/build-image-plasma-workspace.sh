@@ -23,10 +23,12 @@ dpkg-source -x "$dsc" "$stage/source"
 cd -- "$stage/source"
 
 patch --fuzz=0 -p1 < "$repo/config/live/plasma-grid-resize-origin.patch"
-version=$(dpkg-parsechangelog --show-field Version)+fluffyos1
+patch --fuzz=0 -p1 < "$repo/config/live/plasma-image-wallpaper-startup.patch"
+version=$(dpkg-parsechangelog --show-field Version)+fluffyos2
 {
     printf 'plasma-workspace (%s) resolute; urgency=medium\n\n' "$version"
-    printf '  * Preserve the original work area during Plasma display changes.\n\n'
+    printf '  * Preserve the original work area during Plasma display changes.\n'
+    printf '  * Let the desktop start while the image wallpaper loads.\n\n'
     printf ' -- FluffyOS Build <build@fluffyos.invalid>  %s\n\n' "$(date -R)"
     cat debian/changelog
 } > debian/changelog.fluffy

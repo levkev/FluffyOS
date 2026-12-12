@@ -28,14 +28,17 @@
     ],
     "flatpak": {
       "remote": "flathub",
+      "repository": "https://dl.flathub.org/repo/flathub.flatpakrepo",
       "scope": "system",
       "applications": [
         {
           "id": "com.heroicgameslauncher.hgl",
+          "branch": "stable",
           "source": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/wiki/Linux-Quick-Start-Guide"
         },
         {
           "id": "com.usebottles.bottles",
+          "branch": "stable",
           "source": "https://docs.usebottles.com/getting-started/installation"
         }
       ]
