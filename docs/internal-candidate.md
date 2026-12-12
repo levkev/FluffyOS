@@ -1,5 +1,9 @@
 # FluffyOS internal review builds
 
+## Dev67 image inputs
+
+The internal dev67 build uses archived source `500a73a8f7e41affffa4171ceefa0d937d92d3f0` and four verified Calamares packages at `3.3.14-0ubuntu25+fluffyos5`. The other 289 pinned inputs are inherited from dev66, including all nine FluffyOS application packages and the two German installer-settings packages. The four replacement packages passed the compact German and ordinary English sidebar checks in a Kubuntu fixture. Exact-image qualification is tracked separately. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274), [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
 ## Dev66 image
 
 | Item | Evidence |
