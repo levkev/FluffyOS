@@ -25,6 +25,10 @@ The exact ISO completed guided installation with encryption on a blank 40 GiB Vi
 
 The audit verified Secure Boot, kernel integrity lockdown, the active LUKS2 mapping, all nine dev65 packages, the Hub and Bridge executable hashes, six launcher icon hashes, clean dpkg and APT state and empty system Flatpak state. Firmware registered a FluffyOS boot entry, and the EFI fallback matched the installed shim byte for byte. Screenshots, the installer jobs and the runtime audit are in `verification/encrypted-install`.
 
+### Dev65 Safe Graphics recovery
+
+The exact ISO booted offline using Safe Graphics with Secure Boot and `nomodeset`. The encrypted dev65 installation was attached read-only. The recovery session opened it as a read-only LUKS2 mapping and mounted ext4 without journal replay. It copied the installed account's shell and Plasma layout files to a separate 1 GiB backup disk. Both copies matched their source SHA-256 values and retained them after the backup disk was remounted. Both mounts and the LUKS mapping closed cleanly. The encrypted virtual disk's SHA-256 was identical before and after the run. Evidence is in `verification/safe-recovery`. [Read-only recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
+
 ### Dev65 installed desktop accessibility
 
 The fresh installation ran at 1280 × 800 and 125% scaling with German language and 14-point Noto Sans. The left navigation and right cards remained readable over the bright Light, busy Fluffy Neon and dark Midnight Stealth wallpapers. The right column accepted keyboard focus and scrolled to the bottom with End. Tab and Space reached Desktop Help. Fluffy High Contrast made the cards opaque over the busy Neon wallpaper.
