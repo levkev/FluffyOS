@@ -35,7 +35,9 @@ jobs:
             exit 0
           fi
           changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
-          if printf '%s\n' "$changed" | grep -Eq '^(apps/|desktop/|tests/|translations/|CMakeLists\.txt|config/theme/|config/package-plan\.json|assets/brand/launcher/|debian/)'; then
+          # Default to code=true unless every changed file is strictly documentation/governance.
+          non_doc=$(printf '%s\n' "$changed" | grep -Ev '^(docs/|README\.md$|REPO_RULES\.md$|AGENTS\.md$|CLAUDE\.md$|\.github/(CODEOWNERS|pull_request_template\.md|copilot-instructions\.md|workflows/|scripts/)|\.gitignore$)' || true)
+          if [[ -n "$non_doc" ]]; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
@@ -197,7 +199,7 @@ jobs:
 
   ci-gate:
     name: CI Gate
-    needs: [fast-checks, build-and-test]
+    needs: [detect-changes, fast-checks, build-and-test]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -206,12 +208,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "${{ needs.detect-changes.result }}" != "success" ]]; then
+            echo "detect-changes failed: ${{ needs.detect-changes.result }}" >&2
+            exit 1
+          fi
           if [[ "${{ needs.fast-checks.result }}" != "success" ]]; then
             echo "fast-checks failed: ${{ needs.fast-checks.result }}" >&2
             exit 1
           fi
-          if [[ "${{ needs.build-and-test.result }}" != "success" && "${{ needs.build-and-test.result }}" != "skipped" ]]; then
-            echo "build-and-test failed: ${{ needs.build-and-test.result }}" >&2
+          if [[ "${{ needs.detect-changes.outputs.code }}" == "true" ]]; then
+            if [[ "${{ needs.build-and-test.result }}" != "success" ]]; then
+              echo "build-and-test required and failed: ${{ needs.build-and-test.result }}" >&2
+              exit 1
+            fi
+          elif [[ "${{ needs.build-and-test.result }}" != "success" && "${{ needs.build-and-test.result }}" != "skipped" ]]; then
+            echo "build-and-test unexpected status: ${{ needs.build-and-test.result }}" >&2
             exit 1
           fi
-          echo "CI Gate passed (fast-checks=${{ needs.fast-checks.result }}, build-and-test=${{ needs.build-and-test.result }})"
+          echo "CI Gate passed (detect-changes=${{ needs.detect-changes.result }}, fast-checks=${{ needs.fast-checks.result }}, build-and-test=${{ needs.build-and-test.result }})"
