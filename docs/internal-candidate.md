@@ -47,6 +47,10 @@ Fluffy Hub previewed both supplied Forest Green wallpapers and applied the secon
 
 The standard account then applied the three Ocean accents, a bottom-to-top gradient, solid cards and 24 px corners. The colours and material propagated to the desktop cards. Undo removed all overrides and restored the stock appearance. The account reapplied the Ocean accents and solid cards with a flat border and signed out. A new Wayland session retained the desktop appearance and the same settings hash. The audit and screenshots are in `verification/appearance`.
 
+### Dev65 standard-account authorization
+
+An offline Secure Boot overlay of the exact dev65 installation used a fresh Plasma Wayland account with only its private group. The Hub's Additional Drivers action requested administrator credentials. Discover also requested them for a signed local APT update, removal of the inert test package and installation from a local Debian package file. Each prompt rejected the standard account's valid password and could be cancelled. The post-test checks matched the fixture baseline for package versions, the dpkg database, offline-update markers and sampled APT, driver, firmware and system Flatpak state. The checksummed screenshots and state comparison are in `verification/authorization`. [Authorization checks](https://github.com/levkev/FluffyOS/issues/184), [Discover package checks](https://github.com/levkev/FluffyOS/issues/186)
+
 ## Dev65 packages
 
 Source commit `b2ba5c2783b73c350876542fc118db54e8db105c` built the nine `0.1.0~dev65` packages and passed all 20 automated tests. An offline VM upgraded the dev62 installation from those checksummed packages. All nine installed versions matched dev65. The dpkg and APT checks passed.
