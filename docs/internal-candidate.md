@@ -31,9 +31,11 @@ A standard account with only its private group exercised the installed desktop o
 
 A scoped, signed local APT fixture supplied an install candidate and an update in Discover. Both actions requested administrator credentials and rejected the standard account's password. After cancellation the install probe was absent, the update probe stayed at version `1.0-1`, and no offline update was prepared.
 
-With the Flathub descriptor staged in the disposable guest, the installed Flatpak helper also requested administrator credentials, rejected the standard account's password and returned a denial after cancellation. The system Flatpak app list stayed empty and the remote configuration hash matched its baseline. The Hub's offline Bottles setup stopped at the remote network preflight, so the helper test covers authorization independently of that route. Actual driver and firmware writes and the online Hub path remain open.
+With the Flathub descriptor staged in the disposable guest, the installed Flatpak helper also requested administrator credentials, rejected the standard account's password and returned a denial after cancellation. The system Flatpak app list stayed empty and the remote configuration hash matched its baseline. The Hub's offline Bottles setup stopped at the remote network preflight.
 
-The screenshots and sampled state are in `verification/authorization`. The dev66 handoff contains 184 checksummed entries. [Dev66 authorization](https://github.com/levkev/FluffyOS/issues/277)
+With virtual networking enabled, Fluffy Hub's Install Bottles action denied the standard account password in two cases. With Flathub configured, the system application install stopped before any app or runtime appeared. With the remote absent, Flathub setup stopped before any remote appeared. Cancelling preserved each baseline and left the Install Bottles action available. Actual driver and firmware writes remain open.
+
+The screenshots and sampled state are in `verification/authorization`. The dev66 handoff contains 194 checksummed entries. [Dev66 authorization](https://github.com/levkev/FluffyOS/issues/277)
 
 ### Dev66 encrypted offline installation
 
