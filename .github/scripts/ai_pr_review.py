@@ -114,6 +114,8 @@ def call_opencode_go(
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "FluffyOS-PR-Review/1.0",
         "x-opencode-session": session_id,
     }
     last_err: Exception | None = None
