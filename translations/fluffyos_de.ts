@@ -1007,6 +1007,46 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>HelpPage</name>
         <message>
+            <source>About FluffyOS</source>
+            <translation>Über FluffyOS</translation>
+        </message>
+        <message>
+            <source>FluffyOS experience</source>
+            <translation>FluffyOS-Umgebung</translation>
+        </message>
+        <message>
+            <source>Fluffy Hub</source>
+            <translation>Fluffy Hub</translation>
+        </message>
+        <message>
+            <source>Base system</source>
+            <translation>Basissystem</translation>
+        </message>
+        <message>
+            <source>KDE Plasma</source>
+            <translation>KDE Plasma</translation>
+        </message>
+        <message>
+            <source>Support</source>
+            <translation>Support</translation>
+        </message>
+        <message>
+            <source>This internal FluffyOS build has no published support period.</source>
+            <translation>Für diese interne FluffyOS-Version gibt es keinen veröffentlichten Supportzeitraum.</translation>
+        </message>
+        <message>
+            <source>Credits and licences</source>
+            <translation>Mitwirkende und Lizenzen</translation>
+        </message>
+        <message>
+            <source>FluffyOS contributors built this desktop with Kubuntu, Ubuntu, KDE and Qt. The project owner supplied the logo, terminal artwork and wallpapers.</source>
+            <translation>Die Mitwirkenden von FluffyOS haben diesen Desktop mit Kubuntu, Ubuntu, KDE und Qt entwickelt. Das Logo, die Terminalgrafik und die Hintergrundbilder stammen vom Projektinhaber.</translation>
+        </message>
+        <message>
+            <source>FluffyOS code and artwork terms are under review. For each installed package, see its copyright file in /usr/share/doc/.</source>
+            <translation>Die Lizenzbedingungen für FluffyOS-Code und -Grafiken werden noch geprüft. Die Datei copyright im jeweiligen Paketordner unter /usr/share/doc/ enthält die Paketinformationen.</translation>
+        </message>
+        <message>
             <source>Desktop help</source>
             <translation>Desktop-Hilfe</translation>
         </message>
@@ -1415,6 +1455,14 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>OfflineGuide</name>
         <message>
+            <source>Unavailable</source>
+            <translation>Nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>Kubuntu 26.04 desktop support runs through April 2029. Ubuntu 26.04 Main receives standard security maintenance through May 2031.</source>
+            <translation>Der Support für den Kubuntu-26.04-Desktop läuft bis April 2029. Ubuntu 26.04 Main erhält reguläre Sicherheitsupdates bis Mai 2031.</translation>
+        </message>
+        <message>
             <source>Find apps and manage windows</source>
             <translation>Anwendungen finden und Fenster verwalten</translation>
         </message>
@@ -1544,18 +1592,20 @@ Prüfen Sie vor dem Fortsetzen den freien Speicherplatz. Die Offline-Anleitung u
         </message>
         <message>
             <source>FluffyOS support report
-FluffyOS version: %1
-Base system: %2
-Architecture: %3
-Qt version: %4
-Display platform: %5
+FluffyOS experience: %1
+Fluffy Hub: %2
+Base system: %3
+Architecture: %4
+Qt version: %5
+Display platform: %6
 </source>
             <translation>FluffyOS-Diagnosebericht
-FluffyOS-Version: %1
-Basissystem: %2
-Architektur: %3
-Qt-Version: %4
-Anzeigeplattform: %5
+FluffyOS-Umgebung: %1
+Fluffy Hub: %2
+Basissystem: %3
+Architektur: %4
+Qt-Version: %5
+Anzeigeplattform: %6
 </translation>
         </message>
         <message>

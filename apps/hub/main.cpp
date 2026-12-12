@@ -60,7 +60,7 @@ int main(int argc, char *argv[])
     NativeProfileSettings nativeProfiles(motion);
     AppearanceProfiles profiles(appearance, &nativeProfiles);
     const QString platform = QGuiApplication::platformName();
-    OfflineGuide guide(platform);
+    OfflineGuide guide(platform, QStringLiteral(FLUFFYOS_EXPERIENCE_FILE));
     QQmlApplicationEngine engine;
     engine.setInitialProperties({
         {QStringLiteral("baseName"), QSysInfo::prettyProductName()},

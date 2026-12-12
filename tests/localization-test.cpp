@@ -25,6 +25,7 @@ private slots:
         QCOMPARE(QCoreApplication::translate("Main", "Help"), QStringLiteral("Hilfe"));
         QCOMPARE(QCoreApplication::translate("Main", "Continue setup"), QStringLiteral("Einrichtung fortsetzen"));
         QCOMPARE(QCoreApplication::translate("SetupPage", "Welcome to FluffyOS"), QStringLiteral("Willkommen bei FluffyOS"));
+        QCOMPARE(QCoreApplication::translate("HelpPage", "About FluffyOS"), QStringLiteral("Über FluffyOS"));
         QCOMPARE(QCoreApplication::translate("OfflineGuide", "Check for updates"), QStringLiteral("Nach Updates suchen"));
         QCOMPARE(QCoreApplication::translate("BridgeWindow", "Change %n companion file(s)…", nullptr, 1),
                  QStringLiteral("1 Zusatzdatei ändern…"));

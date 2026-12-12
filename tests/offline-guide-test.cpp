@@ -29,7 +29,19 @@ private slots:
     {
         QTemporaryDir folder;
         QVERIFY(folder.isValid());
-        OfflineGuide guide(QStringLiteral("wayland"));
+        const auto metadata = folder.filePath(QStringLiteral("experience-version"));
+        QFile version(metadata);
+        QVERIFY(version.open(QIODevice::WriteOnly));
+        const QByteArray record("0.1.0~dev65+qa286.1\n");
+        QCOMPARE(version.write(record), record.size());
+        version.close();
+        const auto previous = QCoreApplication::applicationVersion();
+        QCoreApplication::setApplicationVersion(QStringLiteral("0.1.0~dev66"));
+        OfflineGuide guide(QStringLiteral("wayland"), metadata);
+        QCoreApplication::setApplicationVersion(previous);
+        QCOMPARE(guide.experienceVersion(), QStringLiteral("0.1.0~dev65+qa286.1"));
+        QVERIFY(guide.report().contains(QStringLiteral("FluffyOS experience: 0.1.0~dev65+qa286.1\nFluffy Hub: 0.1.0~dev66\n")));
+        QVERIFY(guide.report().contains(QSysInfo::prettyProductName()));
         const auto local = QUrl::fromLocalFile(folder.filePath(QStringLiteral("support.txt")));
         QVERIFY(!guide.saveReport(QUrl(QStringLiteral("https://example.invalid/report.txt"))));
         QVERIFY(guide.saveReport(local));
@@ -37,6 +49,25 @@ private slots:
         QVERIFY(report.open(QIODevice::ReadOnly));
         QCOMPARE(report.readAll(), guide.report().toUtf8());
         QVERIFY(guide.report().contains(QStringLiteral("Display platform: wayland")));
+    }
+
+    void rejectsMissingOrMalformedExperienceVersion()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        const auto path = folder.filePath(QStringLiteral("experience-version"));
+        OfflineGuide missing(QStringLiteral("wayland"), path);
+        QCOMPARE(missing.experienceVersion(), QStringLiteral("Unavailable"));
+        for (const auto &bytes : {QByteArray(), QByteArray("0.1.0\nextra"), QByteArray("0.1.0\n\n"),
+                                  QByteArray("unknown"), QByteArray(129, '9')}) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            QCOMPARE(file.write(bytes), bytes.size());
+            file.close();
+            OfflineGuide guide(QStringLiteral("wayland"), path);
+            QCOMPARE(guide.experienceVersion(), QStringLiteral("Unavailable"));
+            QVERIFY(guide.report().contains(QStringLiteral("FluffyOS experience: Unavailable\n")));
+        }
     }
 
     void findsOfflineRecoveryInstructions()

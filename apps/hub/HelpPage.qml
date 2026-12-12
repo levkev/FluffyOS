@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: page
 
+    required property string baseName
     required property var guide
     required property var desktopActions
     signal gamesRequested()
@@ -32,7 +33,120 @@ ColumnLayout {
         }
     }
 
-    Kirigami.Heading { text: qsTr("Desktop help"); level: 2 }
+    RowLayout {
+        Layout.fillWidth: true
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: qsTr("Desktop help")
+            level: 2
+        }
+        Controls.Button {
+            text: qsTr("About FluffyOS")
+            onClicked: aboutDialog.open()
+        }
+    }
+
+    Controls.Dialog {
+        id: aboutDialog
+        parent: Controls.Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        title: qsTr("About FluffyOS")
+        width: Math.min(540, parent.width - 24)
+        height: Math.min(implicitHeight, parent.height - 24)
+        standardButtons: Controls.Dialog.Close
+        onOpened: {
+            page.guide.refreshPlasmaVersion();
+            aboutScroll.contentY = 0;
+            if (aboutScroll.contentHeight > aboutScroll.height) {
+                aboutScroll.forceActiveFocus();
+            } else {
+                standardButton(Controls.Dialog.Close).forceActiveFocus();
+            }
+        }
+
+        contentItem: WidgetViewport {
+            id: aboutScroll
+            readonly property real inset: Kirigami.Units.smallSpacing * 2
+            implicitHeight: details.implicitHeight + 2 * inset
+            contentHeight: implicitHeight
+            activeFocusOnTab: true
+            reserveScrollbarSpace: true
+            keyboardScrolling: true
+            Accessible.role: Accessible.Pane
+            Accessible.name: aboutDialog.title
+
+            ColumnLayout {
+                id: details
+                x: aboutScroll.inset
+                y: aboutScroll.inset
+                width: Math.max(0, aboutScroll.viewportWidth - 2 * aboutScroll.inset)
+                spacing: Kirigami.Units.smallSpacing
+
+                RowLayout {
+                    spacing: Kirigami.Units.largeSpacing
+                    Kirigami.Icon {
+                        source: "org.fluffyos.Hub"
+                        visible: valid
+                        implicitWidth: Kirigami.Units.iconSizes.large
+                        implicitHeight: implicitWidth
+                        Accessible.ignored: true
+                    }
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: Kirigami.Units.largeSpacing
+                        component Detail: Controls.Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            textFormat: Text.PlainText
+                        }
+                        Detail { text: qsTr("FluffyOS experience") }
+                        Detail { text: page.guide.experienceVersion; font.bold: true }
+                        Detail { text: qsTr("Fluffy Hub") }
+                        Detail { text: Qt.application.version }
+                        Detail { text: qsTr("Base system") }
+                        Detail { text: page.baseName }
+                        Detail { text: qsTr("KDE Plasma") }
+                        Detail { text: page.guide.plasmaVersion }
+                    }
+                }
+
+                Kirigami.Heading {
+                    Layout.topMargin: Kirigami.Units.smallSpacing
+                    level: 3
+                    text: qsTr("Support")
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("This internal FluffyOS build has no published support period.")
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    visible: text !== ""
+                    text: page.guide.baseSupport
+                }
+                Kirigami.Heading {
+                    Layout.topMargin: Kirigami.Units.smallSpacing
+                    level: 3
+                    text: qsTr("Credits and licences")
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("FluffyOS contributors built this desktop with Kubuntu, Ubuntu, KDE and Qt. The project owner supplied the logo, terminal artwork and wallpapers.")
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    text: qsTr("FluffyOS code and artwork terms are under review. For each installed package, see its copyright file in /usr/share/doc/.")
+                }
+            }
+        }
+    }
 
     Controls.TextField {
         id: query
