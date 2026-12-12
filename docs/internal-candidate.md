@@ -1,5 +1,38 @@
 # FluffyOS internal review builds
 
+## Dev66 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev66-amd64.iso` |
+| SHA-256 | `a52ac64986666c6c53d23617b97d7ea5c492787521bf1ea0e6e2b04afe2768a1` |
+| Image source | `ae34d6e7ffdb646d500b55e2f86a679098695a85` |
+| Availability | Internal handoff on D: under `release-review/dev66`. |
+
+The internal image combines the nine verified dev65 application packages with four Calamares packages at `3.3.14-0ubuntu25+fluffyos4` and two common installer settings packages at `1:26.04.12+fluffyos1`. The build verified all 293 package inputs. The installed media manifest differs from dev65 in exactly those six installer versions. The media audit verified the signed EFI and kernel files against the pinned Kubuntu media, the installer binaries and German catalogue against their packages, all twelve supplied wallpapers pixel for pixel and image sanitization. The handoff reconciles 2,459 Debian package and licence rows and 1,276 distinct copyright notices.
+
+### Dev66 offline live session
+
+The exact ISO reached the branded live desktop under Secure Boot without a network adapter. The runtime audit confirmed Plasma Wayland, the six rebuilt installer packages, all nine dev65 packages and the verified Hub and Bridge executable hashes.
+
+The English wizard reached Location, Keyboard and Customize at 1280 × 800. At 800 × 600 and 125% scaling, switching to German translated the welcome title, offline warning and Customize choices. The Location page scrolled while Back, Next and Cancel stayed visible, and both Keyboard and Customize were reachable. The Welcome step text and the trailing edge of the Debug label still clipped in the compact sidebar. Screenshots and runtime output are in `verification/exact-image`. [German localisation](https://github.com/levkev/FluffyOS/pull/268), [Compact navigation](https://github.com/levkev/FluffyOS/pull/270), [Sidebar follow-up](https://github.com/levkev/FluffyOS/issues/273)
+
+The separate `+fluffyos5` installer packages fixed both clipped sidebar labels in a Kubuntu fixture. The full German labels stayed visible through Customize at the same 800 × 600 and 125% settings. English navigation also passed at 1280 × 800. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274)
+
+### Dev66 unencrypted offline installation
+
+The exact ISO completed all 43 jobs in the normal guided offline ext4 installation. With the ISO detached and fresh Secure Boot firmware variables, the installed disk reached the FluffyOS greeter and signed in to Plasma Wayland. The running system reported integrity lockdown, a FAT32 EFI partition and unencrypted ext4 root. Firmware registered FluffyOS, and the EFI fallback matched shim byte for byte. All nine application packages, the Hub and Bridge binary hashes, six launcher icons, clean dpkg and APT state and empty system Flatpak state passed verification. The installed audit and screenshots are in `verification/plain-install`.
+
+On that installation, Fluffy Hub listed all six palettes and previewed both Forest Green wallpapers. Applying Wallpaper 2 changed the desktop and card tint. **Restore previous profile** returned the original Fluffy Neon wallpaper and accents. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
+
+### Dev66 encrypted offline installation
+
+The exact ISO completed all 44 jobs of the guided encrypted installation. The disposable disk has a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition and an ext4 root inside LUKS2. The disk booted with the ISO detached and fresh Secure Boot firmware variables. Plymouth showed the US keyboard layout, rejected an incorrect passphrase and accepted the correct one. The installed system signed in to Plasma Wayland. The audit verified the FluffyOS firmware entry, the shim-identical EFI fallback, all nine application packages and clean dpkg and APT state. Screenshots and audit results are in `verification/encrypted-install`.
+
+### Dev66 Safe Graphics recovery
+
+The exact ISO booted offline in Safe Graphics with Secure Boot and `nomodeset`. The encrypted dev66 installation was attached read-only. The recovery session opened its LUKS2 mapping read-only and mounted ext4 without journal replay. It copied the test account's shell and Plasma layout files to a separate 1 GiB backup disk. Both copies retained their source SHA-256 values after the backup disk was remounted. Both mounts and the LUKS mapping closed cleanly. The entire encrypted virtual disk had the same SHA-256 before and after recovery. The evidence is in `verification/safe-recovery`. [Recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
+
 ## Dev65 image
 
 | Item | Evidence |
@@ -25,6 +58,10 @@ The exact ISO completed guided installation with encryption on a blank 40 GiB Vi
 
 The audit verified Secure Boot, kernel integrity lockdown, the active LUKS2 mapping, all nine dev65 packages, the Hub and Bridge executable hashes, six launcher icon hashes, clean dpkg and APT state and empty system Flatpak state. Firmware registered a FluffyOS boot entry, and the EFI fallback matched the installed shim byte for byte. Screenshots, the installer jobs and the runtime audit are in `verification/encrypted-install`.
 
+### Dev65 Safe Graphics recovery
+
+The exact ISO booted offline using Safe Graphics with Secure Boot and `nomodeset`. The encrypted dev65 installation was attached read-only. The recovery session opened it as a read-only LUKS2 mapping and mounted ext4 without journal replay. It copied the installed account's shell and Plasma layout files to a separate 1 GiB backup disk. Both copies matched their source SHA-256 values and retained them after the backup disk was remounted. Both mounts and the LUKS mapping closed cleanly. The encrypted virtual disk's SHA-256 was identical before and after the run. Evidence is in `verification/safe-recovery`. [Read-only recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
+
 ### Dev65 installed desktop accessibility
 
 The fresh installation ran at 1280 × 800 and 125% scaling with German language and 14-point Noto Sans. The left navigation and right cards remained readable over the bright Light, busy Fluffy Neon and dark Midnight Stealth wallpapers. The right column accepted keyboard focus and scrolled to the bottom with End. Tab and Space reached Desktop Help. Fluffy High Contrast made the cards opaque over the busy Neon wallpaper.
@@ -36,6 +73,10 @@ The installed Hub displayed the full German motion label and scrolled the native
 Fluffy Hub previewed both supplied Forest Green wallpapers and applied the second to the desktop. A new standard account previewed and imported the exported profile through the native file picker. The Forest Green palette, card tint and bundled wallpaper survived sign-out and sign-in with the same settings hash. Restore returned the stock Fluffy Neon desktop. Screenshots, the exported profile and the settings audit are in `verification/forest-green`. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
 
 The standard account then applied the three Ocean accents, a bottom-to-top gradient, solid cards and 24 px corners. The colours and material propagated to the desktop cards. Undo removed all overrides and restored the stock appearance. The account reapplied the Ocean accents and solid cards with a flat border and signed out. A new Wayland session retained the desktop appearance and the same settings hash. The audit and screenshots are in `verification/appearance`.
+
+### Dev65 standard-account authorization
+
+An offline Secure Boot overlay of the exact dev65 installation used a fresh Plasma Wayland account with only its private group. The Hub's Additional Drivers action requested administrator credentials. Discover also requested them for a signed local APT update, removal of the inert test package and installation from a local Debian package file. Each prompt rejected the standard account's valid password and could be cancelled. The post-test checks matched the fixture baseline for package versions, the dpkg database, offline-update markers and sampled APT, driver, firmware and system Flatpak state. The checksummed screenshots and state comparison are in `verification/authorization`. [Authorization checks](https://github.com/levkev/FluffyOS/issues/184), [Discover package checks](https://github.com/levkev/FluffyOS/issues/186)
 
 ## Dev65 packages
 
