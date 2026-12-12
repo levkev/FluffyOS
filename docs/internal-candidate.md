@@ -12,7 +12,15 @@
 
 The build verified all 293 package inputs. The ISO replaces four Calamares packages with `3.3.14-0ubuntu25+fluffyos5`. All 289 shared inputs match dev66, including the nine FluffyOS application packages and the two German installer-settings packages. The signed boot files and bundled program bytes passed verification, all twelve supplied wallpapers matched pixel for pixel, and the image passed sanitization. The handoff reconciles 2,459 package and licence rows and 1,276 distinct notices. It also includes the Calamares package source archive and the original Ubuntu source descriptors.
 
-The four replacement packages passed the compact German and ordinary English sidebar checks in a Kubuntu fixture. Runtime qualification on the exact dev67 ISO is underway. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274), [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+The four replacement packages passed the compact German and ordinary English sidebar checks in a Kubuntu fixture. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274), [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
+### Dev67 offline live session
+
+The exact ISO reached the branded Plasma Wayland desktop with Secure Boot enabled and no network adapter. The live audit matched all four updated Calamares packages, the unchanged Hub and Bridge files and the empty Flatpak configuration.
+
+The English wizard at 1280 × 800 reached Customize. A separate wizard started at 800 × 600 and 125% scaling showed the full German Welcome and Debug labels. The independently scrolling sidebar reached Finish. The Location content scrolled in both directions to expose the time zone control. Back, Next and Cancel stayed in view while navigating through Keyboard and Customize.
+
+A wizard started at ordinary size and then resized to the compact output retained its navigation buttons and sidebar labels, but clipped the right side of the time zone control. The compact page scroll areas are selected at startup. [Display resize follow-up](https://github.com/levkev/FluffyOS/issues/279)
 
 ## Dev66 image
 
