@@ -25,6 +25,14 @@ The exact ISO completed all 43 jobs in the normal guided offline ext4 installati
 
 On that installation, Fluffy Hub listed all six palettes and previewed both Forest Green wallpapers. Applying Wallpaper 2 changed the desktop and card tint. **Restore previous profile** returned the original Fluffy Neon wallpaper and accents. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
 
+### Dev66 encrypted offline installation
+
+The exact ISO completed all 44 jobs of the guided encrypted installation. The disposable disk has a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition and an ext4 root inside LUKS2. The disk booted with the ISO detached and fresh Secure Boot firmware variables. Plymouth showed the US keyboard layout, rejected an incorrect passphrase and accepted the correct one. The installed system signed in to Plasma Wayland. The audit verified the FluffyOS firmware entry, the shim-identical EFI fallback, all nine application packages and clean dpkg and APT state. Screenshots and audit results are in `verification/encrypted-install`.
+
+### Dev66 Safe Graphics recovery
+
+The exact ISO booted offline in Safe Graphics with Secure Boot and `nomodeset`. The encrypted dev66 installation was attached read-only. The recovery session opened its LUKS2 mapping read-only and mounted ext4 without journal replay. It copied the test account's shell and Plasma layout files to a separate 1 GiB backup disk. Both copies retained their source SHA-256 values after the backup disk was remounted. Both mounts and the LUKS mapping closed cleanly. The entire encrypted virtual disk had the same SHA-256 before and after recovery. The evidence is in `verification/safe-recovery`. [Recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
+
 ## Dev65 image
 
 | Item | Evidence |
