@@ -68,6 +68,20 @@ The shipped desktop's median CPU was 1.48 percentage points above stock in this 
 
 FluffyOS owned GameMode for one tracked KMines process throughout the gaming run. The System card reported that CPU and RAM updates were paused. The D-Bus trace recorded both sensor unsubscriptions when GameMode activated and both subscriptions after the game stopped. The game sat at its initial board. Native GPU utilization, game frame-time and power measurements remain open. Logs, screenshots and the sampler are in the internal handoff under `verification/desktop-performance`. [Native performance qualification](https://github.com/levkev/FluffyOS/issues/84)
 
+#### Dev67 desktop idle CPU attribution
+
+A fresh offline overlay repeated the dev67 Wayland setup at 1280 × 800 and 74.99 Hz. In one sign-in, the System card started in its shipped state, paused when Gaming Mode was forced on without a game, resumed under Auto, stopped when the card was hidden, and resumed when the card was restored. Each phase settled for 18 seconds and ran for 45 seconds. Aggregate CPU came from `/proc/stat`. Per-process CPU came from the user and system tick differences of processes present at both endpoints with the same PID and start time.
+
+| Phase | Guest | Plasma Shell | KWin | Sensor service | KDE Connect |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default before Gaming Mode | 1.64 | 0.67 | 0.31 | 0.09 | 0.36 |
+| Gaming Mode on, no game | 0.58 | 0.07 | 0.00 | 0.02 | 0.36 |
+| Default before hiding System | 1.55 | 0.67 | 0.36 | 0.09 | 0.36 |
+| System card hidden, Gaming Mode inactive | 0.91 | 0.04 | 0.00 | 0.02 | 0.33 |
+| Default restored | 1.60 | 0.69 | 0.33 | 0.11 | 0.36 |
+
+Values are percentages of one vCPU. The D-Bus trace confirmed that both sensor subscriptions stopped and resumed in each control. Guest CPU fell in both controls and rose again when the shipped setup returned. Most of the change appeared in Plasma Shell and KWin. The sensor daemon was a smaller contributor. The forced mode also changes GameMode state, while hiding the card changes its layout. These controls point to updating and rendering the System card as a combined cost. An isolated change is still needed to measure the cost of repainting the rings. The logs and screenshots are in the internal handoff under `verification/idle-attribution`. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
+
 ## Dev66 image
 
 | Item | Evidence |
