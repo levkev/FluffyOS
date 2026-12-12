@@ -15,4 +15,10 @@ The internal handoff stores the seed, revision assertions, embedded metadata and
 | `icon-theme-breeze` 5 | The six `license.svg` matches are action icons. The [Snap listing](https://snapcraft.io/icon-theme-breeze) identifies KDE as publisher, and [Breeze Icons](https://github.com/KDE/breeze-icons) provides upstream source. |
 | `thunderbird` 1228 | The embedded recipe, build manifest and notice files supplement the [upstream Thunderbird 154.0 release archive](https://releases.mozilla.com/pub/thunderbird/releases/154.0/). |
 
-The upstream references and preserved build metadata give reviewers starting points for matching staged components to exact corresponding source and reviewing redistribution terms. That matching and the [distribution approval](https://github.com/levkev/FluffyOS/issues/79) remain open. [Snap review issue](https://github.com/levkev/FluffyOS/issues/293)
+## Core24 source index
+
+The exact `core24` revision 1643 contains `usr/share/snappy/dpkg.list` with 261 installed package entries. The handoff records this list and looks up each binary name, version and architecture against the signed public Noble, Noble Updates and Noble Security indexes from the Ubuntu archive snapshot on 10 April 2026 at 04:01:14 UTC. It matches 259 binary entries to their exact source versions and preserves 170 distinct source descriptors whose SHA-256 values matched the signed indexes. The two OpenSC packages with version `0.25.0~rc1-1ubuntu0.2+esm1` had no match in those public indexes. [Ubuntu Snapshot Service](https://snapshot.ubuntu.com/)
+
+The files under `verification/snap-source-index/` include the signed release files, verified index hashes, package-to-source table, and source descriptors. The descriptors identify the source archives and their hashes. Those archives still need to be retrieved and reviewed before public distribution. The same directory indexes the eight build-job URLs supplied by the embedded Snap manifests for follow-up with their publishers.
+
+Source matching for the remaining components and [distribution approval](https://github.com/levkev/FluffyOS/issues/79) remain open. [Snap review issue](https://github.com/levkev/FluffyOS/issues/293)
