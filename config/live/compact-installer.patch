@@ -35,20 +35,21 @@ Forwarded: no
      if ( branding->windowExpands() )
      {
          connect( m_viewManager, &Calamares::ViewManager::ensureSize, this, &CalamaresWindow::ensureSize );
-@@ -467,6 +468,7 @@
+@@ -467,6 +468,8 @@
      QBoxLayout* contentsLayout = new QVBoxLayout;
      contentsLayout->setSpacing( 0 );
 
-+    const int sidebarMaximum = compact ? qBound( 145, availableSize.width() / 4, 190 ) : 190;
++    const int sidebarMinimum = compact ? qMin( 170, availableSize.width() / 3 ) : 100;
++    const int sidebarMaximum = compact ? qBound( sidebarMinimum, availableSize.width() / 4, 190 ) : 190;
      QWidget* sideBox
          = flavoredWidget( branding->sidebarFlavor(),
                            ::orientation( branding->sidebarSide() ),
-@@ -474,7 +476,7 @@
+@@ -474,7 +477,7 @@
                            baseWidget,
                            ::getWidgetSidebar,
                            ::getQmlSidebar,
 -                          qBound( 100, Calamares::defaultFontHeight() * 12, w < windowPreferredWidth ? 100 : 190 ) );
-+                          qBound( 100, Calamares::defaultFontHeight() * 12, sidebarMaximum ) );
++                          qBound( sidebarMinimum, Calamares::defaultFontHeight() * 12, sidebarMaximum ) );
      QWidget* navigation = flavoredWidget( branding->navigationFlavor(),
                                            ::orientation( branding->navigationSide() ),
                                            m_debugManager,
@@ -171,3 +172,30 @@ Forwarded: no
  }
 
  void
+
+--- a/src/calamares/progresstree/ProgressTreeView.cpp
++++ b/src/calamares/progresstree/ProgressTreeView.cpp
+@@ -22,6 +22,8 @@
+     this->setObjectName( "sidebarMenuApp" );
+     setFrameShape( QFrame::NoFrame );
+     setContentsMargins( 0, 0, 0, 0 );
++    setResizeMode( QListView::Adjust );
++    setHorizontalScrollBarPolicy( Qt::ScrollBarAlwaysOff );
+
+     setSelectionMode( QAbstractItemView::NoSelection );
+     setDragDropMode( QAbstractItemView::NoDragDrop );
+--- a/src/calamares/progresstree/ProgressTreeDelegate.cpp
++++ b/src/calamares/progresstree/ProgressTreeDelegate.cpp
+@@ -17,6 +17,7 @@
+ #include "ViewManager.h"
+ #include "utils/Gui.h"
+
++#include <QListView>
+ #include <QPainter>
+
+ static constexpr int const item_margin = 8;
+@@ -99,2 +100,3 @@
+-    return QSize( option.rect.width(), height );
++    const auto* view = qobject_cast< const QListView* >( parent() );
++    return QSize( view ? view->viewport()->width() : option.rect.width(), height );
+ }
