@@ -41,7 +41,7 @@ public:
     bool hasError() const;
 
     Q_INVOKABLE bool load(const QUrl &url);
-    Q_INVOKABLE bool loadPreset(const QString &identifier);
+    Q_INVOKABLE bool loadPreset(const QString &identifier, bool alternateWallpaper = false);
     Q_INVOKABLE bool loadLayout(const QString &identifier, bool showClassicWidgets);
     Q_INVOKABLE bool applyLayout();
     Q_INVOKABLE bool save(const QUrl &url, const QString &name, bool includeNative = false);

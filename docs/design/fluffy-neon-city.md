@@ -1,6 +1,6 @@
-# Fluffy Neon City artwork
+# Previous Fluffy Neon City artwork
 
-Fluffy Neon City is an original 1672 × 941 PNG generated for this desktop with the built-in ImageGen tool. The project owner's V02 image informed only the composition. The wallpaper package preserves the generated PNG, and the desktop loads the supplied V01 wolf-and-star mark from the branding package as a separate widget. The design manifest records both file hashes and the pending redistribution review.
+The previous Fluffy Neon City wallpaper was a 1672 × 941 PNG generated for the desktop with ImageGen. The project owner's V02 image informed its composition. The supplied V01 wolf-and-star mark remains a separate branding widget. The current default uses the owner-supplied Fluffy Neon wallpaper. [Current wallpaper provenance](preset-wallpapers.md)
 
 ## Generation prompt
 

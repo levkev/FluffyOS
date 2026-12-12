@@ -1,3 +1,125 @@
+fluffyos (0.1.0~dev65) unstable; urgency=medium
+
+  * Keep motion settings usable with enlarged and translated text.
+  * Report Bottles environment creation and verification errors separately.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 23:05:00 +0000
+
+fluffyos (0.1.0~dev61) unstable; urgency=medium
+
+  * Accept standalone Windows files whose source names contain quotes.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 20:00:00 +0000
+
+fluffyos (0.1.0~dev60) unstable; urgency=medium
+
+  * Ship dedicated wolf-and-star launcher icons for small Plasma sizes.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 19:30:00 +0000
+
+fluffyos (0.1.0~dev59) unstable; urgency=medium
+
+  * Request system Flatpak authorization before downloading launcher runtimes.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 19:15:00 +0000
+
+fluffyos (0.1.0~dev58) unstable; urgency=medium
+
+  * Explain system Flatpak authorization and show the reported cause when setup fails.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 18:30:00 +0000
+
+fluffyos (0.1.0~dev57) unstable; urgency=medium
+
+  * Offer optional Heroic and Bottles installation from Fluffy Hub.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 18:00:00 +0000
+
+fluffyos (0.1.0~dev55) unstable; urgency=medium
+
+  * Retire the image-owned Plasma defaults when removing the FluffyOS theme.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 10:44:01 +0000
+
+fluffyos (0.1.0~dev53) unstable; urgency=medium
+
+  * Put the live installer in the dock and keep its shortcut clear of desktop widgets.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 07:40:00 +0000
+
+fluffyos (0.1.0~dev49) unstable; urgency=medium
+
+  * Restore Kubuntu's default greeter and lock screen after artwork removal.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 00:50:00 +0000
+
+fluffyos (0.1.0~dev48) unstable; urgency=medium
+
+  * Keep card background colours defined during appearance transitions.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Fri, 11 Dec 2026 00:15:00 +0000
+
+fluffyos (0.1.0~dev47) unstable; urgency=medium
+
+  * Replace the bundled wallpapers and add two choices per appearance preset.
+  * Add the Forest Green and Light appearance presets.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 23:00:00 +0000
+
+fluffyos (0.1.0~dev45) unstable; urgency=medium
+
+  * Keep the desktop cards reachable on a compact first login.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 17:44:00 +0000
+
+fluffyos (0.1.0~dev42) unstable; urgency=medium
+
+  * Add optional desktop setup and an offline path from Plasma Welcome.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 15:14:00 +0000
+
+fluffyos (0.1.0~dev41) unstable; urgency=medium
+
+  * Keep the Plymouth unlock controls clear of cryptsetup retry messages.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 14:47:14 +0000
+
+fluffyos (0.1.0~dev40) unstable; urgency=medium
+
+  * Make offline guide search results reachable and actionable by keyboard.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 15:30:00 +0000
+
+fluffyos (0.1.0~dev39) unstable; urgency=medium
+
+  * Apply the default Plasma dock pins when creating a new Fluffy Neon layout.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 15:00:00 +0000
+
+fluffyos (0.1.0~dev38) unstable; urgency=medium
+
+  * Restore the desktop card placement when its saved position fits again.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 14:30:00 +0000
+
+fluffyos (0.1.0~dev37) unstable; urgency=medium
+
+  * Keep desktop cards within Plasma's grid when the dock changes the work area.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 14:00:00 +0000
+
+fluffyos (0.1.0~dev36) unstable; urgency=medium
+
+  * Pause desktop CPU and RAM sampling while the Plasma session is locked.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 13:30:00 +0000
+
+fluffyos (0.1.0~dev35) unstable; urgency=medium
+
+  * Pause decorative desktop CPU and RAM sampling during effective Gaming Mode.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Thu, 10 Dec 2026 13:00:00 +0000
+
 fluffyos (0.1.0~dev34) unstable; urgency=medium
 
   * Fit the terminal artwork and summary within a standard terminal window.

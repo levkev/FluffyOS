@@ -28,6 +28,32 @@
       "cardTint": "plum"
     }
   },
+  "light": {
+    "name": "Light",
+    "values": {
+      "primary": "#F7BAE5",
+      "secondary": "#AED6FF",
+      "tertiary": "#FEE3AB",
+      "gradient": "right",
+      "material": "tinted",
+      "cardOpacity": 92,
+      "cardRadius": 15,
+      "cardTint": "ice"
+    }
+  },
+  "forest-green": {
+    "name": "Forest Green",
+    "values": {
+      "primary": "#90DE94",
+      "secondary": "#63CDB2",
+      "tertiary": "#DEF39A",
+      "gradient": "down",
+      "material": "tinted",
+      "cardOpacity": 92,
+      "cardRadius": 13,
+      "cardTint": "forest"
+    }
+  },
   "midnight-stealth": {
     "name": "Midnight Stealth",
     "values": {

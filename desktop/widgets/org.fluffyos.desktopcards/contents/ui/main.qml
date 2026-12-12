@@ -14,6 +14,8 @@ PlasmoidItem {
     readonly property bool showSystem: String(Plasmoid.configuration.showSystem) !== "false"
     readonly property bool showGames: String(Plasmoid.configuration.showGames) !== "false"
     readonly property bool showHelp: String(Plasmoid.configuration.showHelp) !== "false"
+    readonly property bool metricsPaused: gamingClient.state.effective === true
+    readonly property bool sampleMetrics: visible && !layoutHidden && showSystem && ScreenLockState.unlocked && !metricsPaused
     readonly property var cardOrder: {
         const defaults = ["system", "games", "help"];
         const stored = (Plasmoid.configuration.order || "").split(",");
@@ -24,7 +26,68 @@ PlasmoidItem {
     implicitWidth: 304
     implicitHeight: cards.implicitHeight
 
+    // Plasma 6.6 can leave a saved applet beyond the grid when a panel changes the work area.
+    // Ask the native grid to place the saved geometry again without overwriting it.
+    readonly property var appletContainer: parent?.contentItem === root ? parent : null
+    readonly property var desktopLayout: typeof appletContainer?.parent?.restoreItem === "function"
+        ? appletContainer.parent : null
+    readonly property bool editingGrid: desktopLayout?.editMode === true || appletContainer?.editMode === true
+    readonly property bool canUseGrid: desktopLayout !== null && !layoutHidden
+        && !editingGrid && !desktopLayout.relayoutLock
+    // Remember how much work area the saved placement needs until the panel is undone.
+    property size restoreWhenGridFits: Qt.size(0, 0)
+    readonly property bool needsGridRestore: {
+        const item = appletContainer;
+        const grid = desktopLayout;
+        if (!canUseGrid || item.width <= 0 || item.height <= 0
+                || item.width > grid.width || item.height > grid.height) {
+            return false;
+        }
+        return item.x < -1 || item.y < -1
+            || item.x + item.width > grid.width + 1 || item.y + item.height > grid.height + 1;
+    }
+    onNeedsGridRestoreChanged: {
+        if (needsGridRestore) {
+            gridRestore.restart();
+        }
+    }
+    readonly property bool canReturnToStoredPosition: canUseGrid && restoreWhenGridFits.width > 0
+        && desktopLayout.width >= restoreWhenGridFits.width
+        && desktopLayout.height >= restoreWhenGridFits.height
+    onCanReturnToStoredPositionChanged: {
+        if (canReturnToStoredPosition) {
+            gridRestore.restart();
+        }
+    }
+    onDesktopLayoutChanged: restoreWhenGridFits = Qt.size(0, 0)
+    onEditingGridChanged: {
+        if (editingGrid) {
+            restoreWhenGridFits = Qt.size(0, 0);
+        }
+    }
+
+    Timer {
+        id: gridRestore
+        interval: 250
+        onTriggered: {
+            if (!root.canReturnToStoredPosition && !root.needsGridRestore) {
+                return;
+            }
+            const item = root.appletContainer;
+            const grid = root.desktopLayout;
+            if (root.canReturnToStoredPosition) {
+                root.restoreWhenGridFits = Qt.size(0, 0);
+            } else if (root.restoreWhenGridFits.width === 0
+                       && (item.x + item.width > grid.width + 1 || item.y + item.height > grid.height + 1)) {
+                root.restoreWhenGridFits = Qt.size(Math.max(item.width, item.x + item.width),
+                                                   Math.max(item.height, item.y + item.height));
+            }
+            grid.restoreItem(item);
+        }
+    }
+
     DesktopServices { id: services }
+    GamingClient { id: gamingClient }
     AppearanceSettings { id: settings }
     DensityMetrics {
         id: metrics
@@ -33,13 +96,13 @@ PlasmoidItem {
 
     PercentSensor {
         id: cpu
-        enabled: root.visible && !root.layoutHidden && root.showSystem
+        enabled: root.sampleMetrics
         sensorId: "cpu/all/usage"
     }
 
     PercentSensor {
         id: ram
-        enabled: root.visible && !root.layoutHidden && root.showSystem
+        enabled: root.sampleMetrics
         sensorId: "memory/physical/usedPercent"
     }
 
@@ -47,6 +110,7 @@ PlasmoidItem {
         id: viewport
         visible: !root.layoutHidden
         anchors.fill: parent
+        keyboardScrolling: true
         contentHeight: cards.implicitHeight
 
         ColumnLayout {
@@ -110,6 +174,7 @@ PlasmoidItem {
                         textColor: systemSurface.textStyle.foreground
                         accent: settings.effective.primary
                         percent: cpu.reading
+                        paused: root.metricsPaused
                     }
                     Metric {
                         Layout.fillWidth: true
@@ -122,19 +187,22 @@ PlasmoidItem {
                         textColor: systemSurface.textStyle.foreground
                         accent: settings.effective.secondary
                         percent: ram.reading
+                        paused: root.metricsPaused
                     }
                 }
 
                 Controls.Label {
                     Layout.fillWidth: true
                     color: systemSurface.textStyle.foreground
-                    text: qsTr("System-wide CPU, updated about every 2 s. RAM is used out of total physical memory. GPU unavailable.")
+                    text: root.metricsPaused
+                        ? qsTr("CPU and RAM updates paused during Gaming Mode. GPU unavailable.")
+                        : qsTr("System-wide CPU, updated about every 2 s. RAM is used out of total physical memory. GPU unavailable.")
                     wrapMode: Text.WordWrap
                 }
                 GamingModeControl {
                     Layout.fillWidth: true
                     textColor: systemSurface.textStyle.foreground
-                    gaming: GamingClient {}
+                    gaming: gamingClient
                 }
                 Controls.Button {
                     Layout.minimumHeight: metrics.rowHeight

@@ -7,14 +7,14 @@ Rectangle {
     required property var appearance
     readonly property color foreground: choice.cardForeground ?? Kirigami.Theme.textColor
     readonly property var textStyle: appearance.cardTextStyle(foreground, color)
-    readonly property var darkTints: ({ice: "#101c33", plum: "#2a192c", graphite: "#14171c"})
-    readonly property var lightTints: ({ice: "#dceaf5", plum: "#f2ddeb", graphite: "#e1e5eb"})
-    readonly property bool useDarkTint: darkTints[choice.cardTint] !== undefined
-        && foreground.r > 0.75 && foreground.g > 0.75 && foreground.b > 0.75
+    readonly property var darkTints: ({ice: "#101c33", plum: "#2a192c", graphite: "#14171c", forest: "#12291e"})
+    readonly property var lightTints: ({ice: "#dceaf5", plum: "#f2ddeb", graphite: "#e1e5eb", forest: "#dceedd"})
+    readonly property var darkTint: foreground.r > 0.75 && foreground.g > 0.75 && foreground.b > 0.75
+        ? darkTints[choice.cardTint] : undefined
     readonly property color baseColor: choice.cardBackground !== undefined
         ? (lightTints[choice.cardTint] ?? choice.cardBackground)
-        : (useDarkTint ? darkTints[choice.cardTint] : Kirigami.Theme.backgroundColor)
-    readonly property int minimumOpacity: useDarkTint ? 90 : 82
+        : (darkTint ?? Kirigami.Theme.backgroundColor)
+    readonly property int minimumOpacity: darkTint === undefined ? 82 : 90
 
     radius: choice.cardRadius
     color: Qt.alpha(baseColor, choice.material === "solid" ? 1.0 : Math.max(minimumOpacity, choice.cardOpacity) / 100)

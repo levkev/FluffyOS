@@ -1,11 +1,16 @@
 # Appearance preset wallpapers
 
-The three 1920 × 1080 illustrations under `desktop/wallpapers/FluffyOSPresets` were drawn for FluffyOS using scripted gradients, geometry and seeded detail. Cyber Ice shows cyan crystals in a dark blue basin. Sakura Night shows a fox on a ridge under a peach moon and blossom branches. Midnight Stealth uses graphite ridges and restrained highlights. The illustrations use no external images, fonts or models.
+The project owner supplied the twelve original PNGs in [assets/wallpapers](../../assets/wallpapers). Fluffy Hub offers both images for each preset under **Personalise → Appearance profiles**. The preview shows the selected image before it is applied to the primary display. The wallpaper can be applied independently of the palette and card settings.
 
-To regenerate the WebP files with Python and Pillow, run this command from the repository root.
+| Preset | Wallpaper 1 | Wallpaper 2 |
+| --- | --- | --- |
+| Fluffy Neon | `bg-fluffy-neon-1.png` | `bg-fluffy-neon-2.png` |
+| Cyber Ice | `bg-cyber-ice-3.png` | `bg-cyber-ice-4.png` |
+| Sakura Night | `bg-sakura-night-5.png` | `bg-sakura-night-6.png` |
+| Midnight Stealth | `bg-midnight-stealth-7.png` | `bg-midnight-stealth-8.png` |
+| Light | `bg-light-9.png` | `bg-light-10.png` |
+| Forest Green | `bg-foresty-green-11.png` | `bg-foresty-green-12.png` |
 
-```sh
-python3 tools/render-preset-wallpapers.py desktop/wallpapers/FluffyOSPresets
-```
+The first Fluffy Neon image is the packaged desktop default. Its installed path also serves the login and live chooser. The first Cyber Ice, Sakura Night and Midnight Stealth images use lossless WebP copies at the previous installed paths, so saved Plasma settings and portable profiles continue to resolve. To regenerate one of those copies, run `cwebp -lossless -exact INPUT.png -o OUTPUT.webp`.
 
-The installed applications use the packaged WebP files. The renderer is only needed for editing or rebuilding the artwork.
+The design manifest records the original PNG hashes and the replacement WebP hashes. Public distribution terms remain in the [distribution review](../distribution-review.md).

@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMap>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QUrl>
@@ -24,8 +25,19 @@ const QString widgets = QStringLiteral("widgets");
 const QString wallpaper = QStringLiteral("wallpaper");
 const QString artwork = QStringLiteral("artwork");
 const QString wallpaperDirectory = QStringLiteral("file:///usr/share/wallpapers/FluffyOSPresets/");
-const QStringList wallpaperIds{QStringLiteral("cyber-ice"), QStringLiteral("sakura-night"),
-                               QStringLiteral("midnight-stealth")};
+const QMap<QString, QString> wallpaperFiles{
+    {QStringLiteral("fluffy-neon-2"), QStringLiteral("bg-fluffy-neon-2.png")},
+    {QStringLiteral("cyber-ice"), QStringLiteral("cyber-ice.webp")},
+    {QStringLiteral("cyber-ice-2"), QStringLiteral("bg-cyber-ice-4.png")},
+    {QStringLiteral("sakura-night"), QStringLiteral("sakura-night.webp")},
+    {QStringLiteral("sakura-night-2"), QStringLiteral("bg-sakura-night-6.png")},
+    {QStringLiteral("midnight-stealth"), QStringLiteral("midnight-stealth.webp")},
+    {QStringLiteral("midnight-stealth-2"), QStringLiteral("bg-midnight-stealth-8.png")},
+    {QStringLiteral("light"), QStringLiteral("bg-light-9.png")},
+    {QStringLiteral("light-2"), QStringLiteral("bg-light-10.png")},
+    {QStringLiteral("forest-green"), QStringLiteral("bg-foresty-green-11.png")},
+    {QStringLiteral("forest-green-2"), QStringLiteral("bg-foresty-green-12.png")},
+};
 const QString motion = QStringLiteral("motion");
 const QString focal = QStringLiteral("org.fluffyos.focalimage");
 const QString id = QStringLiteral("id");
@@ -144,7 +156,7 @@ bool NativeProfileSettings::validPortable(const QJsonObject &groups)
         const auto values = entry.value().toObject();
         const bool valid = (group == dock && validDock(values)) || (group == widgets && validWidgets(values))
             || (group == wallpaper && validFocus(values)
-                && (values.size() == 2 || (values.size() == 3 && wallpaperIds.contains(values.value(artwork).toString()))))
+                && (values.size() == 2 || (values.size() == 3 && wallpaperFiles.contains(values.value(artwork).toString()))))
             || (group == motion && values.size() == 1 && duration(values.value(factor)));
         if (!valid) {
             return false;
@@ -158,7 +170,8 @@ QString NativeProfileSettings::bundledWallpaperUrl(const QString &identifier)
     if (identifier.isEmpty()) {
         return QStringLiteral("file:///usr/share/wallpapers/FluffyNeonCity/contents/images/1672x941.png");
     }
-    return wallpaperIds.contains(identifier) ? wallpaperDirectory + identifier + QStringLiteral(".webp") : QString();
+    const auto file = wallpaperFiles.value(identifier);
+    return file.isEmpty() ? QString() : wallpaperDirectory + file;
 }
 
 bool NativeProfileSettings::validSnapshot(const QJsonObject &groups)
@@ -273,14 +286,15 @@ QJsonObject NativeProfileSettings::portable(const QJsonObject &snapshot) const
                 continue;
             }
             const QString location = values.value(image).toString();
-            if (!location.isEmpty()) {
-                const auto matched = std::find_if(wallpaperIds.cbegin(), wallpaperIds.cend(), [&location](const QString &key) {
-                    return bundledWallpaperUrl(key) == location;
-                });
-                if (matched == wallpaperIds.cend()) {
+            if (!location.isEmpty() && location != bundledWallpaperUrl(QString())) {
+                if (!location.startsWith(wallpaperDirectory)) {
                     continue;
                 }
-                values.insert(artwork, *matched);
+                const auto identifier = wallpaperFiles.key(location.mid(wallpaperDirectory.size()));
+                if (identifier.isEmpty()) {
+                    continue;
+                }
+                values.insert(artwork, identifier);
             }
             values.remove(plugin);
             values.remove(image);

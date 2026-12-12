@@ -88,10 +88,24 @@ Dev34 includes the optional Konsole palette and system summary, verified in Plas
 
 The distribution review records image provenance and the approvals needed for external distribution. Retained-kernel recovery returned the dev34 VM from Ubuntu kernel 7.0.0-48 to 7.0.0-30 and restored the regular Plasma session. Physical hardware and workload performance remain open qualification items. [Distribution review](distribution-review.md), [test matrix](test-matrix.md)
 
+Dev36 passed the exact image checks and completed a normal offline UEFI installation to a disposable 40 GiB disk. With the ISO detached, the installed system reached Fluffy Neon on Wayland and passed the package audit. All nine packages also upgraded from dev35 through a signed test repository. The desktop card stopped and resumed its CPU and RAM subscriptions during tracked gaming and across session lock. [Internal candidate](internal-candidate.md#dev36)
+
+Dev37 keeps the card stack visible when a side dock shrinks the desktop work area. The exact image passed a fresh offline install, a Secure Boot live boot and the safe graphics path. All nine packages also upgraded from dev36 through the signed test repository. The standalone dock Undo action can leave a wider right margin. [Internal candidate](internal-candidate.md#dev37), [dock Undo follow-up](https://github.com/levkev/FluffyOS/issues/96)
+
+Dev38 restores the original card positions on dock Undo and preserves subsequent manual moves. The nine dev37 packages upgraded through the signed test repository. The i386 Vulkan probe opened Mesa llvmpipe and completed a queue submission in the test VM. [Internal candidate](internal-candidate.md#dev38), [Vulkan test](https://github.com/levkev/FluffyOS/pull/101)
+
+Dev39 applies the Files, browser and Fluffy Hub pins to new docks and reads back Steam when installed. The signed dev38-to-dev39 upgrade passed with all nine packages. A separate desktop upgrade preserved the custom pin list. [Internal candidate](internal-candidate.md#dev39), [dock fix](https://github.com/levkev/FluffyOS/pull/105)
+
+Dev40 makes offline guide search results reachable by Tab. Enter and Space open the selected article, and Back restores focus. The focused result scrolls into view at 800 × 600. [Internal candidate](internal-candidate.md#dev40), [keyboard fix](https://github.com/levkev/FluffyOS/pull/109)
+
+Dev45 combines the Plasma display resize fix, compact startup cards with keyboard scrolling, and the GRUB warning fix. The staged ISO passed the offline installation, disk-only cold boot and separate Safe Graphics boot with Secure Boot enabled. Compact and ultrawide desktop checks passed in the live and installed Wayland sessions. [Internal candidate](internal-candidate.md#dev45), [qualification](https://github.com/levkev/FluffyOS/issues/145)
+
+Dev48 includes all twelve supplied wallpapers and the Forest Green preset. A signed dev47 upgrade preserved the saved appearance settings. The exact dev48 ISO installed offline with LUKS2 and booted from disk with Secure Boot enabled. Forest Green preview, apply and restore passed on the installed desktop without card-colour binding warnings. [Internal candidate](internal-candidate.md#dev48)
+
 ## Remaining milestones
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| 3 | Personalisation, accessibility and daily use | In progress |
-| 4 | Bootable live image, installer and recovery | In progress |
-| 5 | Release candidate, licensing, coverage and handoff | In progress |
+| 3 | Personalisation, accessibility and daily use | The combined profile, Studio dock and dock Undo tests passed in the VM. |
+| 4 | Bootable live image, installer and recovery | Dev48 passed encrypted offline installation and disk-only Secure Boot in QEMU. Dev49 passed read-only recovery from that encrypted installation. Dev50 repeated the recovery from its exact live ISO through Safe Graphics with Secure Boot enabled. The earlier QEMU TCG boot panic and physical device coverage remain open. |
+| 5 | Release candidate, licensing, coverage and handoff | Dev59 is staged for internal review with a verified package inventory. It passed offline live boot, guided ext4 installation and a disk-only Secure Boot cold boot. Dev56 supplies the earlier encrypted installation and removal evidence. Dev54 supplies the compact installer and encrypted recovery evidence. The dev56 Steam test reached Valve sign-in. Native workload measurements, signed-in Proton and public distribution rights remain open. [Candidate](internal-candidate.md#dev59), [Release acceptance](release-acceptance.md), [Steam sign-in](internal-candidate.md#dev56-steam-first-launch) |

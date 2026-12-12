@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
@@ -21,18 +22,46 @@ Kirigami.ApplicationWindow {
     required property bool openLibrary
     required property var readiness
     required property var guide
+    property bool showingSetup: initialSection === "setup"
 
     title: qsTr("Fluffy Hub")
     width: 700
     height: 460
     visible: true
 
+    Settings {
+        id: setupSettings
+        category: "FirstRun"
+        property bool dismissed: false
+    }
+
+    function dismissSetup() {
+        setupSettings.dismissed = true;
+        setupSettings.sync();
+    }
+
+    LayoutEditor {
+        id: setupLayout
+        appearance: window.appearance
+        profiles: window.profiles
+        onCouchRequested: couchDialog.open()
+    }
+
+    ProfileEditor {
+        id: setupProfiles
+        appearance: window.appearance
+        profiles: window.profiles
+    }
+
     DensityMetrics {
         id: metrics
         density: window.appearance.effective.density
     }
     onClosing: close => {
-        if (dockLayout.pending || dockLayout.busy || profiles.pending) {
+        if (desktopActions.installingLauncher) {
+            close.accepted = false;
+            desktopActions.cancelLauncherInstall();
+        } else if (dockLayout.pending || dockLayout.busy || profiles.pending) {
             close.accepted = false;
         }
     }
@@ -133,6 +162,7 @@ Kirigami.ApplicationWindow {
 
             Controls.TabBar {
                 id: tabs
+                visible: !window.showingSetup
                 background: CardSurface {
                     appearance: window.appearance
                     accent: window.appearance.effective.primary
@@ -140,7 +170,8 @@ Kirigami.ApplicationWindow {
                 }
                 Layout.fillWidth: true
                 currentIndex: ["home", "games", "tools", "settings", "help"]
-                    .indexOf(window.initialSection === "couch" ? "games" : window.initialSection)
+                    .indexOf(window.initialSection === "couch" ? "games"
+                             : window.initialSection === "setup" ? "home" : window.initialSection)
 
                 Controls.TabButton { text: qsTr("Home") }
                 Controls.TabButton { text: qsTr("Games") }
@@ -159,7 +190,7 @@ Kirigami.ApplicationWindow {
             Loader {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                sourceComponent: [home, games, tools, settings, help][tabs.currentIndex]
+                sourceComponent: window.showingSetup ? setup : [home, games, tools, settings, help][tabs.currentIndex]
             }
 
             Controls.Label {
@@ -172,8 +203,42 @@ Kirigami.ApplicationWindow {
     }
 
     Component {
+        id: setup
+        SetupPage {
+            appearance: window.appearance
+            desktopActions: window.desktopActions
+            readiness: window.readiness
+            rowHeight: metrics.rowHeight
+            onDone: {
+                window.dismissSetup();
+                tabs.currentIndex = 0;
+                window.showingSetup = false;
+            }
+            onLayoutRequested: setupLayout.open()
+            onPresetsRequested: setupProfiles.open()
+            onReadinessRequested: readinessDialog.open()
+            onCouchRequested: couchDialog.open()
+            onHubPageRequested: index => {
+                tabs.currentIndex = index;
+                window.showingSetup = false;
+            }
+        }
+    }
+
+    Component {
         id: home
         Kirigami.FormLayout {
+            Controls.Button {
+                visible: !setupSettings.dismissed
+                text: qsTr("Continue setup")
+                icon.name: "org.fluffyos.Hub"
+                onClicked: window.showingSetup = true
+            }
+            Controls.Button {
+                visible: !setupSettings.dismissed
+                text: qsTr("Skip setup")
+                onClicked: window.dismissSetup()
+            }
             Controls.Label {
                 Kirigami.FormData.label: qsTr("Operating system")
                 text: window.baseName
@@ -238,6 +303,24 @@ Kirigami.ApplicationWindow {
                     onClicked: couchDialog.open()
                 }
 
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    wrapMode: Text.Wrap
+                    text: desktopActions.launcherInstallStatus
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    wrapMode: Text.WrapAnywhere
+                    textFormat: Text.PlainText
+                    text: desktopActions.launcherInstallDetails
+                }
+                Controls.Button {
+                    visible: desktopActions.installingLauncher
+                    text: qsTr("Cancel installation")
+                    onClicked: desktopActions.cancelLauncherInstall()
+                }
                 Repeater {
                     model: [
                         { title: qsTr("Steam"), route: "steam" },
@@ -265,11 +348,23 @@ Kirigami.ApplicationWindow {
                         }
                         Controls.Button {
                             Layout.minimumHeight: metrics.rowHeight
-                            text: qsTr("Open %1").arg(parent.modelData.title)
-                            enabled: parent.installed && !parent.checking
-                            onClicked: desktopActions.activate(parent.modelData.route)
+                            text: (parent.nativeLauncher || parent.installed ? qsTr("Open %1")
+                                : qsTr("Install %1")).arg(parent.modelData.title)
+                            enabled: parent.installed || (!parent.nativeLauncher && !parent.checking
+                                && !desktopActions.installingLauncher)
+                            onClicked: {
+                                if (parent.installed)
+                                    desktopActions.activate(parent.modelData.route);
+                                else
+                                    desktopActions.installLauncher(parent.modelData.route);
+                            }
                         }
                     }
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    text: qsTr("Install Heroic and Bottles system-wide from Flathub. Setup requires internet access and may ask for an administrator password.")
                 }
                 Controls.Button {
                     text: qsTr("Refresh launcher status")
@@ -293,6 +388,11 @@ Kirigami.ApplicationWindow {
         ColumnLayout {
             spacing: metrics.largeSpacing
             Kirigami.Heading { text: qsTr("Fluffy Tools"); level: 2 }
+            Controls.Button {
+                Layout.minimumHeight: metrics.rowHeight
+                text: qsTr("Desktop setup")
+                onClicked: window.showingSetup = true
+            }
             Controls.Button {
                 Layout.minimumHeight: metrics.rowHeight
                 text: qsTr("System Monitor")

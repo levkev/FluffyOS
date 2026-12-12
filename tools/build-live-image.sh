@@ -12,10 +12,10 @@ die() {
 [[ $(dpkg --print-architecture) == amd64 ]] || die "An amd64 Debian-family build host is required"
 
 build_image() {
-    local repo base packages output stage iso squash root audit identity name version arch
-    local expected actual file package_version="" installer_version chooser_version path hash
-    local -a debs=() install_paths=() mounted=()
-    local -A wanted=() seen=()
+    local repo base packages output iso squash root audit identity name version arch key input
+    local expected actual file package_version="" installer_version chooser_version workspace_version software_properties_version path hash
+    local -a debs=() install_paths=()
+    local -A wanted=() seen=() locked_hash=()
     repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
     base=$(realpath -e -- "$1")
     packages=$(realpath -e -- "$2")
@@ -33,17 +33,43 @@ build_image() {
     while IFS='=' read -r name version; do
         wanted[$name]=$version
     done < "$repo/config/live-dependencies.txt"
+    while read -r input hash; do
+        key=${input%%=*}
+        version=${input#*=}
+        [[ $key =~ ^[a-z0-9][a-z0-9+.-]*:(amd64|i386|all)$ && $version != "$input" &&
+           -n $version && $hash =~ ^[0-9a-f]{64}$ && ! -v wanted[$key] &&
+           ! -v wanted[${key%:*}] ]] || die "Invalid or duplicate Steam runtime entry: $input"
+        wanted[$key]=$version
+        locked_hash[$key]=$hash
+    done < "$repo/config/live/steam-runtime.txt"
     for name in branding bridge desktop desktop-widgets gaming hub plasma-theme translations wallpapers; do
         wanted[fluffyos-$name]=local
     done
-    installer_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePackages"]["calamares"])' \
+    installer_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["calamares"])' \
         "$repo/config/base-manifest.json")
     for name in calamares calamares-data libcalamares3.3 libcalamaresui3.3; do
-        wanted[$name]=$installer_version+fluffyos1
+        wanted[$name]=$installer_version
+    done
+    version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["calamares-settings-ubuntu"])' \
+        "$repo/config/base-manifest.json")
+    for name in calamares-settings-ubuntu-common calamares-settings-ubuntu-common-data; do
+        wanted[$name]=$version
     done
     chooser_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePackages"]["kubuntu-installer-prompt"])' \
         "$repo/config/base-manifest.json")
     wanted[kubuntu-installer-prompt]=$chooser_version+fluffyos1
+    wanted[plasma-welcome]=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["plasma-welcome"])' \
+        "$repo/config/base-manifest.json")
+    workspace_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["plasma-workspace"])' \
+        "$repo/config/base-manifest.json")
+    while IFS= read -r name; do
+        wanted[$name]=$workspace_version
+    done < "$repo/config/live/plasma-workspace-runtime.txt"
+    software_properties_version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["imagePatches"]["software-properties"])' \
+        "$repo/config/base-manifest.json")
+    while IFS= read -r name; do
+        wanted[$name]=$software_properties_version
+    done < "$repo/config/live/software-properties-runtime.txt"
     shopt -s nullglob
     debs=("$packages"/*.deb)
     [[ ${#debs[@]} == "${#wanted[@]}" ]] || die "Expected exactly ${#wanted[@]} .deb inputs"
@@ -51,15 +77,25 @@ build_image() {
         name=$(dpkg-deb -f "$file" Package)
         version=$(dpkg-deb -f "$file" Version)
         arch=$(dpkg-deb -f "$file" Architecture)
-        [[ $arch == amd64 || $arch == all ]] || die "Wrong package architecture: $file"
-        [[ -v wanted[$name] && ! -v seen[$name] ]] || die "Unexpected or duplicate input: $name"
-        if [[ ${wanted[$name]} == local ]]; then
+        [[ $arch == amd64 || $arch == all || $arch == i386 ]] || die "Wrong package architecture: $file"
+        key=$name:$arch
+        input=$key
+        if [[ ! -v wanted[$input] && ( $arch == amd64 || $arch == all ) ]]; then
+            input=$name
+        fi
+        [[ -v wanted[$input] && ! -v seen[$key] ]] || die "Unexpected or duplicate input: $key"
+        if [[ ${wanted[$input]} == local ]]; then
             package_version=${package_version:-$version}
             [[ $version == "$package_version" ]] || die "All FluffyOS packages must have the same version"
         else
-            [[ $version == "${wanted[$name]}" ]] || die "Unexpected version for $name: $version"
+            [[ $version == "${wanted[$input]}" ]] || die "Unexpected version for $key: $version"
         fi
-        seen[$name]=$version
+        if [[ -v locked_hash[$key] ]]; then
+            actual=$(sha256sum < "$file")
+            [[ ${actual%% *} == "${locked_hash[$key]}" ]] || die "Steam runtime checksum does not match: $key"
+        fi
+        seen[$key]=$version
+        unset 'wanted[$input]'
         install_paths+=("/tmp/fluffyos-packages/${file##*/}")
     done
 
@@ -77,7 +113,6 @@ build_image() {
         exit "$result"
     }
     trap cleanup EXIT
-    # The EXIT trap needs these locals while the function is still active.
     trap 'exit 130' INT
     trap 'exit 143' TERM
     iso=$stage/iso
@@ -106,15 +141,25 @@ build_image() {
     [[ ! -e $path && ! -L $path ]] || die "Base already provides a service-start policy"
     printf '#!/bin/sh\nexit 101\n' > "$path"
     chmod 0755 -- "$path"
-    "${guest[@]}" dpkg --force-confold -i "${install_paths[@]}"
+    "${guest[@]}" dpkg --add-architecture i386
+    mkdir -- "$root/tmp/fluffyos-apt"
+    touch -- "$root/tmp/fluffyos-apt/sources.list"
+    local -a apt_offline=(-o Dir::Etc::sourcelist=/tmp/fluffyos-apt/sources.list
+        -o Dir::Etc::sourceparts=/tmp/fluffyos-apt)
+    "${guest[@]}" apt-get "${apt_offline[@]}" --yes --no-remove --no-install-recommends \
+        -o Dpkg::Options::=--force-confold install "${install_paths[@]}"
+    "${guest[@]}" apt-get "${apt_offline[@]}" check
+    rm -- "$root/tmp/fluffyos-apt/sources.list"
+    rmdir -- "$root/tmp/fluffyos-apt"
     audit=$("${guest[@]}" dpkg --audit)
     [[ -z $audit ]] || die "$audit"
-    for name in "${!seen[@]}"; do
-        identity=$("${guest[@]}" dpkg-query -W -f='${db:Status-Status}=${Version}' "$name")
-        [[ $identity == "installed=${seen[$name]}" ]] || die "Wrong installed package state: $name $identity"
+    for key in "${!seen[@]}"; do
+        identity=$("${guest[@]}" dpkg-query -W -f='${db:Status-Status}=${Version}' "$key")
+        [[ $identity == "installed=${seen[$key]}" ]] || die "Wrong installed package state: $key $identity"
     done
-    "${guest[@]}" dpkg-query -W -f='${db:Status-Status}\t${Package}\t${Version}\n' |
-        awk -F '\t' '$1=="installed" {print $2 " " $3}' | sort > "$stage/filesystem.manifest"
+    "${guest[@]}" dpkg-query -W -f='${db:Status-Status}\t${Package}\t${Architecture}\t${Version}\n' |
+        awk -F '\t' '$1=="installed" {print $2 ($3=="i386" ? ":i386" : "") " " $4}' |
+        sort > "$stage/filesystem.manifest"
 
     rm -- "$path"
     umount -- "$root/proc"
@@ -141,10 +186,28 @@ build_image() {
     mkdir -- "$branding"
     install -m 0644 -- "$repo/config/live/calamares-branding.desc" "$branding/branding.desc"
     install -m 0644 -- "$repo/config/live/slideshow.qml" "$branding/slideshow.qml"
+    install -D -m 0644 -- "$root/usr/share/calamares/fluffyos/calamares-fluffyos_de.qm" \
+        "$branding/lang/calamares-fluffyos_de.qm"
     install -m 0644 -- "$root/usr/share/plasma/plasmoids/org.fluffyos.identity/contents/images/FluffyOS.png" \
         "$branding/logo.png"
     install -m 0644 -- "$root/usr/share/pixmaps/org.fluffyos.Hub.png" "$branding/icon.png"
     sed -i 's/^branding: kubuntu$/branding: fluffyos/' "$root/etc/calamares/settings.conf"
+
+    path=$root/etc/calamares/modules/bootloader.conf
+    [[ -f $path && ! -L $path ]] || die "Missing Calamares bootloader configuration in the base image"
+    if grep -Eq '^[[:space:]]*installEFIFallback[[:space:]]*:' "$path"; then
+        die "Unexpected Calamares EFI fallback setting in the base image"
+    fi
+    # Ubuntu grub-install writes a signed shim fallback. Calamares would replace it with GRUB.
+    printf '\ninstallEFIFallback: false\n' >> "$path"
+
+    path=$root/etc/calamares/modules/partition.conf
+    [[ -f $path && ! -L $path ]] || die "Missing Calamares partition configuration in the base image"
+    grep -Fxq 'defaultFileSystemType: "ext4"' "$path" &&
+        [[ $(grep -c '^availableFileSystemTypes:' "$path") == 1 ]] &&
+        grep -Fxq 'availableFileSystemTypes: ["ext4","btrfs","xfs"]' "$path" ||
+        die "Unexpected Calamares guided filesystem choices in the base image"
+    sed -i 's/^availableFileSystemTypes: .*/availableFileSystemTypes: ["ext4"]/' "$path"
 
     path=$root/etc/calamares/modules/packages.conf
     grep -Fxq '      - libcalamaresui3.3' "$path" ||
@@ -155,6 +218,7 @@ build_image() {
     [[ ! -e $path && ! -L $path ]] || die "Base already ships a system kdeglobals"
     install -m 0644 -- "$root/usr/share/color-schemes/FluffyNeon.colors" "$path"
     printf '\n[KDE]\nLookAndFeelPackage=org.fluffyos.neon\n' >> "$path"
+    install -D -m 0644 -- "$path" "$root/var/lib/fluffyos/image-kdeglobals"
 
     bash "$repo/tools/install-live-login-branding.sh" "$root"
 
@@ -162,7 +226,8 @@ build_image() {
 
     path=$root/usr/share/applications/kubuntu-calamares.desktop
     grep -Fxq 'Name=Install Kubuntu 26.04' "$path" || die "Unexpected live installer shortcut"
-    sed -i '/^Name\(\[[^]]*\]\)\?=/s/Kubuntu 26\.04/FluffyOS/g' "$path"
+    sed -i -e '/^Name\(\[[^]]*\]\)\?=/s/Kubuntu 26\.04/FluffyOS/g' \
+        -e '/^GenericName\(\[[^]]*\]\)\?=/s/Kubuntu/FluffyOS/g' "$path"
 
     printf 'Compressing the live filesystem\n'
     mksquashfs "$root" "$stage/filesystem.squashfs" -noappend -comp zstd -Xcompression-level 8 \
@@ -171,6 +236,7 @@ build_image() {
     grep -Fq 'Kubuntu (safe graphics)' "$iso/boot/grub/grub.cfg"
     sed -e 's/Try or Install Kubuntu/Try or Install FluffyOS/' \
         -e 's/Kubuntu (safe graphics)/FluffyOS (safe graphics)/' \
+        -e '/^[[:space:]]*grub_platform[[:space:]]*$/d' \
         "$iso/boot/grub/grub.cfg" > "$stage/grub.cfg"
     sed -E '/  \.\/(casper\/filesystem\.squashfs|casper\/initrd|boot\/grub\/grub\.cfg)$/d' \
         "$iso/md5sum.txt" > "$stage/md5sum.txt"
@@ -216,4 +282,7 @@ if [[ ${FLUFFYOS_IMAGE_NAMESPACE:-} != 1 ]]; then
     exec unshare --mount --net --propagation private -- \
         env FLUFFYOS_IMAGE_NAMESPACE=1 bash "${shell_options[@]}" "$0" "$@"
 fi
+# The EXIT trap can run after Bash has unwound build_image's local variables.
+declare -a mounted=()
+stage=''
 build_image "$@"

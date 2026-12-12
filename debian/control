@@ -5,7 +5,9 @@ Maintainer: FluffyOS project <packaging@fluffyos.invalid>
 Build-Depends: debhelper-compat (= 13),
  cmake,
  file,
+ libflatpak-dev,
  libglib2.0-dev,
+ libpolkit-gobject-1-dev,
  libkf6config-dev,
  ninja-build,
  pkgconf,
@@ -24,6 +26,7 @@ Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends},
  fluffyos-translations (= ${binary:Version}),
  qml6-module-org-kde-kirigami,
+ qml6-module-qtcore,
  qml6-module-qtquick,
  qml6-module-qtquick-controls, qml6-module-qtquick-dialogs
 Recommends: fluffyos-branding, fluffyos-gaming, plasma-integration
@@ -47,7 +50,7 @@ Description: native FluffyOS Plasma desktop widgets
 
 Package: fluffyos-branding
 Architecture: all
-Depends: ${misc:Depends}, fastfetch, qml6-module-org-kde-kirigami, qml6-module-qtquick
+Depends: ${misc:Depends}, fastfetch, hicolor-icon-theme, qml6-module-org-kde-kirigami, qml6-module-qtquick
 Description: supplied FluffyOS brand identity for Plasma
  Wolf-and-star desktop lockup, Hub application icon and optional terminal summary.
 

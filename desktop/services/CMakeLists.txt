@@ -1,6 +1,6 @@
 find_package(Qt6 6.6 REQUIRED COMPONENTS Qml DBus Gui)
 
-add_library(fluffyosdesktopplugin MODULE desktopplugin.cpp desktopservices.cpp desktopservices.h gamingclient.cpp gamingclient.h libraryclient.cpp libraryclient.h)
+add_library(fluffyosdesktopplugin MODULE desktopplugin.cpp desktopservices.cpp desktopservices.h gamingclient.cpp gamingclient.h libraryclient.cpp libraryclient.h screenlockstate.cpp screenlockstate.h)
 set_target_properties(fluffyosdesktopplugin PROPERTIES AUTOMOC ON)
 target_compile_definitions(fluffyosdesktopplugin PRIVATE
     FLUFFYOS_TRANSLATION_DIR="${CMAKE_INSTALL_FULL_DATADIR}/fluffyos/translations")

@@ -48,8 +48,18 @@ add_fluffy_colorscheme(fluffy-dawn FluffyDawn "Fluffy Dawn")
 add_fluffy_colorscheme(fluffy-high-contrast FluffyHighContrast "Fluffy High Contrast")
 
 if(BUILD_TESTING)
+    add_test(NAME artwork-removal COMMAND sh
+        "${PROJECT_SOURCE_DIR}/tests/artwork-removal-test.sh")
+
     find_package(Qt6 6.6 REQUIRED COMPONENTS Test DBus Qml Quick)
     find_package(KF6Config REQUIRED)
+
+    add_executable(launcher-icons-test tests/launcher-icons-test.cpp)
+    set_target_properties(launcher-icons-test PROPERTIES AUTOMOC ON)
+    target_compile_definitions(launcher-icons-test PRIVATE
+        FLUFFYOS_LAUNCHER_ICON_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/brand/launcher")
+    target_link_libraries(launcher-icons-test PRIVATE Qt6::Gui Qt6::Test)
+    add_test(NAME launcher-icons COMMAND launcher-icons-test)
 
     add_executable(localization-test tests/localization-test.cpp)
     set_target_properties(localization-test PROPERTIES AUTOMOC ON)
@@ -101,7 +111,11 @@ if(BUILD_TESTING)
     add_executable(widget-viewport-test tests/widget-viewport-test.cpp)
     set_target_properties(widget-viewport-test PROPERTIES AUTOMOC ON)
     qt_add_resources(widget-viewport-test widget_viewport_test PREFIX "/" FILES
-        desktop/services/WidgetViewport.qml desktop/services/GameLibraryView.qml desktop/services/DensityMetrics.qml)
+        desktop/services/WidgetViewport.qml desktop/services/GameLibraryView.qml desktop/services/DensityMetrics.qml
+        desktop/services/CardSurface.qml)
+    qt_add_resources(widget-viewport-test motion_dialog_test PREFIX "/desktop/services"
+        BASE apps/hub FILES apps/hub/MotionEditor.qml)
+    add_dependencies(widget-viewport-test fluffyos-translations)
     target_link_libraries(widget-viewport-test PRIVATE Qt6::Test Qt6::Quick)
     add_test(NAME desktop-widget-viewport COMMAND widget-viewport-test)
     set_tests_properties(desktop-widget-viewport PROPERTIES
@@ -125,6 +139,8 @@ if(BUILD_TESTING)
     set_target_properties(desktop-services-test PROPERTIES AUTOMOC ON)
     target_include_directories(desktop-services-test PRIVATE desktop/services)
     target_link_libraries(desktop-services-test PRIVATE Qt6::Test Qt6::DBus)
+    qt_add_resources(desktop-services-test launcher_plan PREFIX "/fluffyos" BASE config
+        FILES config/package-plan.json)
     add_test(NAME desktop-launchers COMMAND desktop-services-test)
 
     add_executable(windows-file-test tests/windows-file-test.cpp apps/bridge/windowsfile.cpp)
@@ -140,6 +156,12 @@ if(BUILD_TESTING)
     target_link_libraries(bridge-jobs-test PRIVATE Qt6::Test)
     add_test(NAME bridge-jobs COMMAND bridge-jobs-test)
 
+    add_executable(bridge-bottles-test tests/bridge-bottles-test.cpp apps/bridge/bottles.cpp)
+    set_target_properties(bridge-bottles-test PROPERTIES AUTOMOC ON)
+    target_include_directories(bridge-bottles-test PRIVATE apps/bridge)
+    target_link_libraries(bridge-bottles-test PRIVATE Qt6::Test)
+    add_test(NAME bridge-bottles COMMAND bridge-bottles-test)
+
     add_executable(gaming-policy-test tests/gaming-policy-test.cpp)
     target_include_directories(gaming-policy-test PRIVATE desktop/gaming)
     add_test(NAME gaming-policy COMMAND gaming-policy-test)
@@ -150,6 +172,8 @@ if(BUILD_TESTING)
     add_test(NAME kde-light-contrast COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tools/check-kde-contrast.py" "${PROJECT_BINARY_DIR}/FluffyDawn.colors"
         --minimum-text 4.5)
+    add_test(NAME image-license-inventory COMMAND Python3::Interpreter
+        "${PROJECT_SOURCE_DIR}/tests/image-license-inventory-test.py")
 endif()
 
 install(DIRECTORY desktop/global-themes/org.fluffyos.neon
@@ -162,9 +186,27 @@ install(DIRECTORY desktop/widgets/org.fluffyos.identity
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids")
 install(FILES assets/brand/FluffyOS.png
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/org.fluffyos.identity/contents/images")
+foreach(size IN ITEMS 16 24 32 48 64 128)
+    install(FILES "assets/brand/launcher/${size}.png"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps"
+        RENAME org.fluffyos.Hub.png)
+endforeach()
 install(DIRECTORY desktop/wallpapers/FluffyNeonCity
     DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
+install(FILES assets/wallpapers/bg-fluffy-neon-1.png
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers/FluffyNeonCity/contents/images"
+    RENAME 1672x941.png)
 install(DIRECTORY desktop/wallpapers/FluffyOSPresets
     DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers")
+install(FILES
+    assets/wallpapers/bg-fluffy-neon-2.png
+    assets/wallpapers/bg-cyber-ice-4.png
+    assets/wallpapers/bg-sakura-night-6.png
+    assets/wallpapers/bg-midnight-stealth-8.png
+    assets/wallpapers/bg-light-9.png
+    assets/wallpapers/bg-light-10.png
+    assets/wallpapers/bg-foresty-green-11.png
+    assets/wallpapers/bg-foresty-green-12.png
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/wallpapers/FluffyOSPresets")
 install(DIRECTORY desktop/wallpapers/org.fluffyos.focalimage
     DESTINATION "${CMAKE_INSTALL_DATADIR}/plasma/wallpapers")

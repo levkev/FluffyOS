@@ -1,3 +1,5 @@
 usr/bin/fluffy-hub
+usr/bin/fluffyos-flatpak-install
 usr/share/applications/org.fluffyos.Hub.desktop
+apps/hub/welcome/00-FluffySetup.qml usr/share/plasma/plasma-welcome/extra-pages
 docs/recovery.md usr/share/fluffyos

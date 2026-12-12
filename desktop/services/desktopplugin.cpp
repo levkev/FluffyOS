@@ -2,6 +2,7 @@
 #include "desktopservices.h"
 #include "gamingclient.h"
 #include "libraryclient.h"
+#include "screenlockstate.h"
 #include "translations.h"
 
 #include <QQmlExtensionPlugin>
@@ -25,6 +26,8 @@ public:
         qmlRegisterType<DesktopServices>(uri, 1, 0, "DesktopServices");
         qmlRegisterType<GamingClient>(uri, 1, 0, "GamingClient");
         qmlRegisterType<LibraryClient>(uri, 1, 0, "LibraryClient");
+        qmlRegisterSingletonType<ScreenLockState>(uri, 1, 0, "ScreenLockState",
+            [](QQmlEngine *, QJSEngine *) -> QObject * { return new ScreenLockState; });
     }
 };
 

@@ -1,6 +1,7 @@
 #include "readiness.h"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QFutureWatcher>
 #include <QGuiApplication>
 #include <QLocale>
@@ -52,7 +53,13 @@ QVariantMap row(const QString &name, const QString &value)
     return {{QStringLiteral("name"), name}, {QStringLiteral("value"), value}};
 }
 
-QVariantList probe(QVariantList rows)
+struct ProbeResult {
+    QVariantList rows;
+    QString connectivity;
+    bool restartRequired;
+};
+
+ProbeResult probe(QVariantList rows)
 {
     const auto unavailable = QObject::tr("Unavailable");
     const QString vulkan = command(QStringLiteral("vulkaninfo"), {QStringLiteral("--summary")});
@@ -81,7 +88,16 @@ QVariantList probe(QVariantList rows)
     static const QRegularExpression vulkan32(QStringLiteral("\\blibvulkan\\.so\\.1\\s+\\(libc6\\)(?:[^\\n]*)=>[^\\n]*/i386-linux-gnu/"));
     rows.append(row(QObject::tr("32-bit Vulkan loader"), cache.isEmpty() ? unavailable
         : vulkan32.match(cache).hasMatch() ? QObject::tr("Installed · runtime untested") : QObject::tr("Missing from linker cache")));
-    return rows;
+    const auto network = command(QStringLiteral("nmcli"),
+        {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("STATE,CONNECTIVITY"),
+         QStringLiteral("general"), QStringLiteral("status")}).trimmed().split(u':');
+    const QString state = network.value(0);
+    QString connectivity = network.value(1);
+    if (state == QStringLiteral("disconnected") || state == QStringLiteral("disconnecting")
+        || state == QStringLiteral("asleep")) {
+        connectivity = QStringLiteral("none");
+    }
+    return {rows, connectivity, QFileInfo::exists(QStringLiteral("/run/reboot-required"))};
 }
 }
 
@@ -107,9 +123,12 @@ void GamingReadiness::refresh()
             tr("%1 available · %2").arg(QLocale().formattedDataSize(storage.bytesAvailable()),
                                         QString::fromUtf8(storage.fileSystemType()))));
     }
-    auto *watcher = new QFutureWatcher<QVariantList>(this);
-    connect(watcher, &QFutureWatcher<QVariantList>::finished, this, [this, watcher] {
-        m_rows = watcher->result();
+    auto *watcher = new QFutureWatcher<ProbeResult>(this);
+    connect(watcher, &QFutureWatcher<ProbeResult>::finished, this, [this, watcher] {
+        const auto result = watcher->result();
+        m_rows = result.rows;
+        m_connectivity = result.connectivity;
+        m_restartRequired = result.restartRequired;
         watcher->deleteLater();
         m_checking = false;
         emit changed();

@@ -542,8 +542,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Bottles wird geprüft und die Windows-Umgebung vorbereitet. Die ersten Downloads können einige Minuten dauern…</translation>
         </message>
         <message>
-            <source>The environment could not be created. Check the log or continue in Bottles.</source>
-            <translation>Die Umgebung konnte nicht erstellt werden. Prüfen Sie das Protokoll oder fahren Sie in Bottles fort.</translation>
+            <source>Windows environment setup could not be confirmed. Show log has details.</source>
+            <translation>Die Einrichtung der Windows-Umgebung konnte nicht bestätigt werden. Das Protokoll enthält Details.</translation>
         </message>
         <message>
             <source>Could not save the application record.</source>
@@ -651,6 +651,58 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>DesktopServices</name>
         <message>
+            <source>Authorizing system installation…</source>
+            <translation>Systemweite Installation wird autorisiert …</translation>
+        </message>
+        <message>
+            <source>An administrator must approve this system installation.</source>
+            <translation>Die systemweite Installation muss durch ein Administratorkonto bestätigt werden.</translation>
+        </message>
+        <message>
+            <source>Flathub setup is unavailable.</source>
+            <translation>Die Flathub-Einrichtung ist nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>Checking whether the application is installed…</source>
+            <translation>Es wird geprüft, ob die Anwendung installiert ist …</translation>
+        </message>
+        <message>
+            <source>Setting up Flathub for this system…</source>
+            <translation>Flathub wird für dieses System eingerichtet …</translation>
+        </message>
+        <message>
+            <source>Installing from Flathub. Downloads can take several minutes…</source>
+            <translation>Installation aus Flathub. Downloads können mehrere Minuten dauern …</translation>
+        </message>
+        <message>
+            <source>Installation canceled. You can retry from Games.</source>
+            <translation>Installation abgebrochen. Unter «Spiele» kannst du es erneut versuchen.</translation>
+        </message>
+        <message>
+            <source>Setup did not finish. Review the details and try again.</source>
+            <translation>Die Einrichtung konnte nicht abgeschlossen werden. Prüfe die Details und versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>The application is already installed.</source>
+            <translation>Die Anwendung ist bereits installiert.</translation>
+        </message>
+        <message>
+            <source>The system Flathub source is unavailable or has different settings.</source>
+            <translation>Die systemweite Flathub-Quelle ist nicht verfügbar oder anders konfiguriert.</translation>
+        </message>
+        <message>
+            <source>Installation finished.</source>
+            <translation>Installation abgeschlossen.</translation>
+        </message>
+        <message>
+            <source>Canceling installation…</source>
+            <translation>Installation wird abgebrochen …</translation>
+        </message>
+        <message>
+            <source>Additional Drivers needs Xwayland in this session.</source>
+            <translation>Zusätzliche Treiber benötigt in dieser Sitzung Xwayland.</translation>
+        </message>
+        <message>
             <source>Local user</source>
             <translation>Lokaler Benutzer</translation>
         </message>
@@ -663,8 +715,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Die Plasma-Aktion ist nicht verfügbar.</translation>
         </message>
         <message>
-            <source>This launcher is not available. Check its installation in Discover.</source>
-            <translation>Dieser Launcher ist nicht verfügbar. Prüfen Sie die Installation in Discover.</translation>
+            <source>This launcher is not available. Check Games in Fluffy Hub.</source>
+            <translation>Dieser Launcher ist nicht verfügbar. Prüfe «Spiele» in Fluffy Hub.</translation>
         </message>
     </context>
     <context>
@@ -1104,6 +1156,30 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>Main</name>
         <message>
+            <source>Install %1</source>
+            <translation>%1 installieren</translation>
+        </message>
+        <message>
+            <source>Install Heroic and Bottles system-wide from Flathub. Setup requires internet access and may ask for an administrator password.</source>
+            <translation>Installiere Heroic und Bottles systemweit aus Flathub. Die Einrichtung benötigt Internetzugang und fragt möglicherweise nach einem Administratorkennwort.</translation>
+        </message>
+        <message>
+            <source>Cancel installation</source>
+            <translation>Installation abbrechen</translation>
+        </message>
+        <message>
+            <source>Continue setup</source>
+            <translation>Einrichtung fortsetzen</translation>
+        </message>
+        <message>
+            <source>Skip setup</source>
+            <translation>Einrichtung überspringen</translation>
+        </message>
+        <message>
+            <source>Desktop setup</source>
+            <translation>Desktop einrichten</translation>
+        </message>
+        <message>
             <source>Fluffy Hub</source>
             <translation>Fluffy Hub</translation>
         </message>
@@ -1237,6 +1313,10 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
         <message>
             <source>%1 unavailable</source>
             <translation>%1 nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>%1 updates paused</source>
+            <translation>Aktualisierung von %1 pausiert</translation>
         </message>
     </context>
     <context>
@@ -1375,10 +1455,10 @@ Sie können die Option „Reduzierte Bewegung“ in den Animationseinstellungen 
             <translation>Spiele-Launcher einrichten</translation>
         </message>
         <message>
-            <source>Use the native Ubuntu Steam installer for Steam. Heroic and Bottles are available through Discover when Flathub is configured. After installation, open Games in Fluffy Hub and choose Refresh launcher status. First-run client downloads and account sign-ins happen in each launcher.
+            <source>Use the native Ubuntu Steam installer for Steam. To install Heroic or Bottles, connect to the internet and choose Install in Games in Fluffy Hub. Setup uses the system Flathub source and can be canceled and retried. First-run client downloads and account sign-ins happen in each launcher.
 
 Gaming readiness shows the renderer, Vulkan support and whether the 32-bit Vulkan loader is present. Loader presence alone does not confirm that a game will render.</source>
-            <translation>Installieren Sie Steam mit dem nativen Ubuntu-Installationspaket. Heroic und Bottles stehen in Discover zur Verfügung, wenn Flathub eingerichtet ist. Öffnen Sie nach der Installation „Spiele“ in Fluffy Hub und wählen Sie „Launcher-Status aktualisieren“. Downloads beim ersten Start und die Kontoanmeldung erfolgen im jeweiligen Launcher.
+            <translation>Installieren Sie Steam mit dem nativen Ubuntu-Installationspaket. Um Heroic oder Bottles zu installieren, stellen Sie eine Internetverbindung her und wählen Sie „Installieren“ unter „Spiele“ in Fluffy Hub. Die Einrichtung verwendet die systemweite Flathub-Quelle und lässt sich abbrechen und erneut starten. Downloads beim ersten Start und die Kontoanmeldung erfolgen im jeweiligen Launcher.
 
 Die Spieletauglichkeit zeigt den Grafiktreiber, die Vulkan-Unterstützung und den 32-Bit-Vulkan-Loader an. Ein installierter Loader allein garantiert keine funktionierende Spielegrafik.</translation>
         </message>
@@ -1678,6 +1758,10 @@ Anzeigeplattform: %5
             <translation>Graphit</translation>
         </message>
         <message>
+            <source>Forest green</source>
+            <translation>Waldgrün</translation>
+        </message>
+        <message>
             <source>Tinted card opacity</source>
             <translation>Deckkraft getönter Karten</translation>
         </message>
@@ -1829,12 +1913,28 @@ Anzeigeplattform: %5
             <translation>Vorlagen und Profile</translation>
         </message>
         <message>
-            <source>%1 · Focus %2%, %3%</source>
-            <translation>%1 · Fokus %2%, %3%</translation>
+            <source>%1 · %2 · Focus %3%, %4%</source>
+            <translation>%1 · %2 · Fokus %3%, %4%</translation>
         </message>
         <message>
-            <source>Fluffy Neon City</source>
-            <translation>Fluffy Neon City</translation>
+            <source>Light</source>
+            <translation>Hell</translation>
+        </message>
+        <message>
+            <source>Forest Green</source>
+            <translation>Waldgrün</translation>
+        </message>
+        <message>
+            <source>Preset wallpaper</source>
+            <translation>Hintergrundbild der Vorlage</translation>
+        </message>
+        <message>
+            <source>Wallpaper 1</source>
+            <translation>Hintergrundbild 1</translation>
+        </message>
+        <message>
+            <source>Wallpaper 2</source>
+            <translation>Hintergrundbild 2</translation>
         </message>
         <message>
             <source>Appearance preset</source>
@@ -2091,6 +2191,10 @@ Anzeigeplattform: %5
             <translation>CPU-Auslastung des gesamten Systems, etwa alle 2 Sekunden aktualisiert. RAM zeigt den belegten Anteil am physischen Speicher. GPU-Daten sind nicht verfügbar.</translation>
         </message>
         <message>
+            <source>CPU and RAM updates paused during Gaming Mode. GPU unavailable.</source>
+            <translation>CPU- und RAM-Aktualisierung im Gaming-Modus pausiert. GPU-Daten sind nicht verfügbar.</translation>
+        </message>
+        <message>
             <source>System Monitor</source>
             <translation>Systemmonitor</translation>
         </message>
@@ -2141,6 +2245,196 @@ Anzeigeplattform: %5
         <message>
             <source>Power</source>
             <translation>Energie</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetupPage</name>
+        <message>
+            <source>Checking network and graphics…</source>
+            <translation>Netzwerk und Grafik werden geprüft…</translation>
+        </message>
+        <message>
+            <source>NetworkManager reports internet access.</source>
+            <translation>NetworkManager meldet Internetzugang.</translation>
+        </message>
+        <message>
+            <source>Offline. Optional downloads can wait until you reconnect.</source>
+            <translation>Offline. Optionale Downloads können warten, bis du wieder online bist.</translation>
+        </message>
+        <message>
+            <source>The connection has limited access. Connect to the internet before downloading.</source>
+            <translation>Der Zugriff ist eingeschränkt. Stelle vor dem Herunterladen eine Internetverbindung her.</translation>
+        </message>
+        <message>
+            <source>Internet access could not be checked. The desktop and offline guide are ready to use.</source>
+            <translation>Der Internetzugang konnte nicht geprüft werden. Der Desktop und die Offline-Hilfe sind verfügbar.</translation>
+        </message>
+        <message>
+            <source>Welcome to FluffyOS</source>
+            <translation>Willkommen bei FluffyOS</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Fertig</translation>
+        </message>
+        <message>
+            <source>Your desktop is ready. Change or skip any of these settings.</source>
+            <translation>Dein Desktop ist bereit. Du kannst diese Einstellungen ändern oder überspringen.</translation>
+        </message>
+        <message>
+            <source>Language and region</source>
+            <translation>Sprache und Region</translation>
+        </message>
+        <message>
+            <source>Keyboard layout</source>
+            <translation>Tastaturbelegung</translation>
+        </message>
+        <message>
+            <source>Desktop appearance</source>
+            <translation>Desktop-Erscheinungsbild</translation>
+        </message>
+        <message>
+            <source>The default is Fluffy Desktop with Fluffy Neon and Signature presence. Preview Classic or Minimal, or choose a different accent and wallpaper.</source>
+            <translation>Voreingestellt sind Fluffy Desktop, Fluffy Neon und die Charakterpräsenz »Signature«. Sieh dir Klassisch oder Minimal an oder wähle eine andere Akzentfarbe und ein anderes Hintergrundbild.</translation>
+        </message>
+        <message>
+            <source>Preview layouts</source>
+            <translation>Layouts ansehen</translation>
+        </message>
+        <message>
+            <source>Preview themes and wallpaper</source>
+            <translation>Designs und Hintergründe ansehen</translation>
+        </message>
+        <message>
+            <source>Personalise</source>
+            <translation>Anpassen</translation>
+        </message>
+        <message>
+            <source>Downloads and graphics</source>
+            <translation>Downloads und Grafik</translation>
+        </message>
+        <message>
+            <source>The system reports that a restart is required.</source>
+            <translation>Das System meldet, dass ein Neustart erforderlich ist.</translation>
+        </message>
+        <message>
+            <source>Network settings</source>
+            <translation>Netzwerkeinstellungen</translation>
+        </message>
+        <message>
+            <source>Graphics readiness</source>
+            <translation>Grafik prüfen</translation>
+        </message>
+        <message>
+            <source>Additional Drivers</source>
+            <translation>Zusätzliche Treiber</translation>
+        </message>
+        <message>
+            <source>Refresh checks</source>
+            <translation>Erneut prüfen</translation>
+        </message>
+        <message>
+            <source>The Steam launcher is available. Steam handles its own download and sign-in.</source>
+            <translation>Der Steam-Start ist verfügbar. Steam übernimmt den Download und die Anmeldung.</translation>
+        </message>
+        <message>
+            <source>Steam setup is optional. The Steam launcher is not available yet.</source>
+            <translation>Steam ist optional. Die Steam-Startanwendung ist noch nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>Checking for Heroic…</source>
+            <translation>Heroic wird gesucht…</translation>
+        </message>
+        <message>
+            <source>Heroic status is unavailable.</source>
+            <translation>Der Status von Heroic konnte nicht ermittelt werden.</translation>
+        </message>
+        <message>
+            <source>Heroic is installed.</source>
+            <translation>Heroic ist installiert.</translation>
+        </message>
+        <message>
+            <source>Install Heroic and Bottles from Games when you are online.</source>
+            <translation>Installiere Heroic und Bottles unter «Spiele», sobald du online bist.</translation>
+        </message>
+        <message>
+            <source>Open Steam</source>
+            <translation>Steam öffnen</translation>
+        </message>
+        <message>
+            <source>Open Heroic</source>
+            <translation>Heroic öffnen</translation>
+        </message>
+        <message>
+            <source>Set up launchers</source>
+            <translation>Launcher einrichten</translation>
+        </message>
+        <message>
+            <source>Windows apps and controllers</source>
+            <translation>Windows-Apps und Controller</translation>
+        </message>
+        <message>
+            <source>In Fluffy Bridge, choose an EXE or MSI you trust, such as a known game installer. Review its details before running it.</source>
+            <translation>Wähle in Fluffy Bridge eine vertrauenswürdige EXE- oder MSI-Datei aus, etwa ein bekanntes Spiel-Installationsprogramm. Prüfe die Details, bevor du sie ausführst.</translation>
+        </message>
+        <message>
+            <source>Open Fluffy Bridge</source>
+            <translation>Fluffy Bridge öffnen</translation>
+        </message>
+        <message>
+            <source>Controller setup</source>
+            <translation>Controller einrichten</translation>
+        </message>
+        <message>
+            <source>Sound and microphone</source>
+            <translation>Ton und Mikrofon</translation>
+        </message>
+        <message>
+            <source>Updates, backup and recovery</source>
+            <translation>Aktualisierung, Sicherung und Wiederherstellung</translation>
+        </message>
+        <message>
+            <source>Open Updates</source>
+            <translation>Aktualisierungen öffnen</translation>
+        </message>
+        <message>
+            <source>Open offline help</source>
+            <translation>Offline-Hilfe öffnen</translation>
+        </message>
+    </context>
+    <context>
+        <name>Bottles</name>
+        <message>
+            <source>Flatpak or Bottles stopped unexpectedly.</source>
+            <translation>Flatpak oder Bottles wurde unerwartet beendet.</translation>
+        </message>
+        <message>
+            <source>Flatpak or Bottles exited with status %1.</source>
+            <translation>Flatpak oder Bottles wurde mit Status %1 beendet.</translation>
+        </message>
+        <message>
+            <source>Bottles returned an invalid environment list.</source>
+            <translation>Bottles hat eine ungültige Umgebungsliste zurückgegeben.</translation>
+        </message>
+        <message>
+            <source>Bottles creation command completed.</source>
+            <translation>Der Erstellungsbefehl von Bottles wurde abgeschlossen.</translation>
+        </message>
+        <message>
+            <source>Bottles creation command failed.</source>
+            <translation>Der Erstellungsbefehl von Bottles ist fehlgeschlagen.</translation>
+        </message>
+        <message>
+            <source>Checking Bottles for the saved environment failed.</source>
+            <translation>Die Suche nach der gespeicherten Umgebung in Bottles ist fehlgeschlagen.</translation>
+        </message>
+        <message>
+            <source>The environment is missing from the Bottles list.</source>
+            <translation>Die Umgebung fehlt in der Liste von Bottles.</translation>
+        </message>
+        <message>
+            <source>Bottles lists the saved environment.</source>
+            <translation>Bottles listet die gespeicherte Umgebung auf.</translation>
         </message>
     </context>
 </TS>

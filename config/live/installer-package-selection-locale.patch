@@ -1,0 +1,24 @@
+Description: Translate the package selection page when it opens
+Forwarded: no
+
+--- a/common/modules/pkgselect/PackageSelectViewStep.cpp
++++ b/common/modules/pkgselect/PackageSelectViewStep.cpp
+@@ -66,5 +66,7 @@
+ void PackageSelectViewStep::onActivate()
+ {
++    ui->retranslateUi(m_widget);
++
+     // Connect the Minimal Installation radio button
+     connect(ui->minimal_button, &QRadioButton::toggled, this, [this](bool checked) {
+         Calamares::Network::Manager network;
+--- a/common/modules/pkgselect/CMakeLists.txt
++++ b/common/modules/pkgselect/CMakeLists.txt
+@@ -29,3 +29,8 @@
+         pkgselect.ui
+     SHARED_LIB
+ )
++
++find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
++qt6_add_translation(pkgselect_translations calamares-fluffyos_de.ts)
++add_custom_target(pkgselect-translations ALL DEPENDS ${pkgselect_translations})
++install(FILES ${pkgselect_translations} DESTINATION share/calamares/fluffyos)

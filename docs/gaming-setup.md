@@ -18,14 +18,16 @@ sudo apt install libgl1-mesa-dri:i386 mesa-vulkan-drivers:i386
 
 On other GPUs, use the 32-bit graphics userspace for the active host driver. Keep GameMode and MangoHud opt-in.
 
-Install Heroic and Bottles for the current user from Flathub:
+In Fluffy Hub, open **Games** and choose **Install Heroic** or **Install Bottles** while online. The Hub uses the system Flathub source, checks for apps already installed in either scope, and lets you cancel and retry setup. When installation finishes, choose **Open** in the same list.
+
+On a development guest without Fluffy Hub, use the same system-wide installation:
 
 ```sh
-flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak install --user flathub com.heroicgameslauncher.hgl com.usebottles.bottles
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --system flathub com.heroicgameslauncher.hgl com.usebottles.bottles
 ```
 
-Open **Games** in Fluffy Hub, then choose **Refresh launcher status** after installing the apps. Steam, Heroic and Bottles manage their own downloads, runtimes and application settings. An installed launcher still needs any first-run setup, runtimes or account sign-in requested by its upstream client.
+If you install a launcher separately while Games is open, choose **Refresh launcher status**. Steam, Heroic and Bottles manage their own downloads, runtimes, sign-ins and application settings after launch.
 
 - [Heroic installation options](https://www.heroicgameslauncher.com/downloads)
 - [Bottles installation documentation](https://docs.usebottles.com/getting-started/installation)

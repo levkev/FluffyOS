@@ -6,7 +6,7 @@ Install the Fluffy Bridge package and the supported Bottles Flatpak. See the [ga
 - Check the detected type and choose Portable application or Installer for an .exe. A .msi uses the Windows installer flow automatically.
 - Confirm the proposed environment and file access. First-time Bottles downloads can take a few minutes. For one file, Bridge grants read access through the document portal and revokes it after the program exits. For a multipart program, select its companion files from the same folder. Bridge copies the selected set with the original filenames and grants that Bottles invocation read-only access to the copies.
 - For an installer, choose the program returned by Bottles. The resulting desktop launcher keeps using the same Bottles environment. A portable launcher runs its managed copy and survives moving the original download.
-- Use Show log to see backend errors. Use Open Bottles to manage its environments and applications.
+- Use **Show log** to see the results of environment creation and the check in Bottles. If setup could not be confirmed, choose **Manage Windows applications → Resume interrupted setup** to continue the saved job. Use **Open Bottles** to manage environments and applications.
 
 Compatibility depends on the program and its runner. Bridge does not report compatibility from a file name or assume the installer completed just by opening it.
 

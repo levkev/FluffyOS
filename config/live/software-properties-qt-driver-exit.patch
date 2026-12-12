@@ -1,0 +1,52 @@
+--- a/softwareproperties/qt/SoftwarePropertiesQt.py
++++ b/softwareproperties/qt/SoftwarePropertiesQt.py
+@@ -65,9 +65,6 @@
+     QThread.__init__(self)
+     self.swprop = swprop
+
+-  def __del__(self):
+-    self.wait()
+-
+   def run(self):
+     self.swprop.detect_drivers()
+
+@@ -170,7 +167,7 @@
+     # On the additional drivers page, don't show the backend revert button.
+     if self.userinterface.tabWidget.currentIndex() == 4: #vbox_drivers is 4
+       self.button_revert.setVisible(False)
+-      if not self.detect_called:
++      if self.detect_driver_thread is None:
+         #WARNING detect_drivers() runs in separate thread
+         #in DetectDriverThread class so GUI won't freeze
+         #after finish show_drivers() has to run in main thread because it updates the GUI
+@@ -859,7 +856,12 @@
+       self.set_modified_sourceslist()
+
+   def run(self):
+-    kapp.exec()
++    try:
++      kapp.exec()
++    finally:
++      # Join before Qt destroys the thread wrapper or the UI it uses.
++      if self.detect_driver_thread is not None:
++        self.detect_driver_thread.wait()
+
+   def on_driver_changes_progress(self, progress, ptype, data=None):
+     self.button_driver_revert.setVisible(False)
+@@ -1033,7 +1035,7 @@
+     self.progress_bar.setVisible(False)
+
+     self.devices = {}
+-    self.detect_called = False
++    self.detect_driver_thread = None
+     self.driver_changes = []
+     self.orig_selection = {}
+         # HACK: the case where the selection is actually "Do not use"; is a little
+@@ -1047,7 +1049,6 @@
+
+   def detect_drivers(self):
+     # WARNING: This is run in a separate thread.
+-    self.detect_called = True
+     self.init_apt_cache()
+     try:
+       self.devices = detect.system_device_drivers(self.apt_cache)
