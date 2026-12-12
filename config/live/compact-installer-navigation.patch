@@ -1,0 +1,12 @@
+Description: Keep compact installer pages within their existing viewport
+Forwarded: no
+
+--- a/src/calamares/CalamaresWindow.cpp
++++ b/src/calamares/CalamaresWindow.cpp
+@@ -452,5 +452,5 @@
+     m_viewManager = Calamares::ViewManager::instance( baseWidget );
+     m_viewManager->setScrollPages( compact );
+-    if ( branding->windowExpands() )
++    if ( !compact && branding->windowExpands() )
+     {
+         connect( m_viewManager, &Calamares::ViewManager::ensureSize, this, &CalamaresWindow::ensureSize );
