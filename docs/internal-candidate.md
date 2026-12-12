@@ -19,6 +19,12 @@ Calamares completed a normal offline guided install with a FAT32 EFI partition a
 
 The exact live installer displayed the German offline warning and the English version of the same page. The Customize step and part of the German welcome title remained in English, and the Debug button label was truncated. [German installer follow-up](https://github.com/levkev/FluffyOS/issues/267)
 
+### Dev65 encrypted offline installation
+
+The exact ISO completed guided installation with encryption on a blank 40 GiB VirtIO disk while offline. Calamares created a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition and an ext4 root inside LUKS2. The disk-only boot used fresh Microsoft-enrolled firmware variables. Plymouth rejected an incorrect passphrase, kept the US keyboard indicator visible and accepted the correct passphrase. The installed system reached the FluffyOS greeter and signed into Plasma Wayland.
+
+The audit verified Secure Boot, kernel integrity lockdown, the active LUKS2 mapping, all nine dev65 packages, the Hub and Bridge executable hashes, six launcher icon hashes, clean dpkg and APT state and empty system Flatpak state. Firmware registered a FluffyOS boot entry, and the EFI fallback matched the installed shim byte for byte. Screenshots, the installer jobs and the runtime audit are in `verification/encrypted-install`.
+
 ### Dev65 installed desktop accessibility
 
 The fresh installation ran at 1280 × 800 and 125% scaling with German language and 14-point Noto Sans. The left navigation and right cards remained readable over the bright Light, busy Fluffy Neon and dark Midnight Stealth wallpapers. The right column accepted keyboard focus and scrolled to the bottom with End. Tab and Space reached Desktop Help. Fluffy High Contrast made the cards opaque over the busy Neon wallpaper.
