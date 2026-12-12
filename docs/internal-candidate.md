@@ -100,6 +100,12 @@ Two fresh dev67 overlays used the same offline Wayland display and normal Fluffy
 
 Values are percentages of one vCPU. Rounding the rings showed no CPU reduction in either interval. Freezing the display also showed no reduction. A separate freshness flag, with expiry still enabled, measured 1.24% versus 1.58% in the first baseline of its series. Removing expiry measured 1.31%. The final baseline spiked to 6.93%, including 5.40% in KWin. Repeat the freshness comparison and check the timeout and recovery behavior before drawing a release performance conclusion. These are short VM diagnostics using the dev67 guest, with the original source restored in both overlays. Logs, exact QML variants and screenshots are in the internal handoff under `verification/metric-ring-controls`. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
 
+### Dev67 Orca audio
+
+On the verified dev67 installation, a disposable offline QEMU WHPX overlay ran the bundled Orca 50.2 with Speech Dispatcher 0.12.1 and its eSpeak backend. In the English (America) voice, Orca requested labels for the offline guide search and its first recovery result, the controller test, audio device chooser, Steam Big Picture, Gaming Mode and System Monitor. The emulated Intel HDA output recorded PCM clips while each control was focused.
+
+A local English transcription pass without a label prompt recovered the complete labels for Search the offline guide, Test a game controller, Choose an audio device, Open Steam Big Picture and System Monitor. It rendered Restore a usable desktop and Gaming mode imperfectly. The logs include both transcription passes, the matching Orca requests and the focus screenshots under `verification/orca-audio` in the internal handoff. The result covers the tested virtual output and leaves human listening and physical audio open. [Screen-reader qualification](https://github.com/levkev/FluffyOS/issues/107), [Transcription tool](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907)
+
 ## Dev66 image
 
 | Item | Evidence |
