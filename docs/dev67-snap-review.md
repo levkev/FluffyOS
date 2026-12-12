@@ -1,0 +1,18 @@
+# Snap evidence for the dev67 internal image
+
+This review covers `FluffyOS-0.1.0-dev67-amd64.iso` with SHA-256 `777d1d53eeedf9239972d7d999294ee1b3987c96d243817cdf0d91c5e0d5a2bd`. Snapd validated the seed read from the mounted ISO. All ten payloads matched `snap-licenses.tsv` by name, revision, version and SHA-256, and the signed seed assertions by revision, byte size and SHA3-384.
+
+The internal handoff stores the seed, revision assertions, embedded metadata and candidate notice files under `verification/snap-review/`. Eight payloads included both a Snapcraft recipe and a build manifest. The two top-level declarations were MIT for `mesa-2404` revision 1839 and GPL-3.0 for `snapd` revision 27710. The filenames in the notice index are leads for further review because the scan can include icons and cannot establish component coverage.
+
+| Payload without a top-level declaration | Embedded evidence and public source references |
+| --- | --- |
+| `bare` 5 | The sole regular file is `meta/snap.yaml`. [Canonical documents the empty base](https://ubuntu.com/docs/snapcraft/8/reference/bases/). |
+| `core24` 1643 | The recipe, build manifest and Debian-style notices cover parts of the Ubuntu 24.04 base. Use the embedded manifest to trace the staged versions and [Canonical's core base repository](https://github.com/canonical/core-base) to trace the build. |
+| `firefox` 8763 | The archived application notices include Mozilla licence pages and an OpenH264 notice. The metadata points to the [Firefox Snap recipe repository](https://github.com/canonical/firefox-snap). Mozilla provides [upstream Firefox 154.0 source](https://ftp.mozilla.org/pub/firefox/releases/154.0/source/). |
+| `gnome-46-2404` 164 | The metadata links to the [GNOME SDK build branch](https://github.com/ubuntu/gnome-sdk/tree/gnome-46-2404). The archived recipe and manifest help trace staged components, and the filename scan found notices for Python, Automake and Libtool. |
+| `gtk-common-themes` 1535 | The reported version identifies [recipe commit 442e511](https://github.com/ubuntu/gtk-common-themes/commit/442e511). The embedded recipe references separately staged themes, with archived notices for Humanity and elementary-xfce. |
+| `gtk-theme-breeze` 8 | The archived recipe and manifest identify the package inputs. The filename scan found no notice candidates. The [Snap listing](https://snapcraft.io/gtk-theme-breeze) identifies KDE as publisher, and [Breeze GTK](https://github.com/KDE/breeze-gtk) provides upstream source. |
+| `icon-theme-breeze` 5 | The six `license.svg` matches are action icons. The [Snap listing](https://snapcraft.io/icon-theme-breeze) identifies KDE as publisher, and [Breeze Icons](https://github.com/KDE/breeze-icons) provides upstream source. |
+| `thunderbird` 1228 | The embedded recipe, build manifest and notice files supplement the [upstream Thunderbird 154.0 release archive](https://releases.mozilla.com/pub/thunderbird/releases/154.0/). |
+
+The upstream references and preserved build metadata give reviewers starting points for matching staged components to exact corresponding source and reviewing redistribution terms. That matching and the [distribution approval](https://github.com/levkev/FluffyOS/issues/79) remain open. [Snap review issue](https://github.com/levkev/FluffyOS/issues/293)
