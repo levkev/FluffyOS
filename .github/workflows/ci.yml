@@ -1,0 +1,217 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  detect-changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      packaging: ${{ steps.filter.outputs.packaging }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "packaging=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
+          if printf '%s\n' "$changed" | grep -Eq '^(apps/|desktop/|tests/|translations/|CMakeLists\.txt|config/theme/|config/package-plan\.json|assets/brand/launcher/|debian/)'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+          if printf '%s\n' "$changed" | grep -Eq '^(debian/|CMakeLists\.txt)'; then
+            echo "packaging=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "packaging=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  fast-checks:
+    name: Fast checks (palette, scripts, JSON, hygiene)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repo hygiene (no tracked build/ISO/package artifacts)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bad=$(git ls-files '*.deb' '*.ddeb' '*.iso' '*.changes' '*.buildinfo' 'build/**')
+          if [[ -n "$bad" ]]; then
+            printf 'Forbidden tracked artifacts:\n%s\n' "$bad" >&2
+            exit 1
+          fi
+      - name: Validate JSON files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, json, sys
+          patterns = [
+              "config/*.json",
+              "config/theme/*.json",
+              "apps/hub/*.json",
+              "schemas/*.json",
+              "desktop/**/metadata.json",
+              "desktop/terminal/fastfetch.json",
+          ]
+          files = sorted({p for pat in patterns for p in glob.glob(pat, recursive=True)})
+          for path in files:
+              with open(path, "r", encoding="utf-8") as fh:
+                  json.load(fh)
+          print(f"Validated {len(files)} JSON files")
+          PY
+      - name: Palette & KDE contrast checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check-palette.py
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          python3 tools/render-plasma-colors.py \
+            --palette config/theme/fluffy-high-contrast-palette.json \
+            --scheme FluffyHighContrast --name "Fluffy High Contrast" \
+            --output "$tmp/FluffyHighContrast.colors"
+          python3 tools/render-plasma-colors.py \
+            --palette config/theme/fluffy-dawn-palette.json \
+            --scheme FluffyDawn --name "Fluffy Dawn" \
+            --output "$tmp/FluffyDawn.colors"
+          python3 tools/check-kde-contrast.py "$tmp/FluffyHighContrast.colors"
+          python3 tools/check-kde-contrast.py "$tmp/FluffyDawn.colors" --minimum-text 4.5
+      - name: Standalone Python & shell unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/image-license-inventory-test.py
+          sh tests/artwork-removal-test.sh
+      - name: Shell syntax & ShellCheck (errors)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh_scripts=(
+            desktop/gaming/fluffy-track-game
+            desktop/terminal/fluffy-summary
+            tests/artwork-removal-test.sh
+            tools/build-bridge-test-fixtures.sh
+            tools/smoke-desktop-widgets.sh
+            tools/smoke-terminal.sh
+          )
+          bash_scripts=(
+            tests/live-image-failure-test.sh
+            tools/brand-live-plymouth.sh
+            tools/build-image-plasma-workspace.sh
+            tools/build-image-software-properties.sh
+            tools/build-image-welcome.sh
+            tools/build-live-chooser.sh
+            tools/build-live-image.sh
+            tools/build-live-installer.sh
+            tools/build-live-settings.sh
+            tools/collect-image-inventory.sh
+            tools/install-live-login-branding.sh
+            tools/stage-apt-repository.sh
+          )
+          for f in "${sh_scripts[@]}"; do
+            [[ -f "$f" ]] && sh -n "$f"
+          done
+          for f in "${bash_scripts[@]}"; do
+            [[ -f "$f" ]] && bash -n "$f"
+          done
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -S error "${sh_scripts[@]}" "${bash_scripts[@]}"
+          fi
+
+  build-and-test:
+    name: Build & CTest (Ubuntu 26.04)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: ubuntu:26.04
+    timeout-minutes: 15
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      CCACHE_DIR: /github/workspace/.ccache
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-ubuntu2604-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-ubuntu2604-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt') }}-
+            ccache-ubuntu2604-
+      - name: Install Qt6/KF6 build dependencies
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            build-essential \
+            ca-certificates \
+            ccache \
+            cmake \
+            file \
+            libglib2.0-dev \
+            libkf6config-dev \
+            ninja-build \
+            pkgconf \
+            python3 \
+            qml6-module-org-kde-kirigami \
+            qml6-module-qtquick-controls \
+            qml6-module-qtquick-layouts \
+            qt6-base-dev \
+            qt6-declarative-dev \
+            qt6-tools-dev
+      - name: Configure & build
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake --build build --parallel
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure --parallel "$(nproc)"
+      - name: Verify Debian package build (when packaging files changed)
+        if: needs.detect-changes.outputs.packaging == 'true'
+        run: |
+          apt-get install -y -qq --no-install-recommends debhelper dpkg-dev
+          DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" dpkg-buildpackage -b -us -uc
+
+  ci-gate:
+    name: CI Gate
+    needs: [fast-checks, build-and-test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Enforce required job outcomes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ needs.fast-checks.result }}" != "success" ]]; then
+            echo "fast-checks failed: ${{ needs.fast-checks.result }}" >&2
+            exit 1
+          fi
+          if [[ "${{ needs.build-and-test.result }}" != "success" && "${{ needs.build-and-test.result }}" != "skipped" ]]; then
+            echo "build-and-test failed: ${{ needs.build-and-test.result }}" >&2
+            exit 1
+          fi
+          echo "CI Gate passed (fast-checks=${{ needs.fast-checks.result }}, build-and-test=${{ needs.build-and-test.result }})"
