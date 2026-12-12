@@ -1,2 +1,16 @@
 /build/
+/.ccache/
 __pycache__/
+*.pyc
+*.deb
+*.ddeb
+*.udeb
+*.changes
+*.buildinfo
+*.iso
+/debian/.debhelper/
+/debian/files
+/debian/debhelper-build-stamp
+/debian/fluffyos-*/
+/debian/tmp/
+/obj-*/

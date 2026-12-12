@@ -47,6 +47,125 @@ private slots:
         QCOMPARE(log.readAll(), expected);
     }
 
+    void installsKnownLaunchersInSystemScopeAndCanRetry()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        qputenv("PATH", directory.path().toUtf8());
+        qputenv("FLUFFY_TEST_LOG", directory.filePath("commands").toUtf8());
+        qputenv("FLUFFY_TEST_APPS", directory.filePath("apps").toUtf8());
+
+        QFile flatpak(directory.filePath("flatpak"));
+        QVERIFY(flatpak.open(QIODevice::WriteOnly));
+        QVERIFY(flatpak.write(R"(#!/bin/sh
+printf '%s\n' "$*" >> "$FLUFFY_TEST_LOG"
+case "$1" in
+list)
+    [ ! -f "$FLUFFY_TEST_APPS" ] || /bin/cat "$FLUFFY_TEST_APPS"
+    ;;
+remote-add)
+    if [ "$FLUFFY_TEST_MODE" = offline ]; then
+        printf '%s\n' 'Connection unavailable' >&2
+        exit 1
+    fi
+    if [ "$FLUFFY_TEST_MODE" = unauthorized ]; then
+        printf '%s\n' 'Flatpak system operation ConfigureRemote not allowed for user' >&2
+        exit 1
+    fi
+    ;;
+remotes)
+    url=https://dl.flathub.org/repo/
+    [ "$FLUFFY_TEST_MODE" != other-remote ] || url=https://example.invalid/repo/
+    printf 'flathub\t%s\n' "$url"
+    ;;
+*) exit 2 ;;
+esac
+)") > 0);
+        QVERIFY(flatpak.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        flatpak.close();
+
+        QFile installer(directory.filePath("fluffyos-flatpak-install"));
+        QVERIFY(installer.open(QIODevice::WriteOnly));
+        QVERIFY(installer.write(R"(#!/bin/sh
+printf '%s\n' "install $*" >> "$FLUFFY_TEST_LOG"
+case "$FLUFFY_TEST_MODE" in
+denied) exit 2 ;;
+dismissed) exit 3 ;;
+wait) printf '%s\n' authorized; exec /bin/sleep 30 ;;
+esac
+printf '%s\n' authorized
+printf '%s\n' "$2" >> "$FLUFFY_TEST_APPS"
+)") > 0);
+        QVERIFY(installer.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        installer.close();
+
+        DesktopServices services;
+        services.installLauncher("unknown");
+        QVERIFY(!services.installingLauncher());
+
+        qputenv("FLUFFY_TEST_MODE", "offline");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QCOMPARE(services.launcherInstallDetails(), QStringLiteral("Connection unavailable"));
+        QVERIFY(!services.flatpakLauncherInstalled("heroic"));
+
+        const QString failedStatus = services.launcherInstallStatus();
+        QCOMPARE(failedStatus, QStringLiteral("Setup did not finish. Review the details and try again."));
+
+        qputenv("FLUFFY_TEST_MODE", "unauthorized");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QCOMPARE(services.launcherInstallStatus(), failedStatus);
+        QCOMPARE(services.launcherInstallDetails(),
+                 QStringLiteral("Flatpak system operation ConfigureRemote not allowed for user"));
+        QVERIFY(!services.flatpakLauncherInstalled("heroic"));
+
+        qputenv("FLUFFY_TEST_MODE", "other-remote");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QVERIFY(services.launcherInstallStatus().contains("different settings"));
+        QVERIFY(!services.flatpakLauncherInstalled("heroic"));
+
+        qputenv("FLUFFY_TEST_MODE", "denied");
+        services.installLauncher("bottles");
+        QTRY_VERIFY(!services.installingLauncher());
+        QCOMPARE(services.launcherInstallDetails(),
+                 QStringLiteral("An administrator must approve this system installation."));
+        QVERIFY(!services.flatpakLauncherInstalled("bottles"));
+
+        qputenv("FLUFFY_TEST_MODE", "dismissed");
+        services.installLauncher("bottles");
+        QTRY_VERIFY(!services.installingLauncher());
+        QVERIFY(services.launcherInstallStatus().contains("canceled"));
+        QVERIFY(!services.flatpakLauncherInstalled("bottles"));
+
+        qputenv("FLUFFY_TEST_MODE", "wait");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(services.launcherInstallStatus().startsWith("Installing"));
+        services.installLauncher("bottles");
+        services.cancelLauncherInstall();
+        QTRY_VERIFY(!services.installingLauncher());
+        QVERIFY(services.launcherInstallStatus().contains("canceled"));
+        QVERIFY(!services.flatpakLauncherInstalled("heroic"));
+
+        qunsetenv("FLUFFY_TEST_MODE");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QTRY_VERIFY(services.flatpakLauncherInstalled("heroic"));
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QVERIFY(services.launcherInstallStatus().contains("already installed"));
+
+        services.installLauncher("bottles");
+        QTRY_VERIFY(!services.installingLauncher());
+        QTRY_VERIFY(services.flatpakLauncherInstalled("bottles"));
+        QFile log(directory.filePath("commands"));
+        QVERIFY(log.open(QIODevice::ReadOnly));
+        const auto commands = log.readAll();
+        QCOMPARE(commands.count("install flathub com.heroicgameslauncher.hgl stable\n"), 2);
+        QCOMPARE(commands.count("install flathub com.usebottles.bottles stable\n"), 3);
+    }
+
     void detectsAndOpensSupportedLaunchers()
     {
         QTemporaryDir directory;

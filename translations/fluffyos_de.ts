@@ -542,8 +542,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Bottles wird geprüft und die Windows-Umgebung vorbereitet. Die ersten Downloads können einige Minuten dauern…</translation>
         </message>
         <message>
-            <source>The environment could not be created. Check the log or continue in Bottles.</source>
-            <translation>Die Umgebung konnte nicht erstellt werden. Prüfen Sie das Protokoll oder fahren Sie in Bottles fort.</translation>
+            <source>Windows environment setup could not be confirmed. Show log has details.</source>
+            <translation>Die Einrichtung der Windows-Umgebung konnte nicht bestätigt werden. Das Protokoll enthält Details.</translation>
         </message>
         <message>
             <source>Could not save the application record.</source>
@@ -651,6 +651,54 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>DesktopServices</name>
         <message>
+            <source>Authorizing system installation…</source>
+            <translation>Systemweite Installation wird autorisiert …</translation>
+        </message>
+        <message>
+            <source>An administrator must approve this system installation.</source>
+            <translation>Die systemweite Installation muss durch ein Administratorkonto bestätigt werden.</translation>
+        </message>
+        <message>
+            <source>Flathub setup is unavailable.</source>
+            <translation>Die Flathub-Einrichtung ist nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>Checking whether the application is installed…</source>
+            <translation>Es wird geprüft, ob die Anwendung installiert ist …</translation>
+        </message>
+        <message>
+            <source>Setting up Flathub for this system…</source>
+            <translation>Flathub wird für dieses System eingerichtet …</translation>
+        </message>
+        <message>
+            <source>Installing from Flathub. Downloads can take several minutes…</source>
+            <translation>Installation aus Flathub. Downloads können mehrere Minuten dauern …</translation>
+        </message>
+        <message>
+            <source>Installation canceled. You can retry from Games.</source>
+            <translation>Installation abgebrochen. Unter «Spiele» kannst du es erneut versuchen.</translation>
+        </message>
+        <message>
+            <source>Setup did not finish. Review the details and try again.</source>
+            <translation>Die Einrichtung konnte nicht abgeschlossen werden. Prüfe die Details und versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>The application is already installed.</source>
+            <translation>Die Anwendung ist bereits installiert.</translation>
+        </message>
+        <message>
+            <source>The system Flathub source is unavailable or has different settings.</source>
+            <translation>Die systemweite Flathub-Quelle ist nicht verfügbar oder anders konfiguriert.</translation>
+        </message>
+        <message>
+            <source>Installation finished.</source>
+            <translation>Installation abgeschlossen.</translation>
+        </message>
+        <message>
+            <source>Canceling installation…</source>
+            <translation>Installation wird abgebrochen …</translation>
+        </message>
+        <message>
             <source>Additional Drivers needs Xwayland in this session.</source>
             <translation>Zusätzliche Treiber benötigt in dieser Sitzung Xwayland.</translation>
         </message>
@@ -667,8 +715,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Die Plasma-Aktion ist nicht verfügbar.</translation>
         </message>
         <message>
-            <source>This launcher is not available. Check its installation in Discover.</source>
-            <translation>Dieser Launcher ist nicht verfügbar. Prüfen Sie die Installation in Discover.</translation>
+            <source>This launcher is not available. Check Games in Fluffy Hub.</source>
+            <translation>Dieser Launcher ist nicht verfügbar. Prüfe «Spiele» in Fluffy Hub.</translation>
         </message>
     </context>
     <context>
@@ -1108,6 +1156,18 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
     <context>
         <name>Main</name>
         <message>
+            <source>Install %1</source>
+            <translation>%1 installieren</translation>
+        </message>
+        <message>
+            <source>Install Heroic and Bottles system-wide from Flathub. Setup requires internet access and may ask for an administrator password.</source>
+            <translation>Installiere Heroic und Bottles systemweit aus Flathub. Die Einrichtung benötigt Internetzugang und fragt möglicherweise nach einem Administratorkennwort.</translation>
+        </message>
+        <message>
+            <source>Cancel installation</source>
+            <translation>Installation abbrechen</translation>
+        </message>
+        <message>
             <source>Continue setup</source>
             <translation>Einrichtung fortsetzen</translation>
         </message>
@@ -1395,10 +1455,10 @@ Sie können die Option „Reduzierte Bewegung“ in den Animationseinstellungen 
             <translation>Spiele-Launcher einrichten</translation>
         </message>
         <message>
-            <source>Use the native Ubuntu Steam installer for Steam. Heroic and Bottles are available through Discover when Flathub is configured. After installation, open Games in Fluffy Hub and choose Refresh launcher status. First-run client downloads and account sign-ins happen in each launcher.
+            <source>Use the native Ubuntu Steam installer for Steam. To install Heroic or Bottles, connect to the internet and choose Install in Games in Fluffy Hub. Setup uses the system Flathub source and can be canceled and retried. First-run client downloads and account sign-ins happen in each launcher.
 
 Gaming readiness shows the renderer, Vulkan support and whether the 32-bit Vulkan loader is present. Loader presence alone does not confirm that a game will render.</source>
-            <translation>Installieren Sie Steam mit dem nativen Ubuntu-Installationspaket. Heroic und Bottles stehen in Discover zur Verfügung, wenn Flathub eingerichtet ist. Öffnen Sie nach der Installation „Spiele“ in Fluffy Hub und wählen Sie „Launcher-Status aktualisieren“. Downloads beim ersten Start und die Kontoanmeldung erfolgen im jeweiligen Launcher.
+            <translation>Installieren Sie Steam mit dem nativen Ubuntu-Installationspaket. Um Heroic oder Bottles zu installieren, stellen Sie eine Internetverbindung her und wählen Sie „Installieren“ unter „Spiele“ in Fluffy Hub. Die Einrichtung verwendet die systemweite Flathub-Quelle und lässt sich abbrechen und erneut starten. Downloads beim ersten Start und die Kontoanmeldung erfolgen im jeweiligen Launcher.
 
 Die Spieletauglichkeit zeigt den Grafiktreiber, die Vulkan-Unterstützung und den 32-Bit-Vulkan-Loader an. Ein installierter Loader allein garantiert keine funktionierende Spielegrafik.</translation>
         </message>
@@ -2294,8 +2354,8 @@ Anzeigeplattform: %5
             <translation>Heroic ist installiert.</translation>
         </message>
         <message>
-            <source>Heroic is available separately in Discover when you are online.</source>
-            <translation>Heroic ist online separat über Discover verfügbar.</translation>
+            <source>Install Heroic and Bottles from Games when you are online.</source>
+            <translation>Installiere Heroic und Bottles unter «Spiele», sobald du online bist.</translation>
         </message>
         <message>
             <source>Open Steam</source>
@@ -2306,8 +2366,8 @@ Anzeigeplattform: %5
             <translation>Heroic öffnen</translation>
         </message>
         <message>
-            <source>Find apps in Discover</source>
-            <translation>Apps in Discover suchen</translation>
+            <source>Set up launchers</source>
+            <translation>Launcher einrichten</translation>
         </message>
         <message>
             <source>Windows apps and controllers</source>
@@ -2340,6 +2400,41 @@ Anzeigeplattform: %5
         <message>
             <source>Open offline help</source>
             <translation>Offline-Hilfe öffnen</translation>
+        </message>
+    </context>
+    <context>
+        <name>Bottles</name>
+        <message>
+            <source>Flatpak or Bottles stopped unexpectedly.</source>
+            <translation>Flatpak oder Bottles wurde unerwartet beendet.</translation>
+        </message>
+        <message>
+            <source>Flatpak or Bottles exited with status %1.</source>
+            <translation>Flatpak oder Bottles wurde mit Status %1 beendet.</translation>
+        </message>
+        <message>
+            <source>Bottles returned an invalid environment list.</source>
+            <translation>Bottles hat eine ungültige Umgebungsliste zurückgegeben.</translation>
+        </message>
+        <message>
+            <source>Bottles creation command completed.</source>
+            <translation>Der Erstellungsbefehl von Bottles wurde abgeschlossen.</translation>
+        </message>
+        <message>
+            <source>Bottles creation command failed.</source>
+            <translation>Der Erstellungsbefehl von Bottles ist fehlgeschlagen.</translation>
+        </message>
+        <message>
+            <source>Checking Bottles for the saved environment failed.</source>
+            <translation>Die Suche nach der gespeicherten Umgebung in Bottles ist fehlgeschlagen.</translation>
+        </message>
+        <message>
+            <source>The environment is missing from the Bottles list.</source>
+            <translation>Die Umgebung fehlt in der Liste von Bottles.</translation>
+        </message>
+        <message>
+            <source>Bottles lists the saved environment.</source>
+            <translation>Bottles listet die gespeicherte Umgebung auf.</translation>
         </message>
     </context>
 </TS>

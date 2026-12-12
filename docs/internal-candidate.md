@@ -1,5 +1,344 @@
 # FluffyOS internal review builds
 
+## Dev67 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev67-amd64.iso` |
+| SHA-256 | `777d1d53eeedf9239972d7d999294ee1b3987c96d243817cdf0d91c5e0d5a2bd` |
+| Image source | `500a73a8f7e41affffa4171ceefa0d937d92d3f0` |
+| Calamares package source | `40d9334d7ecf6d91b690713c6892d1bfd2067719` |
+| Availability | Internal handoff on D: under `release-review/dev67`. |
+
+The build verified all 293 package inputs. The ISO replaces four Calamares packages with `3.3.14-0ubuntu25+fluffyos5`. All 289 shared inputs match dev66, including the nine FluffyOS application packages and the two German installer-settings packages. The signed boot files and bundled program bytes passed verification, all twelve supplied wallpapers matched pixel for pixel, and the image passed sanitization. The handoff reconciles 2,459 package and licence rows and 1,276 distinct notices. It also includes the Calamares package source archive and the original Ubuntu source descriptors.
+
+The four replacement packages passed the compact German and ordinary English sidebar checks in a Kubuntu fixture. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274), [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
+### Dev67 offline live session
+
+The exact ISO reached the branded Plasma Wayland desktop with Secure Boot enabled and no network adapter. The live audit matched all four updated Calamares packages, the unchanged Hub and Bridge files and the empty Flatpak configuration.
+
+The English wizard at 1280 × 800 reached Customize. A separate wizard started at 800 × 600 and 125% scaling showed the full German Welcome and Debug labels. The independently scrolling sidebar reached Finish. The Location content scrolled in both directions to expose the time zone control. Back, Next and Cancel stayed in view while navigating through Keyboard and Customize.
+
+A wizard started at ordinary size and then resized to the compact output retained its navigation buttons and sidebar labels, but clipped the right side of the time zone control. The compact page scroll areas are selected at startup. [Display resize follow-up](https://github.com/levkev/FluffyOS/issues/279)
+
+### Dev67 unencrypted installation
+
+The exact dev67 ISO completed all 43 jobs of the guided offline installation on a disposable 40 GiB virtual disk. With the ISO detached and fresh Secure Boot firmware variables, it reached the FluffyOS sign-in screen. The first sign-in session closed after the test switched virtual consoles during startup. After restarting the display manager and repeating sign-in without switching consoles, the audit confirmed an active Plasma Wayland session.
+
+The installed disk had a FAT32 EFI partition and unencrypted ext4 root. Secure Boot and kernel integrity lockdown were enabled. The firmware registered FluffyOS and the fallback boot file matched shim byte for byte. The nine pinned FluffyOS application packages, Hub and Bridge hashes, and six launcher icons matched the verified inputs. APT and dpkg checks passed, the live installer packages were absent, and the system Flatpak scope was empty.
+
+The separate encrypted installation reached filesystem copying. The host stopped responding to reads on D: before installation completion could be observed. Encrypted boot and Safe Graphics recovery for dev67 are still pending. [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+
+## Dev66 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev66-amd64.iso` |
+| SHA-256 | `a52ac64986666c6c53d23617b97d7ea5c492787521bf1ea0e6e2b04afe2768a1` |
+| Image source | `ae34d6e7ffdb646d500b55e2f86a679098695a85` |
+| Availability | Internal handoff on D: under `release-review/dev66`. |
+
+The internal image combines the nine verified dev65 application packages with four Calamares packages at `3.3.14-0ubuntu25+fluffyos4` and two common installer settings packages at `1:26.04.12+fluffyos1`. The build verified all 293 package inputs. The installed media manifest differs from dev65 in exactly those six installer versions. The media audit verified the signed EFI and kernel files against the pinned Kubuntu media, the installer binaries and German catalogue against their packages, all twelve supplied wallpapers pixel for pixel and image sanitization. The handoff reconciles 2,459 Debian package and licence rows and 1,276 distinct copyright notices.
+
+### Dev66 offline live session
+
+The exact ISO reached the branded live desktop under Secure Boot without a network adapter. The runtime audit confirmed Plasma Wayland, the six rebuilt installer packages, all nine dev65 packages and the verified Hub and Bridge executable hashes.
+
+The English wizard reached Location, Keyboard and Customize at 1280 × 800. At 800 × 600 and 125% scaling, switching to German translated the welcome title, offline warning and Customize choices. The Location page scrolled while Back, Next and Cancel stayed visible, and both Keyboard and Customize were reachable. The Welcome step text and the trailing edge of the Debug label still clipped in the compact sidebar. Screenshots and runtime output are in `verification/exact-image`. [German localisation](https://github.com/levkev/FluffyOS/pull/268), [Compact navigation](https://github.com/levkev/FluffyOS/pull/270), [Sidebar follow-up](https://github.com/levkev/FluffyOS/issues/273)
+
+The separate `+fluffyos5` installer packages fixed both clipped sidebar labels in a Kubuntu fixture. The full German labels stayed visible through Customize at the same 800 × 600 and 125% settings. English navigation also passed at 1280 × 800. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274)
+
+### Dev66 unencrypted offline installation
+
+The exact ISO completed all 43 jobs in the normal guided offline ext4 installation. With the ISO detached and fresh Secure Boot firmware variables, the installed disk reached the FluffyOS greeter and signed in to Plasma Wayland. The running system reported integrity lockdown, a FAT32 EFI partition and unencrypted ext4 root. Firmware registered FluffyOS, and the EFI fallback matched shim byte for byte. All nine application packages, the Hub and Bridge binary hashes, six launcher icons, clean dpkg and APT state and empty system Flatpak state passed verification. The installed audit and screenshots are in `verification/plain-install`.
+
+On that installation, Fluffy Hub listed all six palettes and previewed both Forest Green wallpapers. Applying Wallpaper 2 changed the desktop and card tint. **Restore previous profile** returned the original Fluffy Neon wallpaper and accents. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
+
+### Dev66 encrypted offline installation
+
+The exact ISO completed all 44 jobs of the guided encrypted installation. The disposable disk has a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition and an ext4 root inside LUKS2. The disk booted with the ISO detached and fresh Secure Boot firmware variables. Plymouth showed the US keyboard layout, rejected an incorrect passphrase and accepted the correct one. The installed system signed in to Plasma Wayland. The audit verified the FluffyOS firmware entry, the shim-identical EFI fallback, all nine application packages and clean dpkg and APT state. Screenshots and audit results are in `verification/encrypted-install`.
+
+### Dev66 Safe Graphics recovery
+
+The exact ISO booted offline in Safe Graphics with Secure Boot and `nomodeset`. The encrypted dev66 installation was attached read-only. The recovery session opened its LUKS2 mapping read-only and mounted ext4 without journal replay. It copied the test account's shell and Plasma layout files to a separate 1 GiB backup disk. Both copies retained their source SHA-256 values after the backup disk was remounted. Both mounts and the LUKS mapping closed cleanly. The entire encrypted virtual disk had the same SHA-256 before and after recovery. The evidence is in `verification/safe-recovery`. [Recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
+
+## Dev65 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev65-amd64.iso` |
+| SHA-256 | `52d69b1f8e1cf2ebbdbb31a706d09ca911922d7e696037fbf69dead6e21c2260` |
+| Image and package source | `b2ba5c2783b73c350876542fc118db54e8db105c` |
+| Availability | Internal. Media, source, checksums and inventories are staged under `release-review/dev65` on D:. |
+
+Dev65 replaces nine FluffyOS packages and retains the other 282 package inputs from dev62. The audit verified the signed boot files, media checksums, all twelve supplied wallpapers, the Bridge and Hub executables, six launcher icons and image sanitization. The handoff reconciles 2,459 Debian package and licence rows and 1,276 copyright notices.
+
+The exact ISO booted into the branded live session under UEFI Secure Boot with networking disabled. The guest reported Plasma Wayland, all nine dev65 package versions and empty system Flatpak listings. The live Hub and Bridge executable hashes matched the verified package upgrade. The live audit is in `verification/exact-image`. [Dev65 qualification](https://github.com/levkev/FluffyOS/issues/263)
+
+### Dev65 offline installation
+
+Calamares completed a normal offline guided install with a FAT32 EFI partition and an unencrypted ext4 root. With the ISO detached and fresh firmware variables, the virtual disk booted directly to the greeter under Secure Boot. The EFI fallback matched the installed shim byte for byte, and firmware registered a FluffyOS entry. The repeat cold boot used this new entry and reached the greeter automatically. Plasma Wayland started after sign-in. The installed audit verified integrity lockdown, all nine dev65 packages, the Hub and Bridge binary hashes, six launcher icons, empty system Flatpak state and clean dpkg and APT checks. The live installer was absent. The audit and screenshots are in `verification/plain-install`.
+
+The exact live installer displayed the German offline warning and the English version of the same page. The Customize step and part of the German welcome title remained in English, and the Debug button label was truncated. [German installer follow-up](https://github.com/levkev/FluffyOS/issues/267)
+
+### Dev65 encrypted offline installation
+
+The exact ISO completed guided installation with encryption on a blank 40 GiB VirtIO disk while offline. Calamares created a 300 MiB FAT32 EFI partition, a 4 GiB ext4 `/boot` partition and an ext4 root inside LUKS2. The disk-only boot used fresh Microsoft-enrolled firmware variables. Plymouth rejected an incorrect passphrase, kept the US keyboard indicator visible and accepted the correct passphrase. The installed system reached the FluffyOS greeter and signed into Plasma Wayland.
+
+The audit verified Secure Boot, kernel integrity lockdown, the active LUKS2 mapping, all nine dev65 packages, the Hub and Bridge executable hashes, six launcher icon hashes, clean dpkg and APT state and empty system Flatpak state. Firmware registered a FluffyOS boot entry, and the EFI fallback matched the installed shim byte for byte. Screenshots, the installer jobs and the runtime audit are in `verification/encrypted-install`.
+
+### Dev65 Safe Graphics recovery
+
+The exact ISO booted offline using Safe Graphics with Secure Boot and `nomodeset`. The encrypted dev65 installation was attached read-only. The recovery session opened it as a read-only LUKS2 mapping and mounted ext4 without journal replay. It copied the installed account's shell and Plasma layout files to a separate 1 GiB backup disk. Both copies matched their source SHA-256 values and retained them after the backup disk was remounted. Both mounts and the LUKS mapping closed cleanly. The encrypted virtual disk's SHA-256 was identical before and after the run. Evidence is in `verification/safe-recovery`. [Read-only recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
+
+### Dev65 installed desktop accessibility
+
+The fresh installation ran at 1280 × 800 and 125% scaling with German language and 14-point Noto Sans. The left navigation and right cards remained readable over the bright Light, busy Fluffy Neon and dark Midnight Stealth wallpapers. The right column accepted keyboard focus and scrolled to the bottom with End. Tab and Space reached Desktop Help. Fluffy High Contrast made the cards opaque over the busy Neon wallpaper.
+
+The installed Hub displayed the full German motion label and scrolled the native Animations link above its footer. Keyboard Apply set the Plasma animation factor to zero and the desktop portal's `reduced-motion` value to one. The native Animations page showed the speed at **Sofort**. Keyboard Undo restored the inherited Plasma value and cleared the portal flag. Screenshots and the settings audit are in `verification/installed-accessibility`.
+
+### Dev65 installed appearance profiles
+
+Fluffy Hub previewed both supplied Forest Green wallpapers and applied the second to the desktop. A new standard account previewed and imported the exported profile through the native file picker. The Forest Green palette, card tint and bundled wallpaper survived sign-out and sign-in with the same settings hash. Restore returned the stock Fluffy Neon desktop. Screenshots, the exported profile and the settings audit are in `verification/forest-green`. [Wallpaper collection](https://github.com/levkev/FluffyOS/pull/150)
+
+The standard account then applied the three Ocean accents, a bottom-to-top gradient, solid cards and 24 px corners. The colours and material propagated to the desktop cards. Undo removed all overrides and restored the stock appearance. The account reapplied the Ocean accents and solid cards with a flat border and signed out. A new Wayland session retained the desktop appearance and the same settings hash. The audit and screenshots are in `verification/appearance`.
+
+### Dev65 standard-account authorization
+
+An offline Secure Boot overlay of the exact dev65 installation used a fresh Plasma Wayland account with only its private group. The Hub's Additional Drivers action requested administrator credentials. Discover also requested them for a signed local APT update, removal of the inert test package and installation from a local Debian package file. Each prompt rejected the standard account's valid password and could be cancelled. The post-test checks matched the fixture baseline for package versions, the dpkg database, offline-update markers and sampled APT, driver, firmware and system Flatpak state. The checksummed screenshots and state comparison are in `verification/authorization`. [Authorization checks](https://github.com/levkev/FluffyOS/issues/184), [Discover package checks](https://github.com/levkev/FluffyOS/issues/186)
+
+## Dev65 packages
+
+Source commit `b2ba5c2783b73c350876542fc118db54e8db105c` built the nine `0.1.0~dev65` packages and passed all 20 automated tests. An offline VM upgraded the dev62 installation from those checksummed packages. All nine installed versions matched dev65. The dpkg and APT checks passed.
+
+The upgrade retained the German locale, 14-point text, 125% scaling, Fluffy High Contrast and the selected Neon wallpaper. The installed Hub showed the full German animation-speed label. Keyboard navigation brought the native Animations action above the footer. Keyboard Apply set Plasma's animation duration factor to zero and the desktop portal's `reduced-motion` value to one. Keyboard Undo restored the inherited factor and cleared the portal setting. The installed Bridge displayed the German invalid-file message, kept its create action disabled, opened the native file picker by keyboard and returned after Escape. The packages, build log, installed package audit and screenshots are in the checksummed `release-review/dev65-packages` handoff on D:. [Dev65 qualification](https://github.com/levkev/FluffyOS/issues/263)
+
+## Dev62 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev62-amd64.iso` |
+| SHA-256 | `e2ba1af41ebb14b8f7327033a8835225d7bc4a300077d54b92be4ff024099906` |
+| Image source | `55abb36ca3ac262d6172b485a83df616f5d4f396` |
+| Package source | `99f84de2b5876ff2236bbdb323ab7f750b7a2b78` |
+| Availability | Internal. The ISO, exact sources, checksums and inventories are staged under `release-review/dev62` on D:. |
+
+All 291 Debian package inputs and the installed package and Snap inventories match dev61. The media audit verified checksums, signed EFI and kernel bytes, all twelve wallpapers, the Bridge binary, the six launcher icons and the ext4 and LUKS2 configuration. The handoff reconciles 2,459 Debian package and licence rows and 1,276 notices. The injected writer failure returned status 73 and removed its temporary files. [Guided installer pull request](https://github.com/levkev/FluffyOS/pull/254)
+
+The exact ISO booted offline in a Secure Boot UEFI guest. Guided erase displayed an ext4 plan and optional encryption. The manual partitioning page opened and returned to guided erase without editing the blank test disk. Selecting **Encrypt system** produced a 300 MiB EFI partition, a 4 GiB ext4 `/boot` and a LUKS2 root partition with ext4 inside it. Calamares completed the offline encrypted installation.
+
+With the ISO detached and fresh Secure Boot firmware variables, the installed system rejected an incorrect unlock passphrase and accepted the correct one. Plasma ran under Wayland. The audit found Secure Boot with integrity lockdown, the expected LUKS2 ext4 root, the separate ext4 boot and FAT EFI partitions, and all nine exact project packages. The package database and dependency checks passed. The live installer was absent and system Flatpak listings were empty. The greeter first appeared after switching virtual terminals during the first boot. The repeat cold boot displayed the greeter automatically. Screenshots, the disk inventory and the sanitized audit are in `verification/exact-image` in the internal dev62 handoff.
+
+### Dev62 Bottles runner recovery
+
+A networked overlay of the encrypted dev62 installation ran Bottles 67.11. The first Bridge setup reported a failure after downloading dependencies. **Resume interrupted setup** opened the portable fixture in the existing Soda 11.0-10 environment and registered its launcher. The cause of the first setup failure is tracked separately. [First-setup diagnostics](https://github.com/levkev/FluffyOS/issues/258)
+
+With the Soda environment ready, the test disconnected the guest during the separate Caffe 10.0 runner download. Bottles recorded the download failure and offered retry. The retry installed Caffe after connectivity returned. Three inventories taken before the interruption, after the failure and after the retry matched byte for byte. Each inventory included the existing bottle, the managed Windows application and Bridge record, the original executable and the desktop entry. KRunner then reopened the original app through its saved Soda environment. The screenshots, runner log and checksummed inventories are in `verification/bottles-a08` in the internal dev62 handoff. [Runtime recovery qualification](https://github.com/levkev/FluffyOS/issues/257)
+
+### Dev62 desktop accessibility
+
+In a disposable dev62 installation, Plasma ran at 1280 × 800 and 125% scaling with 14-point Noto Sans and the German locale. Keyboard navigation reached Desktop Help. The bright, dark and busy stock wallpapers were checked with the translucent theme, and Fluffy High Contrast provided opaque surfaces over the busy wallpaper.
+
+The shipped Hub clipped the motion dialog at these settings. A rebuilt Hub let the motion controls scroll and brought keyboard focus into view above the footer. The full German animation-speed label was visible. Keyboard Apply set Plasma's animation duration factor to zero and announced reduced motion through the desktop portal. The native Animations page showed the corresponding setting. Keyboard Undo restored the inherited Plasma setting and cleared the portal value. All 20 automated tests passed, including a smaller-window regression test with the German translation. Screenshots and checksums are in the internal `release-review/motion-accessibility` handoff on D:. [Motion dialog issue](https://github.com/levkev/FluffyOS/issues/261)
+
+## Dev61 image
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev61-amd64.iso` |
+| SHA-256 | `354fe6169e3178dc53ca9cdf591b9bda5735f21e837a6b35f0ba26400eda6e47` |
+| Image source | `ec17adaeef0661b5b7b6b518393155f97cd8d3ea` |
+| Package source | `99f84de2b5876ff2236bbdb323ab7f750b7a2b78` |
+| Availability | Internal. The verified media, sources and inventories are staged under `release-review/dev61` on D:. |
+
+Dev61 replaces nine FluffyOS packages and retains the other 282 package inputs from dev59. The media audit verified the signed EFI and kernel bytes, ISO checksums, all twelve wallpapers, the Bridge executable, all six launcher icons and the empty Flatpak repository. The handoff reconciles 2,459 Debian package and licence rows with the image manifest and verifies 1,276 distinct copyright notices. Snap inventories match dev59. [Image qualification](https://github.com/levkev/FluffyOS/issues/251)
+
+The exact dev61 ISO reached the Fluffy Neon desktop in an offline Plasma Wayland VM under Secure Boot. The guest had only a loopback interface. Native Flatpak remotes and applications were empty. Calamares completed the guided offline ext4 install on a blank 40 GiB VirtIO disk. With fresh Microsoft-enrolled firmware variables and the ISO detached, the installed disk cold-booted to the branded greeter and the Fluffy Neon Wayland desktop.
+
+The installed audit confirmed Secure Boot, integrity lockdown, an ext4 root, nine dev61 packages, empty Flatpak listings, removal of the live installer packages and a clean package database. The installed Bridge binary and all six icons matched the verified inputs. The dock opened the Hub, KRunner showed the new icon in its application and window results, and Konsole displayed the supplied ANSI art.
+
+In the same disconnected live session, a temporary entry for the installed KMines executable referenced an unavailable icon. Fluffy Hub displayed a generic icon, identified the entry as a desktop application, and opened KMines from **Play**. After removing the test entry and refreshing, the same search returned no matching games. The Steam library remained unavailable throughout. Screenshots and the captured Calamares configuration are under `verification/exact-image`.
+
+## Dev61 Windows file handling
+
+All 19 checks passed when building the nine dev61 Debian packages from `99f84de`. All packages installed in a disposable Kubuntu 26.04.1 VM with Plasma Wayland and Bottles 67.11. The dependency and package database checks passed.
+
+The native desktop handler opened four portable Windows fixtures with spaces, Unicode, single and double quotes, and leading hyphens in their filenames. Each executable wrote its own marker from inside its new bottle. Bridge saved each portable app and the managed copy matched the source SHA-256. The temporary document exports were gone when the jobs completed.
+
+A separate run canceled the prompt for temporary access to one selected executable. Bridge records, Bottles environments, portal permissions and both the selected and unselected file hashes matched before and after. The fixture's launch marker was absent. The internal packages, checksums, test script and logs are under `release-review/dev61-packages` on D:. [Windows filename pull request](https://github.com/levkev/FluffyOS/pull/250)
+
+## Dev60 launcher icon packages
+
+The nine dev60 Debian packages were built from `8a4b5a43c9097562c55faad826c49ff998339eea`. All 19 automated checks passed. The packages installed in a disposable Kubuntu 26.04.1 VM with a clean package database. The packaged desktop identity PNG matched the supplied original by SHA-256.
+
+In Plasma Wayland, Qt returned the exact installed icon rasters at 16, 24, 32, 48, 64 and 128 px with both Fluffy Neon and Fluffy Dawn. KRunner showed the wolf-and-star for the Hub in Applications and Windows with Breeze Dark and Breeze Light. The running Hub also showed the icon in Plasma's dock at five panel heights from 24 to 80 px. Package and source checksums, screenshots and test logs are staged under `release-review/dev60-packages` on D:. [Launcher icon pull request](https://github.com/levkev/FluffyOS/pull/246)
+
+## Dev59
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev59-amd64.iso` |
+| SHA-256 | `a322cbea3bb7bbfaeea7a4bf8624b38d62446d1904c970988cfc42ff93ec667a` |
+| Image source | `347a1cc71f6e22431221d78e74705bc9d90557f7` |
+| FluffyOS package source | `50b497c26291797952d70d53c21444f931409d4d` |
+| Availability | Internal. Image, exact sources, packages and verification are staged under `release-review/dev59` on D:. |
+
+The image uses the qualified dev59 FluffyOS packages, the pinned Ubuntu `libflatpak0` 1.16.6-1 runtime, and 281 package inputs retained from dev57. The media audit verified the checksum records, signed EFI and kernel bytes, GRUB transform, compact installer, all twelve wallpapers pixel for pixel, and the exact Hub and launcher helper. The handoff matches 2,459 Debian package and licence records to the image manifest and includes 1,276 distinct copyright notices. Snap inventories match dev57. [Pull request](https://github.com/levkev/FluffyOS/pull/244), [Image qualification](https://github.com/levkev/FluffyOS/issues/243)
+
+The exact ISO booted with Secure Boot enabled and no virtual network interface. The live chooser opened Fluffy Neon in Plasma Wayland. Both native system Flatpak listing commands completed and returned no remotes, apps or runtimes. Games offered the optional Heroic and Bottles installations. An offline Heroic attempt showed the source connection error and restored the install action.
+
+Calamares completed the offline guided install on a blank 40 GiB VirtIO disk. With the ISO detached and fresh Microsoft-enrolled firmware variables, the installed system cold-booted to the branded greeter and Fluffy Neon on Plasma Wayland. The audit confirmed Secure Boot, integrity lockdown, an ext4 root, all nine dev59 packages, the pinned Flatpak library, a clean package database and removal of the live installer packages. The installed Flatpak remote and application lists were empty. The disk attachment record, screenshots and audit are in `verification/exact-image`.
+
+The same disposable installation then booted with networking. With Flathub configured by the test administrator, a standard account requested Heroic from Games. KDE asked for administrator credentials before any app or runtime data was staged. Canceling restored the install action, preserved the Flatpak configuration and dpkg database hashes, and left the system application list empty. Flathub's existing repository-metadata cache was present throughout the test. The successful authorized installation was verified separately with the dev59 packages.
+
+## Dev57
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev57-amd64.iso` |
+| SHA-256 | `1f3c4c0191f6a8e5d378f713f7ea10fddd942ee36788a4d20c621a3f887f6778` |
+| Image source | `9d256b39e5b541fed20e6a087507a45d0a929986` |
+| FluffyOS desktop packages | `0.1.0~dev57` |
+| Availability | Internal. The ISO, exact source, package outputs and verification are under `release-review/dev57` on D:. |
+
+The build retained 281 Debian inputs from dev56. The nine FluffyOS packages are the only installed version changes. The media audit checked the signed EFI and kernel files against the pinned Kubuntu base, all twelve wallpapers pixel for pixel, and the exact Hub executable. The mounted image contained no system Flatpak remotes or apps. The inventory matched 2,458 Debian package and licence records, included 1,276 distinct copyright notices, and matched the dev56 Snap inventory.
+
+All 18 automated tests passed. A separate Kubuntu Plasma guest exercised authorization, cancellation, retry and installation of both launchers from one system Flathub source. Heroic and Bottles opened from Games. Bottles completed its runner setup, and the packaged Fluffy Bridge ran a portable Windows fixture and relaunched it in the saved environment. [Launcher setup](https://github.com/levkev/FluffyOS/pull/236), [Dev57 qualification](https://github.com/levkev/FluffyOS/issues/237)
+
+The exact ISO booted to Fluffy Neon in a QEMU session with Secure Boot firmware and no virtual network interface. Games offered both optional launchers, and an attempted Heroic setup displayed the connection error and restored the install action. The dock opened Calamares, which completed the guided ext4 installation on a blank 40 GiB virtual disk while offline. A disk-only cold boot reached Fluffy Neon in Plasma Wayland. The installed system reported Secure Boot enabled, all nine dev57 packages, a clean dpkg audit and an empty system Flatpak setup. Games still offered both launcher install actions. Screenshots and the virtual disk attachments are recorded under `verification/exact-image`.
+
+### Dev57 launcher authorization and dev58 package follow-up
+
+A networked overlay of the exact installed dev57 disk booted with Secure Boot. A standard Plasma account tried to configure Flathub through the Hub. KDE requested administrator credentials, rejected the standard account's password, and returned to the Hub after cancellation. With Flathub preconfigured by the test administrator, Flatpak refused runtime deployment after staging about 2.4 GiB of temporary data. Neither attempt installed a runtime or app. The Flatpak system configuration and dpkg database matched their respective baselines. The original installed disk retained its SHA-256. [Authorization qualification](https://github.com/levkev/FluffyOS/issues/239), [download staging follow-up](https://github.com/levkev/FluffyOS/issues/241)
+
+The dev58 packages clarify that system-wide launcher setup may require an administrator password and preserve the specific Flatpak error. All 18 tests passed. The guest verified and installed the nine packages from read-only media and passed the APT dependency and dpkg audit checks. Cancelling Bottles setup then displayed the authorization error and restored the install action. The ISO remains dev57. The package outputs and dev58 test evidence are in `release-review/dev58-packages` on D:.
+
+### Dev59 launcher authorization
+
+The dev59 Hub asks PolicyKit for administrator approval before starting the system Flatpak transaction. The clean Kubuntu build produced nine FluffyOS packages and passed all 18 tests. A Secure Boot overlay of the installed dev57 image verified the package hashes from read-only media and passed the APT and dpkg checks after installation. The additional `libflatpak0` runtime comes from Ubuntu (`1.16.6-1`), with package SHA-256 `1a1de26c94ac217a74c2f514d4027477970f083981254d70e29ee7e00b57da26`. Include this dependency in the next internal ISO.
+
+With Flathub configured, a standard Plasma user selected **Install Heroic** and received KDE's administrator prompt while the Flatpak staging directory was still empty. Canceling left zero bytes staged, kept the system Flatpak configuration and dpkg database byte-identical, and restored the install action. Administrator approval changed the Hub status to **Installing from Flathub** and started staging runtime data. Flatpak requested approval again during the slow virtual-machine deployment. After approval, Heroic stable and its Freedesktop 26.08 runtime installed system-wide, and **Open Heroic** launched the app from Games as the standard user. The packages and evidence are in `release-review/dev59-packages` on D:. [Pull request](https://github.com/levkev/FluffyOS/pull/242), [Issue #241](https://github.com/levkev/FluffyOS/issues/241)
+
+## Dev56
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev56-amd64.iso` |
+| SHA-256 | `99967e1b46106db9233fbbce4951241704feeab7f97483e027f627df19067a21` |
+| Image source | `b58968bea17026a0435725db7d0236086fe7ab25` |
+| Plasma Workspace | `4:6.6.6-0ubuntu0.1+fluffyos2` |
+| FluffyOS desktop packages | `0.1.0~dev55`, unchanged |
+| Availability | Internal. ISO, package outputs, source and verification are under `release-review/dev56` on D:. |
+
+The build retained 278 package inputs from dev55 and rebuilt the twelve Plasma Workspace packages from the pinned Kubuntu source. Those twelve versions are the only installed package changes. The ISO passed the media checks, and its signed EFI and kernel files matched the pinned Kubuntu base. The packaged image-wallpaper QML matched the media byte for byte. The audit also verified all twelve supplied wallpapers, 2,458 Debian package and licence records, 1,276 distinct notices, and unchanged Snap inventories.
+
+The exact dev56 ISO booted offline in QEMU with Secure Boot enabled and no attached installation disk. The live session reached Fluffy Neon, reported the rebuilt workspace data package and opened Fluffy Hub from the desktop navigation in Plasma Wayland.
+
+A disposable copy of the affected dev55 installation installed the exact twelve rebuilt packages after the nine FluffyOS packages had been removed. After a disk-only Secure Boot cold boot, Plasma Wayland rendered the original personal PNG and the original Breeze taskbar on screen 0. The personal PNG and document hashes matched, the FluffyOS system defaults remained retired, and the APT and dpkg checks passed. [Wallpaper startup fix](https://github.com/levkev/FluffyOS/pull/226), [Issue #216](https://github.com/levkev/FluffyOS/issues/216)
+
+### Dev56 clean installation and Breeze removal
+
+The exact dev56 ISO completed an offline guided ext4 installation to a blank 40 GiB VirtIO disk. The installed system booted without the ISO using fresh Microsoft-enrolled OVMF variables. Secure Boot and kernel integrity lockdown were active, Fluffy Neon rendered in Plasma Wayland, and the firmware recreated the signed FluffyOS boot entry. The installed audit verified all nine FluffyOS packages, all twelve rebuilt Plasma Workspace versions and the absence of the live installer packages.
+
+A disposable overlay of that installation switched to Breeze and selected a PNG in the original user's home directory. APT removed exactly the nine FluffyOS packages and retired the system login, lock-screen and image-owned KDE overrides. The test reset Plymouth to Kubuntu and rebuilt the initramfs. A disk-only Secure Boot cold boot returned to the Kubuntu greeter, and the original account displayed the same PNG and the Breeze taskbar on screen 0 in Plasma Wayland. The Application Launcher opened Dolphin to browse the saved PNG and document. Both file hashes and the backing disk hash matched their pre-test values, and the installed package audit and APT dependency check passed. Screenshots and logs are in the internal handoff under `verification/fresh-install-removal`.
+
+### Dev56 Safe Graphics and encrypted recovery
+
+The exact dev56 ISO booted into Safe Graphics under Secure Boot in QEMU with networking disconnected. The running kernel reported `nomodeset` and integrity lockdown. Fluffy Hub opened **Recover from a boot problem** from the desktop Assistant.
+
+The source was the qualified dev54 encrypted installation attached as a read-only virtual disk. The live session opened its LUKS2 root read-only, mounted ext4 with journal replay disabled, and copied a document onto a separate blank 1 GiB virtual disk. The backup matched the original byte for byte, and its SHA-256 still matched after the backup disk was remounted read-only. Both mounts and the LUKS mapping closed. The encrypted source disk hash matched before and after the run. The internal handoff contains the device inventory, screenshots, recovery transcript and hashes under `verification/safe-recovery`. [Recovery qualification](https://github.com/levkev/FluffyOS/issues/227)
+
+### Dev56 guided encrypted installation
+
+The exact dev56 ISO completed an offline guided ext4 installation on a blank 40 GiB VirtIO disk with encryption selected. The installer summary showed a 300 MiB EFI system partition, a separate 4 GiB ext4 boot partition and a 35.71 GiB LUKS2 partition.
+
+The disk-only cold boot used fresh Microsoft-enrolled Secure Boot variables. Plymouth rejected an incorrect passphrase and returned to the focused entry with the unlock instructions, the US keyboard indicator and a readable error at 1280 × 800. The correct passphrase reached the FluffyOS greeter and the new user signed into the Fluffy Neon Wayland desktop. The audit confirmed integrity lockdown, an ext4 root on the LUKS2 mapping, a signed EFI fallback matching the installed shim, all nine FluffyOS packages and all twelve rebuilt Plasma Workspace versions. Live installer packages were absent, and the APT dependency check and dpkg audit passed. The internal handoff contains screenshots and the audit under `verification/encrypted-install`. [Encrypted install qualification](https://github.com/levkev/FluffyOS/issues/229)
+
+In a separate offline QEMU run, the same dev56 ISO booted through the standard entry with Secure Boot, VirtIO graphics and the encrypted installation attached read-only. The desktop Assistant opened the offline recovery article. The live console mounted the LUKS2 root read-only with ext4 journal replay disabled, copied the test document to a separate blank virtual disk and verified the copy after remounting the backup read-only. The source disk and test-document hashes matched the values recorded during the installed audit. The recovery logs and screenshots are under `verification/encrypted-install/read-only-recovery`.
+
+### Dev56 upgrade with a customized desktop
+
+A disposable overlay of the exact dev55 installation started with all nine FluffyOS packages installed. In Plasma Wayland the test set a local Forest Green PNG with a 76% horizontal and 38% vertical focal point, added a bottom-left panel with Show Desktop, favorited KMahjongg and set Gaming Mode to Off.
+
+The offline upgrade verified the SHA-256 of all twelve dev56 Plasma Workspace packages. The APT simulation targeted those twelve packages without removals, and the installed versions and package checks passed. On a disk-only Secure Boot cold boot, the wallpaper and its crop, the native panel and widget IDs, the favorite and the Gaming Mode setting matched the baseline. Dolphin opened the saved document and wallpaper folder, and the custom Show Desktop control hid its window. The document, wallpaper, gaming settings and dev55 backing disk retained their SHA-256 values. The nine FluffyOS package versions and the image-owned KDE defaults remained in place. The internal handoff records the inputs, snapshots and screenshots under `verification/customized-upgrade`. [Upgrade qualification](https://github.com/levkev/FluffyOS/issues/231)
+
+### Dev56 Steam first launch
+
+A network-enabled disposable overlay of the exact dev56 installation booted into Fluffy Neon with Secure Boot enabled. Fluffy Hub detected the Ubuntu Steam launcher and opened it from Games. The first run reached Valve's client updater, which exited with a segmentation fault during the download. Selecting **Open Steam** again from the same Hub session downloaded and verified the updated native client, then reached Valve's sign-in screen without dependency repairs. The run stopped there. Package checks passed and the original offline installation disk retained its SHA-256. Evidence is under `verification/steam-first-launch` in the internal handoff. [First-launch qualification](https://github.com/levkev/FluffyOS/issues/233), [signed-in Steam qualification](https://github.com/levkev/FluffyOS/issues/133)
+
+The fresh image reported **Setup needed** for Heroic and Bottles. Flatpak was present, but the system had no Flatpak remote and the ISO lacked the Discover Flatpak backend. The earlier launcher and Bridge tests used a guest where those apps were already provisioned. [Fresh-image provisioning](https://github.com/levkev/FluffyOS/issues/234)
+
+## Dev55
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev55-amd64.iso` |
+| SHA-256 | `165e5a5e0de9b66f6276b539a3054a94e11b0b27de9d844a7762314406b88266` |
+| Image source | `61e5c8212671434a979f65532246498ed83bd696` |
+| FluffyOS desktop packages | `0.1.0~dev55` |
+| Base | Kubuntu 26.04.1 LTS amd64 |
+| Availability | Internal. The ISO and handoff are under `release-review/dev55` on D:. |
+
+All 18 package checks passed, including removal with unmodified and edited system defaults. The 281 other Debian inputs and the Snap payloads match dev54. The media verification confirmed the ISO SHA-256 and media MD5, the pinned signed EFI and kernel bytes, the expected GRUB configuration, all twelve supplied wallpapers pixel for pixel, and the compact installer and Steam payloads. The nine rebuilt FluffyOS packages are the only installed version changes. The inventory matches 2,458 Debian package and licence records to the media manifest and includes 1,276 distinct copyright notices.
+
+The exact image contains an executable theme removal hook matching the rebuilt Debian package and a byte-identical record of its image-owned KDE defaults. Two offline Secure Boot live sessions removed the nine FluffyOS packages. APT removed the stock override in one session and preserved a deliberately edited override byte for byte in the other. Both runs preserved the sample document and custom wallpaper. An offline Calamares install completed on a blank 40 GiB virtual disk with guided ext4 partitioning. Two disposable copies booted under Secure Boot with the ISO detached. On the installed system, APT again removed all nine FluffyOS packages in both runs. It removed the stock KDE override, preserved the edited version byte for byte, and kept the sample document and custom wallpaper in both runs. The installed-system audit verified ext4, nine exact package versions, removal of the live installer packages and a clean package database. [Theme cleanup](https://github.com/levkev/FluffyOS/pull/221), [Dev55 qualification](https://github.com/levkev/FluffyOS/issues/223)
+
+### Dev55 Breeze desktop removal
+
+A fresh dev55 installation applied Breeze with its native layout and selected a PNG copied into the user's home directory. The image and bottom taskbar were visible before uninstall. APT removed exactly the nine FluffyOS packages and removed the stock system KDE defaults and their ownership record. The Kubuntu greeter returned after selecting the Kubuntu Plymouth themes and rebuilding the installed initramfs. A disk-only Secure Boot cold boot with every helper disk detached reproduced the black desktop and missing taskbar with the personal PNG selected. Plasma reported the panel on screen −1, the personal PNG and document retained their hashes, and the APT and dpkg checks passed. Switching the affected Wayland session to the built-in solid-colour wallpaper returned the existing panel to screen 0, and the launcher and Dolphin opened. A second disk-only Secure Boot cold boot retained the solid background and the taskbar. The two personal-file checksums still matched. Evidence is under `release-review/dev55/verification/breeze-desktop-removal` on D:. [Recovery guide](package-upgrades.md#recover-a-missing-breeze-taskbar), [Issue #216](https://github.com/levkev/FluffyOS/issues/216)
+
+In a separate dev55 trace overlay, the stock Plasma 6.6.6 image plugin resolved the personal PNG at 1280 × 800. Its native `TransientImage` stayed in `Loading` and the panel remained on screen −1. Changing only that test guest to use Qt Quick’s standard asynchronous `Image` for the static wallpaper brought the same PNG to `Ready` on a disk-only cold boot. The PNG became visible, panel 28 returned to screen 0, and both personal-file checksums matched. A second cold-boot control restored the native renderer and let Plasma finish starting while the image loaded. The taskbar appeared, the native image reached Ready, and the original PNG rendered. Both personal-file checksums matched. The dev55 package and ISO retain their original startup behavior. Traces and diagnostic scripts are under `release-review/dev55/verification/breeze-wallpaper-trace` on D:.
+
+## Dev54
+
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev54-amd64.iso` |
+| SHA-256 | `bfc9f3971203977a0ded3ec6336b74c6ddec3b03029d5451d8a5ff2b2fc750fb` |
+| Image source | `678fafd62d29423aa54528a6f63692fb2d1d2f84` |
+| FluffyOS desktop packages | `0.1.0~dev53`, unchanged from dev53 |
+| Base | Kubuntu 26.04.1 LTS amd64 |
+| Availability | Internal. The ISO and handoff are under `release-review/dev54` on D:. |
+
+The four Calamares packages moved to `3.3.14-0ubuntu25+fluffyos2`. The other 286 Debian inputs and the Snap payloads match dev53. Media checks verified the ISO SHA-256 and media MD5, exact signed EFI and kernel bytes, GRUB configuration, sanitization, the compact installer executable and libraries, and all twelve user-supplied wallpapers pixel for pixel. The inventory matches 2,458 Debian package and licence records to the ISO manifest and includes 1,276 distinct notices. [Installer fix](https://github.com/levkev/FluffyOS/pull/209), [image qualification](https://github.com/levkev/FluffyOS/issues/210)
+
+In the exact ISO's offline Plasma Wayland session at 800 × 600 and 125% scaling, the dock opened Calamares. The Welcome warning wrapped, Alt+N advanced the steps, and Tab scrolled Location to the focused control. Back, Next and Cancel stayed visible. The guided installer completed on a blank 40 GiB VirtIO disk with a 300 MiB FAT32 EFI partition and a 39.71 GiB ext4 partition. Larger pages may require horizontal scrolling.
+
+The installation cold-booted to the branded greeter and Plasma Wayland in QEMU TCG from the installed disk, with the ISO detached and fresh Microsoft-enrolled firmware variables. Secure Boot was enabled and kernel lockdown was in integrity mode. All nine FluffyOS packages passed the installed package audit. The four Calamares packages and the live chooser were removed, and the installed dock and Folder View used their installed defaults. The stock desktop composition and all seven Hub routes passed on Wayland. The dependency audit was rerun with the required administrator permission and passed.
+
+### Dev54 encrypted installation and recovery
+
+The exact ISO completed guided encryption offline in QEMU at 800 × 600 and 125% scaling. Calamares planned a 300 MiB FAT32 EFI partition, a separate 4 GiB ext4 boot partition and an encrypted root. With the ISO detached, the 800 × 600 Plymouth prompt rejected an incorrect passphrase and showed the retry message, password field and keyboard layout together. The correct passphrase reached the branded greeter. The installed system reported Secure Boot and integrity lockdown, recreated the FluffyOS EFI entry and verified its signed shim fallback. The audit confirmed a LUKS2-backed ext4 root, all nine FluffyOS packages and a clean package database. [Encrypted qualification](https://github.com/levkev/FluffyOS/issues/212)
+
+In a separate offline Secure Boot session, the exact dev54 ISO booted through Safe Graphics with `nomodeset`. QEMU exposed the installed disk read-only. The recovery test opened its LUKS2 mapping read-only and mounted ext4 with journal replay disabled. A file copied to a separate disk matched the original byte for byte and kept the same SHA-256 after remounting the backup. The source QCOW2 hash was identical before and after recovery, and both virtual disks passed their integrity checks. The install, unlock and recovery evidence is staged under `release-review/dev54/verification/luks` on D:. [Safe Graphics recovery](https://github.com/levkev/FluffyOS/issues/212)
+
+### Dev54 Discover authorization
+
+A signed local APT repository exposed an inert install probe and a single upgrade in a disposable dev54 overlay. From a standard Plasma Wayland account, Discover requested administrator authentication for both operations. The standard user's password was rejected, and each cancellation preserved the probe versions, the dpkg status and the offline-update state. Polkit recorded both denied requests.
+
+In a separate control overlay, administrator authorization installed the first package at `1.0-1` and upgraded the second from `1.0-1` to `1.1-1` through the same Discover flows. The package database and dependency checks passed. The test repository, logs and screenshots are internal QA evidence and the test accounts exist in the disposable overlays. The archived dev50 authorization evidence also passed checksum verification. [Package authorization qualification](https://github.com/levkev/FluffyOS/issues/186)
+
+### Dev54 Plymouth text fallback
+
+The exact dev54 live ISO booted offline in QEMU with Secure Boot firmware. The one-time boot arguments `nomodeset video=efifb:off video=simplefb:off initcall_blacklist=sysfb_init` disabled the graphical renderers while tty1 remained the console. The Plymouth trace showed automatic selection of its 80 × 25 text display and keyboard input handling. The live initramfs linked the text theme to FluffyOS, and the theme bytes matched the repository source.
+
+The encrypted installation booted from its installed kernel and initramfs in a disposable overlay with the ISO detached. With the same renderer restrictions and `console=ttyS0,115200n8`, Plymouth's serial text prompt rejected an incorrect passphrase and accepted the correct one. The guest reached login and reported Secure Boot, integrity lockdown and a LUKS-backed ext4 root. Readability on physical displays remains open. The trace, initramfs audit and sanitized serial transcript are staged on D: under `release-review/dev54/verification/plymouth-text`. [Text fallback qualification](https://github.com/levkev/FluffyOS/issues/112)
+
+### Dev54 package recovery and removal
+
+A disposable overlay of the exact dev54 ext4 installation recovered all nine FluffyOS packages from their unpacked state. Dpkg refused a held frontend lock. APT reported a deliberately unavailable loopback source and refused a wallpaper package download into a 1 MiB cache. The download succeeded and matched the source package byte for byte once adequate space was available. The nine installed versions and both package checks passed after recovery.
+
+After selecting the Breeze layout, APT removed only the nine FluffyOS packages. The original sign-in and lock-screen overrides were removed automatically. Plymouth retained both ISO-installed FluffyOS boot themes until the [documented theme reset](package-upgrades.md#return-a-dev54-installation-to-breeze) selected Kubuntu's default and text themes and rebuilt the initramfs. A cold boot with the ISO and helper disk detached reached the Kubuntu greeter under Secure Boot. Dolphin opened and showed the preserved files in Plasma Wayland. The document, local artwork, launcher and a Bottles-directory fixture retained their SHA-256 hashes. The existing Plasma layout initially left the panel off-screen and the background black. [Breeze layout recovery](#dev54-breeze-layout-recovery) Evidence is under `release-review/dev54/verification/package-recovery` on D:. [Package recovery and removal qualification](https://github.com/levkev/FluffyOS/issues/58)
+
+### Dev54 Breeze layout recovery
+
+A new account on the same post-removal system opened the default wallpaper and visible bottom taskbar in Plasma Wayland. The pinned Kubuntu 26.04.1 live image also showed its wallpaper and taskbar on the same virtual graphics settings. The original account regained its wallpaper and taskbar after its saved Plasma layout was moved aside while signed out. The taskbar opened the application launcher and Dolphin. The original file and its backup had identical SHA-256 values. Plasma reported the desktop and the bottom taskbar on screen 0, and all four user fixture hashes still matched. After reboot and sign-in, the same profile again had a black desktop and reported the panel on screen −1. The layout backup provides a session recovery. Persistence across reboot is still open. Screenshots and logs are staged on D: under `release-review/dev54/verification/breeze-layout-recovery`. This recovery is available in the [package guide](package-upgrades.md#recover-a-missing-breeze-taskbar). [Breeze panel qualification](https://github.com/levkev/FluffyOS/issues/216)
+
+A follow-up boot showed the fresh account retained a visible taskbar on screen 0. In the original account, the panel still reported screen −1 after the ISO's system-wide `/etc/xdg/kdeglobals` was moved aside and the VM rebooted. Its backup matched the exact bytes assembled from the dev54 theme package and the live image default. A separate boot restored that file and signed the original account in through SDDM while a second account ran the serial audit. The original account still reported screen −1 for the panel. All four user-data checksums matched in both runs. The test results are in `release-review/dev54/verification/breeze-reboot-isolation`.
+
+In another offline Secure Boot overlay of the affected dev54 profile, moving aside the Plasma Shell caches left the bottom panel on screen −1. Moving aside the saved Shell and KWin display settings while signed out had the same result. Switching the existing activity to Plasma’s solid-colour wallpaper brought the original bottom panel back on screen 0 without replacing the saved layout. After a power-off and disk-only cold boot, the original account returned to the solid-colour desktop in Plasma Wayland with the bottom panel on screen 0. The application launcher and Dolphin opened, and all four user fixture checksums matched. A second disposable copy reproduced the black desktop and missing taskbar with the saved display settings in place. Changing only the wallpaper restored the same panel on screen 0 and survived a disk-only Secure Boot cold boot. The original Plasma Shell and KWin output configuration hashes and all four user-fixture hashes matched across both boots. Reapplying the valid Cascade PNG with the native Plasma tool kept the existing taskbar visible for the active session but left the background black. The next cold boot with the image selected reproduced the black desktop and the panel on screen −1. A second valid local PNG also left the affected session black. Image-wallpaper startup remains open. Evidence is under `release-review/dev54/verification/breeze-solid-wallpaper` on D:. [Issue #216](https://github.com/levkev/FluffyOS/issues/216)
+
 ## Dev53
 
 | Item | Evidence |
@@ -93,7 +432,7 @@ On an offline dev50 overlay, a new account with only its private group signed in
 
 The Hub's Additional Drivers action, Discover's KMines removal, Ubuntu Backports toggle and LVFS testing toggle each requested the VM administrator's credentials. The standard user's password was rejected and cancelling returned to the respective app. KMines remained installed, Backports stayed enabled and the LVFS testing remote stayed disabled. The denial and cancellation checks left the sampled APT and modprobe configuration and dpkg status byte-identical, with no root Software Properties process running. [Standard-user qualification](https://github.com/levkev/FluffyOS/issues/184)
 
-After successful administrator authentication, Ubuntu Software Properties `0.120.1` opened on Additional Drivers and reported no additional drivers for the VM. Closing the window without editing a setting rewrote `/etc/apt/apt.conf.d/10periodic` and `20auto-upgrades`. A fresh dev50 overlay matched the pre-test file hashes and reported `APT::Periodic::Download-Upgradeable-Packages` as `0`. After the authorized launch the effective value was `1`. The backing disk's SHA-256 matched its recorded value after both VM runs. The native package install and update authorization paths and physical driver changes need separate qualification. [APT policy preservation](https://github.com/levkev/FluffyOS/issues/185), [package authorization follow-up](https://github.com/levkev/FluffyOS/issues/186)
+After successful administrator authentication, Ubuntu Software Properties `0.120.1` opened on Additional Drivers and reported no additional drivers for the VM. Closing the window without editing a setting rewrote `/etc/apt/apt.conf.d/10periodic` and `20auto-upgrades`. A fresh dev50 overlay matched the pre-test file hashes and reported `APT::Periodic::Download-Upgradeable-Packages` as `0`. After the authorized launch the effective value was `1`. The backing disk's SHA-256 matched its recorded value after both VM runs. The [native install and update authorization paths](#dev54-discover-authorization) passed in later dev54 testing. Physical driver changes need separate qualification. [APT policy preservation](https://github.com/levkev/FluffyOS/issues/185), [package authorization follow-up](https://github.com/levkev/FluffyOS/issues/186)
 
 ### Guided encrypted installation
 
@@ -483,4 +822,4 @@ Dev34 completed a guided UEFI ext4 install offline on a new 40 GiB VirtIO disk. 
 
 The Debian package series passed the saved-state upgrade, interrupted-update recovery and isolated signed APT tests. A separate dev34 VM booted the newer Ubuntu 7.0.0-48 kernel, then booted the retained 7.0.0-30 kernel through GRUB's **Advanced options** and reached the same Plasma desktop. In a disposable overlay, Breeze and Dolphin remained usable after removing the nine FluffyOS packages, and the document and Bottles fixture hashes matched. [Package upgrades](package-upgrades.md), [signed repository](signed-repository.md)
 
-Physical GPU, display, controller and audio support, performance comparisons, and Plymouth's text fallback remain under qualification. Encryption and snapshot-based recovery require their own supported profiles. Public distribution depends on the source and artwork decisions in the distribution review. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)
+Physical GPU, display, controller and audio support, performance comparisons, and text-fallback readability on physical displays remain under qualification. Encryption and snapshot-based recovery require their own supported profiles. Public distribution depends on the source and artwork decisions in the distribution review. [Test matrix](test-matrix.md), [distribution review](distribution-review.md)

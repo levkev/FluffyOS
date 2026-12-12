@@ -32,3 +32,58 @@ Dev25 exports portable profile schema 3. Dev28 exports schema 5 with independent
 
 4. Boot back into the existing Plasma session. Verify the package versions, open the Hub and compare the native state and file hashes. Verify the game preference from the running service and launch the installed Windows fixture from its existing shortcut.
 5. Restore the pre-upgrade profile checkpoint. Confirm that only the recorded groups revert, keeping the extra panel and user wallpaper. Import the old exported profile and select the groups to restore. Confirm that newly introduced groups keep their current settings.
+
+## Return a dev54 installation to Breeze
+
+Export any FluffyOS profiles you want to keep and back up your user files. In Plasma System Settings, apply the **Breeze** global theme and include its desktop layout. Selecting the layout replaces your current arrangement of panels and widgets.
+
+In a terminal, preview the package removal. Continue with the second command only if the list consists of the nine named packages and keeps Kubuntu and Plasma installed.
+
+```sh
+set -- fluffyos-branding fluffyos-bridge fluffyos-desktop fluffyos-desktop-widgets \
+  fluffyos-gaming fluffyos-hub fluffyos-plasma-theme fluffyos-translations fluffyos-wallpapers
+apt-get --simulate remove "$@"
+sudo apt-get remove --no-auto-remove "$@"
+sudo dpkg --audit
+sudo apt-get check
+```
+
+On stock dev54 and dev55 installations, this retires the FluffyOS sign-in and lock-screen overrides. Dev55 also removes the image-owned KDE defaults when their contents still match the packaged record. The ISO installs Plymouth boot themes separately. To restore the Kubuntu boot splash as well, select its graphical and text themes and rebuild the installed boot images. Check the current selections first if you have customized Plymouth.
+
+```sh
+update-alternatives --query default.plymouth
+update-alternatives --query text.plymouth
+sudo update-alternatives --set default.plymouth /usr/share/plymouth/themes/kubuntu-logo/kubuntu-logo.plymouth
+sudo update-alternatives --set text.plymouth /usr/share/plymouth/themes/kubuntu-text/kubuntu-text.plymouth
+sudo update-initramfs -u -k all
+```
+
+Reboot after the boot image update finishes. Sign in, open Dolphin, and confirm your files and launcher data are available. The operating system and upstream-managed apps stay installed. [Dev54 recovery and removal evidence](internal-candidate.md#dev54-package-recovery-and-removal)
+
+### Recover a missing Breeze taskbar
+
+If signing in after removal leaves a black desktop or a missing taskbar, keep the Plasma session signed in and press **Ctrl+Alt+F3** to open a text console. Use **Ctrl+Alt+F4** if Plasma is already on that terminal. Sign in there with the same account. Run this command to switch the current Plasma activity to its built-in solid-colour wallpaper. It keeps the panel layout and leaves your image files in place.
+
+```sh
+DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus" \
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+    'for (const desktop of desktopsForActivity(currentActivity())) { desktop.wallpaperPlugin = "org.kde.color"; print("Wallpaper plugin " + desktop.wallpaperPlugin + "\n"); }'
+```
+
+After the command prints `Wallpaper plugin org.kde.color`, run `loginctl list-sessions` to find the terminal for your graphical session, usually `tty2`. Type `exit` and return to that session, using **Ctrl+Alt+F2** for `tty2`. Check the application launcher and Dolphin, then restart to check that the taskbar returns. In the dev54 VM, the solid-colour desktop and taskbar survived a cold boot. A separate test on the affected profile confirmed that the wallpaper change alone was sufficient. The saved Plasma Shell and KWin display settings matched their original checksums after the change and the cold boot. [Breeze layout recovery](internal-candidate.md#dev54-breeze-layout-recovery)
+
+If the wallpaper change does not restore the taskbar, sign out of Plasma first. Press **Ctrl+Alt+F3** at the greeter and sign in to the text console with the affected account. Run this as that user. It moves the old layout to a backup directory, and Plasma creates a new layout the next time you sign in. Your files stay in place, and the old panel and widget arrangement remains in the backup.
+
+```sh
+config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}
+layout="$config_dir/plasma-org.kde.plasma.desktop-appletsrc"
+if [ -f "$layout" ] && ! pgrep -u "$(id -u)" -x plasmashell >/dev/null; then
+    backup=$(mktemp -d "$config_dir/plasma-layout-backup.XXXXXXXX") &&
+        mv -- "$layout" "$backup/" &&
+        printf 'Saved the previous layout in %s\n' "$backup"
+else
+    printf '%s\n' 'Sign out of Plasma before moving an existing layout.'
+fi
+```
+
+Sign out of the console with `exit` and press **Ctrl+Alt+F1** to return to the greeter. Sign in normally and check the taskbar, application launcher and Dolphin. The reset restored those controls in the dev54 VM, but the taskbar disappeared again after reboot. A new local account on the same installation loaded the standard desktop on its first sign-in and again after reboot. [Breeze layout recovery](internal-candidate.md#dev54-breeze-layout-recovery)

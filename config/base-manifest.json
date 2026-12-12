@@ -21,8 +21,10 @@
     "plasma-welcome": "6.6.5-0ubuntu0.1"
   },
   "imagePatches": {
+    "calamares": "3.3.14-0ubuntu25+fluffyos5",
+    "calamares-settings-ubuntu": "1:26.04.12+fluffyos1",
     "plasma-welcome": "6.6.7-0ubuntu0.1+fluffyos1",
-    "plasma-workspace": "4:6.6.6-0ubuntu0.1+fluffyos1",
+    "plasma-workspace": "4:6.6.6-0ubuntu0.1+fluffyos2",
     "software-properties": "0.120.1+fluffyos2"
   },
   "vmVerification": {
