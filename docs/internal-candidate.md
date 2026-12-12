@@ -1,8 +1,18 @@
 # FluffyOS internal review builds
 
-## Dev67 image inputs
+## Dev67 image
 
-The internal dev67 build uses archived source `500a73a8f7e41affffa4171ceefa0d937d92d3f0` and four verified Calamares packages at `3.3.14-0ubuntu25+fluffyos5`. The other 289 pinned inputs are inherited from dev66, including all nine FluffyOS application packages and the two German installer-settings packages. The four replacement packages passed the compact German and ordinary English sidebar checks in a Kubuntu fixture. Exact-image qualification is tracked separately. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274), [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
+| Item | Evidence |
+| --- | --- |
+| Image | `FluffyOS-0.1.0-dev67-amd64.iso` |
+| SHA-256 | `777d1d53eeedf9239972d7d999294ee1b3987c96d243817cdf0d91c5e0d5a2bd` |
+| Image source | `500a73a8f7e41affffa4171ceefa0d937d92d3f0` |
+| Calamares package source | `40d9334d7ecf6d91b690713c6892d1bfd2067719` |
+| Availability | Internal handoff on D: under `release-review/dev67`. |
+
+The build verified all 293 package inputs. The ISO replaces four Calamares packages with `3.3.14-0ubuntu25+fluffyos5`. All 289 shared inputs match dev66, including the nine FluffyOS application packages and the two German installer-settings packages. The signed boot files and bundled program bytes passed verification, all twelve supplied wallpapers matched pixel for pixel, and the image passed sanitization. The handoff reconciles 2,459 package and licence rows and 1,276 distinct notices. It also includes the Calamares package source archive and the original Ubuntu source descriptors.
+
+The four replacement packages passed the compact German and ordinary English sidebar checks in a Kubuntu fixture. Runtime qualification on the exact dev67 ISO is underway. [Sidebar package fix](https://github.com/levkev/FluffyOS/pull/274), [Dev67 qualification](https://github.com/levkev/FluffyOS/issues/275)
 
 ## Dev66 image
 
