@@ -82,6 +82,24 @@ A fresh offline overlay repeated the dev67 Wayland setup at 1280 × 800 and 74.9
 
 Values are percentages of one vCPU. The D-Bus trace confirmed that both sensor subscriptions stopped and resumed in each control. Guest CPU fell in both controls and rose again when the shipped setup returned. Most of the change appeared in Plasma Shell and KWin. The sensor daemon was a smaller contributor. The forced mode also changes GameMode state, while hiding the card changes its layout. These controls point to updating and rendering the System card as a combined cost. An isolated change is still needed to measure the cost of repainting the rings. The logs and screenshots are in the internal handoff under `verification/idle-attribution`. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
 
+#### Dev67 System card rendering controls
+
+Two fresh dev67 overlays used the same offline Wayland display and normal Fluffy Neon appearance as the attribution run. Each phase restarted Plasma Shell, settled for 24 seconds and measured 45 seconds with Gaming Mode inactive and the System card visible. The rounding experiment used the same whole percent for the text and arc. The second experiment tested a separate freshness flag that retained expiry, disabled expiry as a diagnostic, and froze the displayed values while leaving the sensors and timer running.
+
+| Phase | Guest | Plasma Shell | KWin | Sensor service |
+| --- | ---: | ---: | ---: | ---: |
+| Rounding comparison, first baseline | 1.55 | 0.60 | 0.33 | 0.09 |
+| Rounding comparison, first rounded-ring run | 1.71 | 0.73 | 0.38 | 0.13 |
+| Rounding comparison, second baseline | 1.62 | 0.80 | 0.36 | 0.11 |
+| Rounding comparison, second rounded-ring run | 2.62 | 1.04 | 0.49 | 0.13 |
+| Freshness comparison, first baseline | 1.58 | 0.78 | 0.33 | 0.07 |
+| Separate freshness flag with seven-second expiry | 1.24 | 0.49 | 0.20 | 0.09 |
+| Diagnostic without the freshness timer | 1.31 | 0.58 | 0.27 | 0.11 |
+| Diagnostic with fixed readings on screen | 2.02 | 0.69 | 0.33 | 0.09 |
+| Freshness comparison, final baseline | 6.93 | 0.95 | 5.40 | 0.11 |
+
+Values are percentages of one vCPU. Rounding the rings showed no CPU reduction in either interval. Freezing the display also showed no reduction. A separate freshness flag, with expiry still enabled, measured 1.24% versus 1.58% in the first baseline of its series. Removing expiry measured 1.31%. The final baseline spiked to 6.93%, including 5.40% in KWin. Repeat the freshness comparison and check the timeout and recovery behavior before drawing a release performance conclusion. These are short VM diagnostics using the dev67 guest, with the original source restored in both overlays. Logs, exact QML variants and screenshots are in the internal handoff under `verification/metric-ring-controls`. [Idle CPU attribution](https://github.com/levkev/FluffyOS/issues/305)
+
 ## Dev66 image
 
 | Item | Evidence |
