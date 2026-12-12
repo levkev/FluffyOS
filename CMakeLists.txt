@@ -112,7 +112,8 @@ if(BUILD_TESTING)
     set_target_properties(widget-viewport-test PROPERTIES AUTOMOC ON)
     qt_add_resources(widget-viewport-test widget_viewport_test PREFIX "/" FILES
         desktop/services/WidgetViewport.qml desktop/services/GameLibraryView.qml desktop/services/DensityMetrics.qml
-        desktop/services/CardSurface.qml)
+        desktop/services/CardSurface.qml
+        desktop/widgets/org.fluffyos.desktopcards/contents/ui/PercentSensor.qml)
     qt_add_resources(widget-viewport-test motion_dialog_test PREFIX "/desktop/services"
         BASE apps/hub FILES apps/hub/MotionEditor.qml)
     add_dependencies(widget-viewport-test fluffyos-translations)
