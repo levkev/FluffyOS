@@ -1,5 +1,31 @@
 # FluffyOS internal review builds
 
+## Dev68 image
+
+Use `FluffyOS-0.1.0-dev68-amd64.iso` for internal installer review. The image was built from `2580af1295ff2508f18e797f288a9f4ea61d60a9`. Its SHA-256 is `09e736884df0e94ff1e2258dfb90e17422ca8e88057a152f3412df850811350a`.
+
+The [installer record](dev68-installer.md) covers the German resize regression, plain and encrypted offline installs, disk-only Secure Boot, and read-only recovery of two files. The [acceptance table](release-acceptance.md) identifies broader checks performed on earlier builds. Keep this image internal pending distribution review and outstanding acceptance checks.
+
+### Verify the offline review set
+
+Use an MSYS2 Bash shell in `D:/FluffyOS-dev` with the original folder layout. Verify the list itself first. If either check fails, stop and investigate the reported file before using the image.
+
+```sh
+printf '%s  %s\n' a879ee11b2395767cdd5a52b8169038f051b302d1a62f762a0b0966ebf2e472a release-review/dev68-review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c release-review/dev68-review.sha256
+```
+
+The [372-entry list](https://github.com/levkev/FluffyOS/issues/376) covers these files relative to the project root.
+
+| Location | Files | Contents |
+| --- | ---: | --- |
+| `release-review/dev68/` | 81 | ISO, four Calamares packages, source, inventory, notices, build records, VM evidence and manifests |
+| `release-review/` under dev45, dev50, dev52, dev56 and dev67 | 290 | 289 inherited packages and the dev67 handoff manifest |
+| `downloads/kubuntu-26.04.1/` | 1 | Kubuntu 26.04.1 amd64 base ISO |
+
+Keep the shared input folders when moving the review set. The four replacement packages in `dev68/packages/` match the sizes and hashes in `verification/package-inputs.tsv`. The temporary build paths in those four rows are unnecessary for verification. The list pins the dev67 manifest itself. Follow the [dev67 handoff](dev67-handoff.md) separately to check its historical evidence and companion folders.
+
 ## Dev67 image
 
 | Item | Evidence |
