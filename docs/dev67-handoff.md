@@ -46,6 +46,30 @@ The six folders below also sit beside `dev67/`. In each folder, run `sha256sum -
 | `dev67-swiss/` | Check Swiss grouping and the US-to-Swiss keyboard switch. At 800 × 600 the two columns scrolled to reveal Power and Desktop Help. |
 | `dev67-date-control/` | Compare the same terminal date command on stock Kubuntu and dev67. See the [date workaround](dev67-known-issues.md#what-you-may-see). |
 
+## Additional verification records
+
+For each folder below, compare the output of `sha256sum SHA256SUMS` with the table. Then run `sha256sum --strict --quiet -c SHA256SUMS` in that folder.
+
+| Folder beside `dev67/` | SHA-256 of SHA256SUMS |
+| --- | --- |
+| `dev67-r07/` | `cbda81e8081351fb9a6ef9af4aa6c097b5711ab0eebff005bb4c68c9f8b9c28a` |
+| `dev67-sandy/` | `5c48fe983c177f8481b530bdd34d522d39775b13fb78d8f9d5bbd9c7103e2ec7` |
+| `dev67-source-index/` | `ccf0870d5f353b2f369f66dad84f3a29c4ed49a3fd10e356bb822f2292e044de` |
+
+### Gaming Mode
+
+Read `dev67-r07/result.txt` through the final `PASS released` line. The first end marker precedes the KMines and transition checks. The 36 checks include all six directed transitions between Auto, Off and On, first idle and then with one tracked process. The final lists show the tracked count, step number and selected policy (0 Off, 1 Auto, 2 On).
+
+The offline Wayland session used controlled processes for launcher exits and crashes. KMines exercised normal game exit via Alt+F4. Mesa logged two EGL warnings. Signed-in Steam and physical GPU performance remain separate tests. [Run details](https://github.com/levkev/FluffyOS/issues/275#issuecomment-7663207323)
+
+### QXL desktop stability
+
+Compare `dev67-sandy/result.txt` with the [KWin investigation](https://github.com/levkev/FluffyOS/issues/288). The Sandy Bridge model exposed AVX without AVX2. The time-zone prompt briefly showed “Not Responding”. Both cancellations preserved the sampled settings. KWin recorded zero restarts during this run. Other CPU flags also differed between models, so the original crash cause remains open.
+
+### Source records
+
+Run `python verify.py` and `python test.py` in `dev67-source-index/` with Python 3.11 or later. The first command checks 830 files against ten manifests pinned in the [Snap review](dev67-snap-review.md) at commit `a9d5009`. The second exercises six rejection cases in a temporary directory. Source completeness and redistribution approval remain open.
+
 ## Rebuild in a disposable Kubuntu guest
 
 Each source archive is named `source-<commit>.tar`. Extract each into its own directory.
