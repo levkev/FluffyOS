@@ -106,6 +106,16 @@ On the verified dev67 installation, a disposable offline QEMU WHPX overlay ran t
 
 A local English transcription pass without a label prompt recovered the complete labels for Search the offline guide, Test a game controller, Choose an audio device, Open Steam Big Picture and System Monitor. It rendered Restore a usable desktop and Gaming mode imperfectly. The logs include both transcription passes, the matching Orca requests and the focus screenshots under `verification/orca-audio` in the internal handoff. The result covers the tested virtual output and leaves human listening and physical audio open. [Screen-reader qualification](https://github.com/levkev/FluffyOS/issues/107), [Transcription tool](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907)
 
+#### Firefox playback of the listening form
+
+Open `dev67-orca-listening/listen.html` beside the internal handoff. Clip 1 uses the isolated Gaming Mode recording. Play each clip to the end and record what you hear before revealing the requested labels.
+
+In a separate Kubuntu development VM, headless Firefox 154 played each clip to its end from the unchanged page served over loopback. Each PipeWire monitor capture matched its own source most closely among the seven clips when comparing 10 ms RMS envelopes across time offsets. This checks playback and clip order. Human clarity and physical output remain open.
+
+The first automated submission left clarity blank and stopped at the required field. A repeat with synthetic responses verified that submission locked the controls, showed all seven references and focused the results heading. No automated response counts as a listener rating.
+
+The internal archive `orca-playback-107/orca107.tgz` has SHA-256 `153b62769213122989607fbafe7344b6e953775ef59eb08fba84f276eb2cda74`. Extract it in a separate directory and copy the original `listen.html` there. Run `python3 cmp107.py` to inspect each capture's top two matches and `python3 proof107.py` to check the saved rankings and final form result. The two runs produced identical audio files.
+
 ## Dev66 image
 
 | Item | Evidence |
