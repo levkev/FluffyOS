@@ -12,9 +12,11 @@ From the repository root, run this check in MSYS2 with the original D drive layo
 bash tools/verify-dev67-handoff.sh /d/FluffyOS-dev/release-review
 ```
 
-The [checksum list](../config/dev67-evidence.sha256) pins the original handoff manifest and 32 companion manifests. The command checks those manifests first, then verifies their 3,294 entries relative to each manifest. Some entries overlap. Keep the referenced files in `downloads/` and `work/dev67-integration-337/` alongside the review tree. Investigate any mismatch before using the evidence.
+The [checksum list](../config/dev67-evidence.sha256) pins the original handoff manifest and 37 companion manifests. The command checks those manifests first, then verifies their 4,809 entries relative to each manifest. Some entries overlap. Keep the referenced files in `downloads/` and `work/dev67-integration-337/` alongside the review tree. Investigate any mismatch before using the evidence.
 
-The companions include [upgrade tests](package-upgrades.md#signed-upgrade-to-the-dev67-package-set) and a [combined development build](https://github.com/levkev/FluffyOS/issues/366) outside the shipped image. A successful check covers only the listed files. It provides no release approval or publisher authentication.
+Five companion manifests cover the [Mozilla source and notice review](https://github.com/levkev/FluffyOS/issues/293), including the Thunderbird Japanese translation probe, Rust dependency archives, Git objects and notice comparisons. These records do not establish which dependencies the publishers compiled.
+
+The companions also include [upgrade tests](package-upgrades.md#signed-upgrade-to-the-dev67-package-set) and a [combined development build](https://github.com/levkev/FluffyOS/issues/366) outside the shipped image. A successful check covers only the listed files. It provides no release approval or publisher authentication.
 
 | Artifact | Value |
 | --- | --- |
