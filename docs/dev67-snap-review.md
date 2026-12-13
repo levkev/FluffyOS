@@ -46,6 +46,26 @@ The Launchpad records identify both packaging checkouts and Store revisions. The
 
 The Kubuntu guest verified Mozilla's signatures on both candidate checksum lists. Every embedded XPI matched its `linux-x86_64/xpi/` entry by SHA-512, passed ZIP integrity checks and declared the expected locale. The lists and payloads contained the same set of locales for each application. [Firefox checksums](https://archive.mozilla.org/pub/firefox/candidates/154.0-candidates/build1/SHA512SUMS) · [Thunderbird checksums](https://archive.mozilla.org/pub/thunderbird/candidates/154.0-candidates/build2/SHA512SUMS)
 
+### Translation source revisions
+
+The signed 154.0 source archives contain the translation revisions in `browser/locales/l10n-changesets.json` for Firefox and `comm/mail/locales/l10n-changesets.json` for Thunderbird. Both maps matched the copies retrieved at the source stamps recorded in the installed applications. Thunderbird also contains the same browser map as Firefox.
+
+| Application | Linux translation revision | Translated locales | Files verified |
+| --- | --- | ---: | ---: |
+| Firefox | [25feb12](https://github.com/mozilla-l10n/firefox-l10n/commit/25feb12abf0f49b24210a9a6b76dcd4bca9d05bb) | 102 | 45,832 |
+| Thunderbird | [e5009cd](https://github.com/thunderbird/thunderbird-l10n/commit/e5009cdea4167987dc2a94fc6754c5b9661c635b) | 65 | 24,596 |
+
+Each Linux package set adds an `en-US` pack for the base language. The maps also list `ja-JP-mac`, which targets macOS. After accounting for these differences, every translated Linux locale had a source directory at the recorded revision.
+
+The offline check hashed each raw Git commit and reconstructed its root tree from the translation archive using paths, file contents and executable flags. Both trees matched. The commits are unsigned. This verifies the source revisions and leaves byte-for-byte XPI reproduction open.
+
+Keep the following folders beside `dev67/`. Run `sha256sum --strict --quiet -c SHA256SUMS` in each folder. Then run `python verify.py` from `dev67-mozilla-commits/` with Python 3.14 and bsdtar available as `tar`. The check reads the retained release sources and translation archives without contacting GitHub.
+
+| Companion folder | SHA-256 of SHA256SUMS |
+| --- | --- |
+| `dev67-mozilla-l10n/` | `4c0843cf7de1e05c8845029e4c0357398a7e79e35547a49d44b8968a37827bdf` |
+| `dev67-mozilla-commits/` | `45fcef42ef26a8f3f204571d3b2a021510cbb6dd3ff38f83c9b2205800ec0ffb` |
+
 ### Ubuntu packages and additional build inputs
 
 The guest checked the signed Noble indexes at the two build request times, 14 August 2026 at 07:45:11 UTC and 19 August 2026 at 14:00:14 UTC. The manifests and logged Ubuntu downloads together identified 544 distinct Debian package hashes. All downloads matched. The logs include build tools and packages downloaded separately, including 73 Hunspell packages per build.
@@ -60,7 +80,7 @@ The Mozilla source archives, detached signatures and packaging commits are under
 
 Under `verification/mozilla-snap-sources/`, `moz-evidence.tar.gz` contains the publisher records, signed release metadata, verification scripts and logs. Use `source-bundles.tsv` to locate reused source sets, `all-source-files.tsv` for hashes and `deb-file-map.tsv` for file comparisons. Each application's `language-packs.tsv` records the locale, version, path and verified digest.
 
-The checks cover the packaged translations and recorded inputs. Translation source revisions, remaining transitive dependencies, reproducible Snap builds and redistribution approval remain open. [Source review #293](https://github.com/levkev/FluffyOS/issues/293) · [Distribution approval #79](https://github.com/levkev/FluffyOS/issues/79)
+The checks cover the packaged translations and recorded inputs. Remaining transitive dependencies, reproducible Snap builds and redistribution approval remain open. [Source review #293](https://github.com/levkev/FluffyOS/issues/293) · [Distribution approval #79](https://github.com/levkev/FluffyOS/issues/79)
 
 ## Breeze GTK and Breeze Icons source records
 
