@@ -23,7 +23,7 @@ dpkg-source -x "$dsc" "$stage/source"
 
 cd -- "$stage/source"
 base_version=$(dpkg-parsechangelog --show-field Version)
-version=$base_version+fluffyos5
+version=$base_version+fluffyos6
 for patch in partition-label-palette.patch compact-installer.patch installer-sidebar-utilities.patch compact-installer-navigation.patch; do
     install -m 0644 -- "$repo/config/live/$patch" "debian/patches/$patch"
     printf '\n%s\n' "$patch" >> debian/patches/series
@@ -34,7 +34,8 @@ done
     printf '  * Keep navigation visible and make large pages scroll on compact displays.\n'
     printf '  * Give translated sidebar utilities room for their labels.\n'
     printf '  * Keep compact pages from expanding the installer past its navigation.\n'
-    printf '  * Fit translated step and utility labels in the compact sidebar.\n\n'
+    printf '  * Fit translated step and utility labels in the compact sidebar.\n'
+    printf '  * Keep pages scrollable when the display changes during installation.\n\n'
     printf ' -- FluffyOS Build <build@fluffyos.invalid>  %s\n\n' "$(date -R)"
     cat debian/changelog
 } > debian/changelog.fluffy
