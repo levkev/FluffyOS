@@ -72,6 +72,25 @@ printf '%s  %s\n' 6de04ba245b5fa68e8310362f4f2bd5d12b26c30eca03362edc9f9a3f08d73
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### GNOME 46 runtime revision 164
+
+The [staged package review](https://github.com/levkev/FluffyOS/issues/384) matched all 335 entries in the dev68 runtime's embedded `primed-stage-packages` list to the [Ubuntu snapshot records](dev67-snap-review.md#gnome-46-runtime-and-sdk-source-records). Each downloaded binary matched its indexed SHA-256 and its control file matched the package name, version and architecture. The coverage table links these entries to 223 archived source descriptors and 222 distinct copyright files.
+
+Of the 335 packages, 334 supplied their own copyright file. The remaining package, `libpython3.12t64`, links through `libpython3.12-stdlib` to `libpython3.12-minimal`. Both additional packages matched version `3.12.3-1ubuntu0.13` from the same Noble Security snapshot. They appear in `supplement.txt` solely to resolve the link and are excluded from the staged count.
+
+From `release-review/dev68-gnome-notices/`, verify the 228 companion files and check the mappings against the retained dev67 source index and descriptors with Python 3.11 or later.
+
+```sh
+printf '%s  %s\n' 8677a12cef8c6aafdb693669ee86e20273007a2d7fac160de701c3ee7631d757 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 verify.py
+```
+
+Use the `notice_sha256` column in `coverage.tsv` to find each original file under `notices/`. For a fresh collection, retain the adjacent dev68 Snap evidence and dev67 snapshot records. Run `fetch.py` then `collect.py` with network access and Python 3.14 with Zstandard support. The collection reads package archives without installing them.
+
+This inventory follows the Ubuntu staging manifest. A package can contribute only some files to the final Snap. The table does not cover all upstream SDK components or establish distribution approval.
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
