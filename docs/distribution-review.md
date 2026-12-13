@@ -142,6 +142,29 @@ printf '%s  %s\n' 4dbedd4c77f1c0cb4c0c90e19091812756bfb07d6340237943964858173340
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### GNOME source archive comparison
+
+[Issue #390](https://github.com/levkev/FluffyOS/issues/390) compared those 876 paths by SHA-256 against 53,985 regular files in the 55 indexed SDK archives and eight supplements. The supplemental command-chain archive supplied the sole byte match for `command-chain/hooks-configure-fonts` at `common/fonts`.
+
+| Source files with identical bytes | Runtime paths |
+| --- | ---: |
+| One | 284 |
+| Two, three or six | 27 |
+| 383 (empty file) | 1 |
+| None | 564 |
+
+Uniqueness applies only within the scanned archives. Review the install rules before assigning provenance. In `scan.tsv`, count distinct runtime paths because each matching source gets a row. Use the part, commit and source path to inspect each candidate. The `notices/` directory includes candidates matched only by an empty file.
+
+From `release-review/dev68-source-scan/`, keep the sibling dev67, dev68-sdk-notices and dev68-gnome-data directories in place. Verify the 78 files, rerun the archive scan and check the results again.
+
+```sh
+printf '%s  %s\n' 0dee7d79e023a99aebe536e981c6b28262b996bd586d76edb335da9eface40e4 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B scan.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
