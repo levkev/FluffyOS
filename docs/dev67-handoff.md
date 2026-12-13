@@ -12,7 +12,9 @@ From the repository root, run this check in MSYS2 with the original D drive layo
 bash tools/verify-dev67-handoff.sh /d/FluffyOS-dev/release-review
 ```
 
-The [checksum list](../config/dev67-evidence.sha256) pins the original handoff manifest and 37 companion manifests. The command checks those manifests first, then verifies their 4,809 entries relative to each manifest. Some entries overlap. Keep the referenced files in `downloads/` and `work/dev67-integration-337/` alongside the review tree. Investigate any mismatch before using the evidence.
+The [checksum list](../config/dev67-evidence.sha256) pins the original handoff manifest and 38 companion manifests. The command checks those manifests first, then verifies their 4,813 entries relative to each manifest. Some entries overlap. Keep the referenced files in `downloads/` and `work/dev67-integration-337/` alongside the review tree. Investigate any mismatch before using the evidence.
+
+The [memory comparison](https://github.com/levkev/FluffyOS/issues/84#issuecomment-7664644919) in `dev67-pss84/` uses the original VM samples. Median total process PSS was 123.27 MiB lower on Fluffy Neon than on stock Kubuntu. Discover’s notifier and PackageKit together used 130.76 MiB less in those runs. Treat the apparent saving cautiously. For a repeat, match the package refresh state and Plasma and Mesa versions, and keep both services enabled.
 
 Five companion manifests cover the [Mozilla source and notice review](https://github.com/levkev/FluffyOS/issues/293), including the Thunderbird Japanese translation probe, Rust dependency archives, Git objects and notice comparisons. These records do not establish which dependencies the publishers compiled.
 
