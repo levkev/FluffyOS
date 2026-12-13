@@ -165,6 +165,22 @@ printf '%s  %s\n' 0dee7d79e023a99aebe536e981c6b28262b996bd586d76edb335da9eface40
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### GTK language packs
+
+[Issue #392](https://github.com/levkev/FluffyOS/issues/392) traced 185 of the 564 paths with no source archive match to Ubuntu language packs. SDK 187 downloads `language-pack-gnome-*-base` separately, keeps GTK 3 catalogs under `usr/share/locale-langpack/` and removes the Kabyle directory. This leaves 379 paths from that group to investigate.
+
+The comparison checked all 87 base packages against the Ubuntu Noble snapshot dated 2026-06-12 19:00:13 UTC. It verified package hashes and control metadata. All 93 `gtk30.mo` and 92 `gtk30-properties.mo` files matched by path and SHA-256 across 86 packages. Only `language-pack-gnome-kab-base` had no runtime match. All 87 copyright files were identical. This establishes a binary match. Corresponding source and distribution approval remain open.
+
+From `release-review/dev68-gtk-packs/`, keep the sibling dev67 and dev68-sdk-notices directories in place. Use Python 3.14 with Zstandard support to verify the 93 evidence files and regenerate both tables offline. Look up the package in `catalogs.tsv`, then use `coverage.tsv` to locate the binary and notice by digest in `packages/` and `notices/`.
+
+```sh
+printf '%s  %s\n' 9db8cb166a39e2a65648b94eefd31f39130114ddc935bfe8c4b3ba677ee95ba7 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
