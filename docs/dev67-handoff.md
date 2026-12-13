@@ -25,13 +25,26 @@ The 2,168-entry snapshot for [#325](https://github.com/levkev/FluffyOS/issues/32
 
 The [source inventory update](https://github.com/levkev/FluffyOS/pull/331) brought the manifest to 2,175 entries with SHA-256 `455a5d8bf4210e25ed2458c2a054ce0495a8fabaed7e0c3dacaafd24b1d01a0e`. The ISO digest above is unchanged.
 
-Three companion folders sit beside `dev67/` outside that manifest. Keep their relative paths when moving the review materials.
+The following companion folders sit beside `dev67/` outside that manifest. Keep their relative paths when moving the review materials.
 
 | Folder | Review |
 | --- | --- |
 | `dev67-firmware-review/` | Run `python verify.py --image` in this directory with Python 3.11 or later to compare the ISO hash and recorded evidence for 4,227 files, 2,592 link targets and 2,459 notices. [Scope](https://github.com/levkev/FluffyOS/issues/79) |
 | `dev67-orca-listening/` | Open `listen.html` locally for a seven-clip review. Record responses before revealing labels. The Gaming Mode clip omits a fragment of earlier speech. [Recording details](https://github.com/levkev/FluffyOS/issues/107) |
 | `dev67-hub-startup/` | Read `method.md` alongside the screenshots for the Help search timing and the failed single-Tab trial. [VM measurements](https://github.com/levkev/FluffyOS/issues/335) |
+
+## Installed desktop checks
+
+The six folders below also sit beside `dev67/`. In each folder, run `sha256sum --strict --quiet -c SHA256SUMS` before reviewing the evidence. Together they cover 92 files outside the image manifest.
+
+| Folder | What to check |
+| --- | --- |
+| `dev67-removal/` | [Return to Breeze](package-upgrades.md#return-a-dev54-installation-to-breeze). After a disk-only cold boot, both user files matched their original hashes. The saved wallpaper is a screenshot of the old desktop. Use `a10-audit.png` to distinguish the active Breeze widgets from the picture. The unprivileged APT check failed to acquire its lock. The privileged retry passed in `a10-apt.png`. |
+| `dev67-german/` | Compare the German catalog with the exact package source. The checker matched 566 keys and 569 translated forms. |
+| `dev67-r13/` | Compare the same five Hub sections and Bridge in English and German across Neon, Dawn and High Contrast. These 36 initial views used 125% application scaling. |
+| `dev67-plasma-language/` | Follow the German sign-in and English restoration at 125% KScreen scaling. The German recovery article opened by keyboard at 1024 × 640 logical pixels. |
+| `dev67-swiss/` | Check Swiss grouping and the US-to-Swiss keyboard switch. At 800 × 600 the two columns scrolled to reveal Power and Desktop Help. |
+| `dev67-date-control/` | Compare the same terminal date command on stock Kubuntu and dev67. See the [date workaround](dev67-known-issues.md#what-you-may-see). |
 
 ## Rebuild in a disposable Kubuntu guest
 

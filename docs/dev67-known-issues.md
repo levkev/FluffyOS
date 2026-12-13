@@ -11,6 +11,7 @@
 | GPU usage reads unavailable. | Treat this as missing telemetry. A sleeping GPU and a GPU reporting zero activity are different cases. Record the GPU and driver with the report. [Hardware checks](https://github.com/levkev/FluffyOS/issues/55) |
 | Idle CPU use is higher than expected. | Record the profile, visible widgets and display settings. The shipped desktop exceeded the added CPU target in the matched VM run. Keep results for reduced effects and gaming separate. [Measurements](https://github.com/levkev/FluffyOS/issues/305) |
 | Typing immediately after opening Help does not filter topics. | Focus the search field first. In a direct launch with `fluffy-hub --page help`, six Tab presses reached search in the test session. Type **recovery** to find the three recovery topics. Focus order can change with the starting control. [Startup test](https://github.com/levkev/FluffyOS/issues/335) |
+| A terminal date looks American with British regional settings. | Use `date +%F` for an unambiguous year-month-day value in test logs. With British time formatting, `date -d 2026-11-23 +%x` printed `11/23/26` on both stock Kubuntu and dev67. The same command with `+%F` printed `2026-11-23`. This observation applies to the terminal command. [Comparison](https://github.com/levkev/FluffyOS/issues/39#issuecomment-7662391776) |
 
 ## Recovery and test limits
 
