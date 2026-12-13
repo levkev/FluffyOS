@@ -120,6 +120,28 @@ printf '%s  %s\n' a7b828088dacb88afd556c27a4bfe28f342f485a0787da1d71c762b0049a0a
 
 Use `file-map.tsv` to look up each runtime path, then read the notice by digest in the corresponding package set's `notices/` folder. The SDK package index is `coverage.tsv`. For unmatched paths, `other-paths.tsv` lists digest-only leads. The offline command rechecks archived evidence without fetching binaries or remounting the ISO.
 
+### GNOME runtime data
+
+[Issue #388](https://github.com/levkev/FluffyOS/issues/388) checked 3,474 of the 4,350 paths without a direct Ubuntu package match. All 3,474 matched the runtime by path and SHA-256.
+
+| Runtime data | Files | How to reproduce the bytes |
+| --- | ---: | --- |
+| Tablet definitions and related data | 800 | Compare the corresponding files under libwacom 2.16.1 `data/`. |
+| MIME database | 920 | Run the Ubuntu shared-mime-info 2.4-4 generator on its packaged XML in a clean directory. |
+| Translation catalogs | 1,754 | Compile the retained PO inputs from 21 source components with gettext 0.21. Gettext 0.23.2 matched only 1,714 catalogs. |
+
+The disposable Kubuntu VM ran both generators. In `comparison.tsv`, use `candidate_sha256` for source data, MIME outputs and gettext 0.23.2, and `noble_sha256` for gettext 0.21. Follow `inputs.tsv` for source paths and commits. The remaining 876 rows are marked `unexamined`. These comparisons leave the historical SDK revision and redistribution approval open.
+
+From `release-review/dev68-gnome-data/`, keep the sibling `dev67/` and `dev68-sdk-notices/` directories in place. This checks the 49 evidence files and regenerates the comparison from saved hashes without rerunning the generators.
+
+```sh
+printf '%s  %s\n' 4dbedd4c77f1c0cb4c0c90e19091812756bfb07d6340237943964858173340f5 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
