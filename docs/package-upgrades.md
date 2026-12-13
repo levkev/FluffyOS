@@ -29,6 +29,12 @@ For internal review, open `release-review/dev67-upgrade354/` beside the dev67 ha
 
 The initial dev61 warm reboot paused with WHPX exit code 4. The disk check passed and a cold boot succeeded. After the signed upgrade, the isolated guest’s unattended updater held the package lock while trying to reach Ubuntu mirrors. The tester stopped the updater and its HTTP workers after checking that no dpkg process was running. No lock files were removed. The final `dpkg --audit` and `apt-get check` passed. Normal unattended completion remains unverified.
 
+### Reduced motion across cold boots
+
+In a [separate run](https://github.com/levkev/FluffyOS/issues/356), we set `AnimationDurationFactor=0` in the KDE group of `kdeglobals` on dev61. After a cold boot, KDE read back zero and the desktop portal reported `org.freedesktop.appearance reduced-motion` as unsigned integer 1. Both values survived the signed upgrade of all nine packages to dev65 and another cold boot. Hub rendered on Wayland in both sessions with Mesa DRI2 warnings. We masked the daily APT timers in this disposable VM to avoid lock contention, so unattended upgrades remain untested.
+
+In `release-review/dev67-motion-upgrade/`, verify that `sha256sum SHA256SUMS` returns `79cae3deb79b34253dae6e46a7b3627e7f4c3a530d3aa4b693c91f6ddf31eb21`, then run `sha256sum --strict -c SHA256SUMS`. Compare the distinct boot IDs, package versions and motion readings in `before.log` and `after.log`.
+
 ## Reproduce the upgrade check
 
 1. Apply a custom palette and card material. Move the dock, change card order and visibility, and enable reduced motion. Add a separate panel through Plasma and choose a personal wallpaper with a non-centred focal point.
