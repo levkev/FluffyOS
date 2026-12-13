@@ -218,6 +218,34 @@ printf '%s  %s\n' b08ba533c1fc6511b52250b0158b8b5de4b4604a2b4c92ab15d124f2ba0345
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### GNOME type libraries and Python bytecode
+
+In disposable Kubuntu, the read-only SDK 187 supplied the tools and inputs to reproduce 85 of the 325 remaining files. The 240 still under review include the private GJS type library.
+
+[Issue #398](https://github.com/levkev/FluffyOS/issues/398) compared 57 type libraries by path and SHA-256. All matched the SDK binaries. Only 56 had corresponding GIR introspection files in the SDK. Each of those 56 compiled to the dev68 bytes with at least one compiler.
+
+| Exact compiler match | Files | Label in `comparison.tsv` |
+| --- | ---: | --- |
+| Only `g-ir-compiler` 1.84.0 | 46 | `old` |
+| Only `gi-compile-repository` 2.84.4 | 7 | `new` |
+| Both | 3 | `old+new` |
+| No GIR for `GjsPrivate-1.0` | 1 | `none` |
+
+The second compiler rejected six inputs involving Cogl. The first reproduced all six. This comparison starts from SDK introspection files and leaves their generation from upstream sources unverified.
+
+[Issue #399](https://github.com/levkev/FluffyOS/issues/399) used SDK Python 3.12.3 to compile 28 PyGObject modules and one Pycairo module with absolute installation paths and the SDK source timestamps. All 29 sources matched the runtime inventory. All 29 cache files matched in full, including timestamp and size headers.
+
+From `release-review/dev68-typelibs/`, keep the sibling dev67 and dev68-source-scan directories in place. With Python 3.11 or later, verify the 14 evidence files and regenerate `comparison.tsv` and `python.tsv` from the saved compiler outputs. This offline check does not execute the SDK tools.
+
+```sh
+printf '%s  %s\n' 8e356dbf89d54b6e9b55a9a68f3e50a9969e9d3f93259f17a70a4583ca474767 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  python3 -B pycheck.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
