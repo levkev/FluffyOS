@@ -66,6 +66,31 @@ Keep the following folders beside `dev67/`. Run `sha256sum --strict --quiet -c S
 | `dev67-mozilla-l10n/` | `4c0843cf7de1e05c8845029e4c0357398a7e79e35547a49d44b8968a37827bdf` |
 | `dev67-mozilla-commits/` | `45fcef42ef26a8f3f204571d3b2a021510cbb6dd3ff38f83c9b2205800ec0ffb` |
 
+### Language pack contents
+
+The 169 language packs contained 65,901 Fluent, DTD and properties files outside the English base locale. After removing comments and blank lines and normalising line endings, 38,389 files matched at least one source candidate. Of these, 131 had multiple candidates. The following checks cover the other 27,512 files.
+
+| Format | Files | Comparison with locale sources and packaged English |
+| --- | ---: | --- |
+| Fluent | 18,142 | 12,487 matched local message blocks, 3,953 were empty and 1,675 matched English bytes or blocks. The remaining 27 Japanese files needed syntax comparison. |
+| DTD and properties | 9,370 | 4,699 matched local entries, 3,721 combined local and English entries and 821 matched English entries. The remaining 129 properties files needed further checks. |
+
+In the Japanese files, 1,469 of 1,470 packaged entries matched the source syntax trees after excluding comments and positions. Thunderbird’s IRC message `message-whois-entry` begins with four nonbreaking spaces in both versions. The pack uses a string literal where the source uses a text element.
+
+Of the 129 properties files, 15 matched subsets of English entries with tied source candidates. In the other 114 files, joining continued lines and expanding Unicode escapes accounted for all 133 differing values. Of these, 106 matched English alone, 19 matched the locale alone and eight matched both.
+
+These comparisons cover packaged entries. They leave source attribution for ties, fallback selection, runtime rendering and reproducible builds open.
+
+Keep these folders beside the translation archives. Compare each manifest digest with the table, then run `sha256sum --strict --quiet -c SHA256SUMS` inside each folder. To replay the checks, follow the folder READMEs in table order using scratch copies and preserving the sibling layout.
+
+| Companion folder | SHA-256 of SHA256SUMS |
+| --- | --- |
+| `dev67-mozilla-members/` | `1115b2029148d9fba96c5ab497ebac0c8d583f4c31eb668fa1dcbb55824b9c28` |
+| `dev67-mozilla-fallback/` | `edd1522a597f902f0f576299077ed3016a0cfb14a7eaec52ed0f725d9ec27aba` |
+| `dev67-mozilla-legacy/` | `cd7a5d6566b98beecc0a8ac30df6b91048d52248867a747ad603e8497a8e18e6` |
+| `dev67-mozilla-values/` | `a3ab70db46289884c5c2d6166fd2b9c7f102a9ef09ab1fc4d9df264b051cdfdd` |
+| `dev67-mozilla-ja/` | `08ce265c1cf002eb18d4d638e75cfa71e051e5fa7ffb455994c395146bc05713` |
+
 ### Ubuntu packages and additional build inputs
 
 The guest checked the signed Noble indexes at the two build request times, 14 August 2026 at 07:45:11 UTC and 19 August 2026 at 14:00:14 UTC. The manifests and logged Ubuntu downloads together identified 544 distinct Debian package hashes. All downloads matched. The logs include build tools and packages downloaded separately, including 73 Hunspell packages per build.
