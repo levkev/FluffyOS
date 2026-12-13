@@ -70,3 +70,19 @@ sha256sum -c before
 Check for `ROTATION_PASS` and `WARM_PASS`. All nine downloads matched the dev67 input hashes in the fresh-list test. The returning client retained the verified replacement metadata on rejection and recovered on retry. The Ubuntu source hashes stayed unchanged. Discard the VM and its test keys after review.
 
 This exercise uses local files and identical package versions. HTTP caching, production key delivery and emergency revocation remain separate release tasks.
+
+## Verify rejection of a revoked test signer
+
+The [dev67 revocation rehearsal](https://github.com/levkev/FluffyOS/issues/352) tested a different failure from planned rollover. The client still had the original public key, now marked revoked, alongside the replacement. With strict update errors enabled, APT returned 100 and reported `REVKEYSIG` in all three cases.
+
+| Client state | Metadata offered | Result after rejection |
+| --- | --- | --- |
+| Empty lists | `InRelease` | No active package index |
+| Empty lists | `Release` and `Release.gpg` | No active package index |
+| Previously trusted lists | Unchanged `InRelease` | Earlier cached copy remained byte-identical |
+
+A failed refresh left the returning client with metadata signed by the revoked key. Stop the test upgrade at that point. For recovery, the fixture switched the same local URI to the replacement stage and required a successful refresh. It compared the cached `InRelease` with the replacement file and verified its signature using only the replacement public key. Ubuntu source file hashes stayed unchanged.
+
+For an internal replay, check `release-review/dev67-revocation/SHA256SUMS` against SHA-256 `780aa101b4821c59b09cf0d07fd506312635745c0c2c15846ca0c9004eac1202` and run `sha256sum --strict -c SHA256SUMS` in that folder. Follow its README in a fresh, isolated VM. The fixture creates one-day test keys and revokes only its own original signer. Compare the two pairs of hashes in `records.tgz` under `recovery.log` and check for `PREVIOUS_CACHE_RETAINED` and `RECOVERY_PASS`.
+
+Both stages used the same package bytes. The rehearsal covers local APT behaviour with a supplied keyring. Distribution of revocation information and authentication of replacement keys on deployed machines remain open.
