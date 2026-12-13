@@ -19,6 +19,16 @@ The default XDG configuration and data locations are `~/.config` and `~/.local/s
 
 Dev25 exports portable profile schema 3. Dev28 exports schema 5 with independent density and character presence groups. Loading a schema 3 file leaves those two preferences at their current values. Upgrading the packages keeps the on-disk appearance settings and adds new defaults when the application reads them.
 
+## Signed upgrade to the dev67 package set
+
+In a disposable Kubuntu development VM, [the signed APT upgrade](https://github.com/levkev/FluffyOS/issues/354) replaced all nine dev61 FluffyOS packages with the dev65 versions shipped in the dev67 ISO. APT added and removed no packages. The test used the replacement signer from the [local rollover rehearsal](signed-repository.md#rehearse-a-planned-signing-key-change).
+
+After a cold boot, Fluffy Hub rendered on Wayland with two Mesa EGL warnings. The panel and widget records matched, including the extra panel (ID 152) and the personal wallpaper with focus coordinates 76 and 38. The running Gaming service reported Off. The hashes of the appearance file, gaming preferences, personal wallpaper and Ubuntu source configuration matched their pre-upgrade values.
+
+For internal review, open `release-review/dev67-upgrade354/` beside the dev67 handoff. Check that `sha256sum SHA256SUMS` reports `69bc6ea4e96fb15543097f14c293f03773e4289331e3c137b4bf5f818b739080`, then run `sha256sum --strict -c SHA256SUMS`. In `compare.tgz`, compare the two boot IDs and package lists before checking `plasma.json` and `files` in each snapshot. Both `motion` records were blank. This run leaves reduced-motion persistence, checkpoint import and Windows shortcut launch unverified.
+
+The initial dev61 warm reboot paused with WHPX exit code 4. The disk check passed and a cold boot succeeded. After the signed upgrade, the isolated guest’s unattended updater held the package lock while trying to reach Ubuntu mirrors. The tester stopped the updater and its HTTP workers after checking that no dpkg process was running. No lock files were removed. The final `dpkg --audit` and `apt-get check` passed. Normal unattended completion remains unverified.
+
 ## Reproduce the upgrade check
 
 1. Apply a custom palette and card material. Move the dock, change card order and visibility, and enable reduced motion. Add a separate panel through Plasma and choose a personal wallpaper with a non-centred focal point.
