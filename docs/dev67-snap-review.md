@@ -98,7 +98,34 @@ The SDK manifest listed 826 staged packages. All 826 binary downloads and 367 di
 
 All 55 Git source URLs and tags matched the SDK manifest. The handoff includes their current tag targets, six pinned submodules and two candidate runtime sources. The archive check compared 54,099 tracked entries with Git and retained 19 original blobs separately for entries omitted or changed on export. Historical tag positions remain unconfirmed. The [desktop integration candidate](https://github.com/canonical/snapcraft-desktop-integration/commit/aa504fd5aab040b465caa48a9098d59eab990052) reproduced both launcher scripts byte for byte. Neither its exact checkout nor the [GPU cleanup checkout](https://github.com/canonical/gpu-snap/commit/369daaaf0fee104b6b0a06ea56835aa1e3f0c04c) is pinned in the runtime recipe.
 
-The SDK build log reports rustup 1.29.0, rustc 1.96.0, `cargo-c` 0.10.23+cargo-0.97.1, PyYAML 6.0.3 and pyelftools 0.33. The installer script bytes and complete transitive build inputs still need review. [Source review #293](https://github.com/levkev/FluffyOS/issues/293) and [distribution approval #79](https://github.com/levkev/FluffyOS/issues/79) remain open.
+### SDK build tools and Rust dependencies
+
+The SDK 187 log identifies rustc 1.96.0 and the default Linux x86-64 profile. The six components inferred from that profile matched the release manifest. GnuPG verified the manifest and compiler source signatures against the downloaded Rust key `108F66205EAEB0AAA8DD5E1C85AB96E6FA1BE5FE`. Key ownership was not independently certified. The archived rustup 1.29.0 installer matched its checksum. The script in the tagged source matched the separately downloaded tagged script, but the log gives no digest for the historical response from `sh.rustup.rs`.
+
+The PyYAML 6.0.3 and pyelftools 0.33 wheel filenames appear in the log. Both wheels and their source distributions matched PyPI sizes and hashes. The two wheel inventories covered 81 hashed files.
+
+The publisher ran `cargo install cargo-c --locked`. The cargo-c 0.10.23+cargo-0.97.1 archive matched its registry checksum and all 454 dependencies matched its lockfile. The librsvg 2.61.1 lockfile added 348 registry references, including 56 shared with cargo-c, plus eight local workspace entries. Together, the 747 distinct registry archives and workspace records account for all 526 distinct download pairs and 515 distinct compilation pairs matched by package name and version in the Rust log. Four compiled packages came from the librsvg workspace.
+
+A lockfile can include unused and platform-specific inputs. These counts do not establish which tools shipped on the ISO. Historical downloads, unlogged inputs, build reproducibility and redistribution terms remain open under [source review #293](https://github.com/levkev/FluffyOS/issues/293) and [distribution review #79](https://github.com/levkev/FluffyOS/issues/79).
+
+#### Verify the companion folders
+
+Keep these three folders beside `dev67/` on the internal review drive. Their manifests are separate from `dev67/handoff.sha256`. The librsvg checks read shared archives from the cargo-c folder.
+
+| Folder | Entries | SHA-256 of SHA256SUMS |
+| --- | ---: | --- |
+| `dev67-sdk-tools` | 30 | `56b0b872b530864e5cebdc21f3a6729e70ae9e98a1755c9de7dde05908dae67e` |
+| `dev67-cargo-c` | 461 | `a30e3fe353ffae94274a7bb276fbcd4c0dd35abbd512793d505e410b539311a1` |
+| `dev67-librsvg` | 299 | `f4721ac7982bd49f4b5de8d2d7362090eb9485a7712bcf174c16f58d426d7db4` |
+
+From the parent directory in Linux or MSYS2, compare the printed digests with the table. Each check also verifies the files listed in that folder. To regenerate inventories offline, follow each folder’s README in a scratch copy.
+
+```sh
+for dir in dev67-sdk-tools dev67-cargo-c dev67-librsvg
+do
+    (cd "$dir" && sha256sum SHA256SUMS && sha256sum --strict --quiet -c SHA256SUMS) || exit 1
+done
+```
 
 ### Internal evidence
 
