@@ -4,7 +4,7 @@
 
 [Dev68](internal-candidate.md#dev68-image) passed the installer resize, offline ext4 and LUKS2 installation, disk-only Secure Boot and read-only file recovery checks. The offline checksum list covers 372 files including the base ISO and all 293 package inputs.
 
-Next, reconcile the [distribution review](distribution-review.md) with the four changed Calamares packages. Keep the image internal. [Hardware measurements](https://github.com/levkev/FluffyOS/issues/84), [signed-in Steam play](https://github.com/levkev/FluffyOS/issues/133) and [listening review](https://github.com/levkev/FluffyOS/issues/107) still need independent evidence.
+The [Calamares review](distribution-review.md#dev68-calamares-provenance) reconciled the four replacement packages with the archived source and notices. Next, check the remaining [Snap source records](dev67-snap-review.md) against the dev68 payloads. Keep the image internal. [Hardware measurements](https://github.com/levkev/FluffyOS/issues/84), [signed-in Steam play](https://github.com/levkev/FluffyOS/issues/133) and [listening review](https://github.com/levkev/FluffyOS/issues/107) still need independent evidence.
 
 ## Milestone 0 · verified foundation
 

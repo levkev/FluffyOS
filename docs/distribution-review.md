@@ -27,6 +27,30 @@ Use the internal candidate bundle's `licenses.tsv` to locate the full notice in 
 
 For Snaps, `snap-licenses.tsv` ties each embedded declaration to an exact payload hash and revision. A blank declaration needs manual review. Review staged components and their sources before approving redistribution. [Dev67 Snap evidence](dev67-snap-review.md)
 
+## Dev68 Calamares provenance
+
+For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
+
+- For a rebuild, use `dev67/corresponding-source/calamares/calamares_3.3.14-0ubuntu25.dsc` and its two adjacent archives. Run `tools/build-live-installer.sh` from image revision `2580af1295ff2508f18e797f288a9f4ea61d60a9` as a regular Kubuntu build user with the descriptor path and an empty output directory as arguments. The helper checks the Ubuntu descriptor digest before adding the four patches.
+- For the resulting source, inspect `dev68/corresponding-source/calamares/calamares_3.3.14-0ubuntu25+fluffyos6.dsc`. Both descriptors matched the sizes and hashes of their respective archives. They share the same upstream tarball. The Debian archive added four patches matching the image checkout in the helper's order. Of 34 existing non-directory entries, only the changelog and patch series changed.
+- The package controls matched the names, architectures and versions for calamares, calamares-data, libcalamares3.3 and libcalamaresui3.3. Each binary's copyright file matched the source, the inventory digest and the archived notice. The shared SHA-256 is `fbf9f0f3ca69549e14120fc0019bef796cd7e50e440257368efa6735d13e1202`.
+
+Run the following from `release-review/` with MSYS2 Bash and Python 3.14 with Zstandard support. The companion folder is separate from the 372-file image list.
+
+```sh
+(
+  set -e
+  printf '%s  %s\n' \
+    de1d76f58441cb66f0524e1a2b3b6eb92204500c18d8cd41b0eb74cfadfa3ec3 dev68-source-review/verify.py \
+    c7ddf14a3b60cdf28ae6213ec2c2550348c94cbcec923fc9aa2170cb1880fbd2 dev68-source-review/inputs.sha256 |
+    sha256sum --strict -c -
+  sha256sum --strict --quiet -c dev68-source-review/inputs.sha256
+  python dev68-source-review/verify.py
+)
+```
+
+These checks establish source and notice consistency for the four replacements. Reproducible binary builds and distribution approval remain separate questions.
+
 ## Dev67 provenance
 
 The internal handoff on D: contains the eight upstream source descriptors and every archive they reference for Calamares, Calamares settings, the live chooser, Plasma Welcome, Plasma Workspace, Software Properties, libplasma and the Steam installer package. The corresponding-source directory includes the FluffyOS build helpers and patches for the six modified upstream sources. The project archive identifies the source commit for all nine FluffyOS packages. [Dev67 handoff](internal-candidate.md#dev67-image)
