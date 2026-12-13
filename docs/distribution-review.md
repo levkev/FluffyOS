@@ -48,6 +48,30 @@ printf '%s  %s\n' 09e7b7d05e31463e5c9fdafeece91854ff74386a208610b9abb6bccb614f76
 
 The comparison checks archived evidence. It does not rerun Snapd. Eight top-level declarations remain blank. The filename scan can miss component notices and can include unrelated files. Review the [source and notice gaps](https://github.com/levkev/FluffyOS/issues/293) before any distribution decision.
 
+### Core24 revision 1643
+
+The [dev68 package check](https://github.com/levkev/FluffyOS/issues/382) read the Core24 Snap directly from the read-only ISO. Its `usr/share/snappy/dpkg.list` matched the [retained Core24 list](dev67-snap-review.md#core24-source-index) byte for byte. Matching by package, version and architecture kept separate entries for multiarch packages.
+
+Of 261 installed entries, 259 resolved to embedded copyright files at 247 paths with 170 distinct hashes. The two unresolved paths have source notices in the internal review folder. The two packages without matching public source records are a different pair.
+
+| Package | Finding | Evidence or remaining action |
+| --- | --- | --- |
+| `openssl` 3.0.13-0ubuntu3.9 | The copyright link points to `../libssl3/copyright`, which is absent. | `openssl.copyright` from the matching Debian source archive equals the embedded `libssl3t64` notice byte for byte. |
+| `python3-debconf` 1.5.86ubuntu1 | Its documentation directory points to the absent `debconf` directory. | `python3-debconf.copyright` comes from the matching debconf source archive. |
+| `opensc` and `opensc-pkcs11` 0.25.0~rc1-1ubuntu0.2+esm1 | Both notices are present. Neither binary version matched the selected public Ubuntu snapshot indexes. | Confirm the source and distribution route for this exact ESM version before release. |
+
+The other 259 binary source mappings reference 170 distinct archived descriptors. Both fallback notices came from archives checked against their descriptors. These copies are external to the Snap. The check covers package documentation paths and source records. It does not establish licence coverage for every file.
+
+From `release-review/dev68-core24-review/`, verify the nine internal records and regenerate `coverage.tsv` with Python 3.11 or later. Keep the sibling `dev68-snap-review/` evidence and the dev67 Core24 source archive and index in place. The final check compares the regenerated table with the pinned copy.
+
+```sh
+printf '%s  %s\n' 6de04ba245b5fa68e8310362f4f2bd5d12b26c30eca03362edc9f9a3f08d7393 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 reconcile.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
