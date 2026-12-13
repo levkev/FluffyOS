@@ -43,6 +43,14 @@ The top panel and extra panel 152 stayed in place. The personal wallpaper, its f
 
 In `release-review/dev67-profile358/`, check that `sha256sum SHA256SUMS` returns `e7ced8df279ea3d0e72eb31fa3268d3be2fa0f3f8b92efbf2e398accaf4679e9` and run `sha256sum --strict -c SHA256SUMS`. Compare `pre.log` and `post.log` across boots. Check the dock edge and absent checkpoint in `restored.log`. The complete `imported.log` should match `post.log`.
 
+### Launch an existing Windows shortcut
+
+In [the Bridge upgrade test](https://github.com/levkev/FluffyOS/issues/360), `gio launch` opened the existing **Bridge Demo Installer** desktop entry on dev61 and again after the signed upgrade and cold boot into dev65. Each time, Bottles ran the same registered program in the same bottle. We observed a new `BridgeDemo.exe` process and a viewable **Fluffy Bridge Demo** window. The desktop entry, installed executable, Bridge registration and Bottles Flatpak commit matched across boots.
+
+The first dev61 launch exceeded the 45-second observation window in the isolated guest. The same launch displayed the demo after we pointed guest DNS at an unavailable loopback resolver. We used that temporary setting for both comparison runs and masked daily APT timers. This test covers an existing MSI-installed app. Launch times under normal networking remain unmeasured.
+
+In `release-review/dev67-bridge360/`, verify that `sha256sum SHA256SUMS` returns `d02a3fbeb67492fed33e97132dc684eb8e785c0d3464321112e49678f5aa0ab0` and run `sha256sum --strict -c SHA256SUMS`. Compare `pre360.log` and `post360.log` from `probe.sh`. For the initial timeout and subsequent window observation, read `before360.log` and `continued.log` together.
+
 ## Reproduce the upgrade check
 
 1. Apply a custom palette and card material. Move the dock, change card order and visibility, and enable reduced motion. Add a separate panel through Plasma and choose a personal wallpaper with a non-centred focal point.
