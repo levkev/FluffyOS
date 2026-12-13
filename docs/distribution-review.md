@@ -197,6 +197,27 @@ printf '%s  %s\n' 0e2fa6dff29afaa63a64784b4b270d978a05841dad4bc8e5e1d2b9aa279ae8
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### GTK emoji resources and Python scripts
+
+[Issue #396](https://github.com/levkev/FluffyOS/issues/396) checked 54 of the 379 paths remaining after the language pack comparison. The initial estimate of 25 resources included the `gresource` executable. That executable remains among the 325 paths outside this check.
+
+| Files | Comparison with the dev68 runtime |
+| ---: | --- |
+| 24 | In disposable Kubuntu, `glib-compile-resources` 2.88.0 reproduced the GTK 3.24.50 and 4.18.6 emoji bundles byte for byte using the upstream language data and XML templates. |
+| 22 | Replacing only the first interpreter line of the Ubuntu package script with the observed runtime line reproduced the file hash. |
+| 6 | The Vulkan registry scripts replaced the interactive Python interpreter line with the same two-line shell wrapper. Every byte after that wrapper matched the corresponding package script body. |
+| 2 | Substituting GLib 2.84.4 and GObject Introspection 1.84.0 version values into their source templates reproduced both Python files. |
+
+From `release-review/dev68-gtk-python/`, keep the sibling dev67, dev68-sdk-notices, dev68-gnome-data and dev68-source-scan folders in place. With Python 3.14 and Zstandard support, check the 16 evidence files, regenerate `scripts.tsv` and compare the resource inputs and saved compiler hashes. The script comparisons identify byte differences without establishing which build step introduced them.
+
+```sh
+printf '%s  %s\n' b08ba533c1fc6511b52250b0158b8b5de4b4604a2b4c92ab15d124f2ba034570 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
