@@ -6,6 +6,16 @@ Read the [known issues and recovery routes](dev67-known-issues.md) before starti
 
 ## Verify the files
 
+From the repository root, run this check in MSYS2 with the original D drive layout. On Linux, substitute the path to the copied `release-review` directory and preserve its sibling directories.
+
+```sh
+bash tools/verify-dev67-handoff.sh /d/FluffyOS-dev/release-review
+```
+
+The [checksum list](../config/dev67-evidence.sha256) pins the original handoff manifest and 32 companion manifests. The command checks those manifests first, then verifies their 3,294 entries relative to each manifest. Some entries overlap. Keep the referenced files in `downloads/` and `work/dev67-integration-337/` alongside the review tree. Investigate any mismatch before using the evidence.
+
+The companions include [upgrade tests](package-upgrades.md#signed-upgrade-to-the-dev67-package-set) and a [combined development build](https://github.com/levkev/FluffyOS/issues/366) outside the shipped image. A successful check covers only the listed files. It provides no release approval or publisher authentication.
+
 | Artifact | Value |
 | --- | --- |
 | Image | `FluffyOS-0.1.0-dev67-amd64.iso` |
