@@ -35,6 +35,14 @@ In a [separate run](https://github.com/levkev/FluffyOS/issues/356), we set `Anim
 
 In `release-review/dev67-motion-upgrade/`, verify that `sha256sum SHA256SUMS` returns `79cae3deb79b34253dae6e46a7b3627e7f4c3a530d3aa4b693c91f6ddf31eb21`, then run `sha256sum --strict -c SHA256SUMS`. Compare the distinct boot IDs, package versions and motion readings in `before.log` and `after.log`.
 
+### Restore a dock checkpoint after upgrading
+
+In [the profile test](https://github.com/levkev/FluffyOS/issues/358), we exported a schema 5 profile with supported Plasma settings in dev61, moved the dock from the bottom to the left, then imported just the dock and chose **Keep changes**. After the signed upgrade and a cold boot, dev65 still had the confirmed checkpoint. **Restore previous profile** moved panel 127 back to the left and consumed the checkpoint. Importing only the dock from the dev61 export and keeping the change returned it to the bottom.
+
+The top panel and extra panel 152 stayed in place. The personal wallpaper, its focus coordinates (76, 38) and the appearance file stayed unchanged. Both versions use schema 5, so this run does not test missing groups from earlier schemas. The disposable guest had daily APT timers masked.
+
+In `release-review/dev67-profile358/`, check that `sha256sum SHA256SUMS` returns `e7ced8df279ea3d0e72eb31fa3268d3be2fa0f3f8b92efbf2e398accaf4679e9` and run `sha256sum --strict -c SHA256SUMS`. Compare `pre.log` and `post.log` across boots. Check the dock edge and absent checkpoint in `restored.log`. The complete `imported.log` should match `post.log`.
+
 ## Reproduce the upgrade check
 
 1. Apply a custom palette and card material. Move the dock, change card order and visibility, and enable reduced motion. Add a separate panel through Plasma and choose a personal wallpaper with a non-centred focal point.
