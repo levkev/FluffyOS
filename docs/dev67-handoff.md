@@ -52,9 +52,16 @@ For each folder below, compare the output of `sha256sum SHA256SUMS` with the tab
 
 | Folder beside `dev67/` | SHA-256 of SHA256SUMS |
 | --- | --- |
+| `dev67-r06/` | `9fb2c35a9c902111e0911262f9dbcc7a4df8dac7348a3eb47a3d5f2f116eea20` |
 | `dev67-r07/` | `cbda81e8081351fb9a6ef9af4aa6c097b5711ab0eebff005bb4c68c9f8b9c28a` |
 | `dev67-sandy/` | `5c48fe983c177f8481b530bdd34d522d39775b13fb78d8f9d5bbd9c7103e2ec7` |
 | `dev67-source-index/` | `ccf0870d5f353b2f369f66dad84f3a29c4ed49a3fd10e356bb822f2292e044de` |
+
+### Virtual audio during gameplay
+
+In `dev67-r06/results.txt`, follow playback stream 363 from output A to B and back to A. The same recorder (PID 2439) captured a synthetic microphone signal while KMines ran in Auto mode. Each half-second sample taken after the route settled measured 600 Hz on the input and 900 Hz on the selected output. The last line confirms that the test removed its temporary audio devices and restored the original `auto_null` output.
+
+To repeat the [virtual check](https://github.com/levkev/FluffyOS/issues/345), use a disposable offline Wayland guest with no host audio devices and the same fallback output. In `dev67-r06/`, run `python3 -u audio.py` as the desktop user. Close KMines normally after `ROUTES_PASS` and check for `R06_VIRTUAL_PASS auto_null`. Separate audio clients generated and recorded the signals. The samples leave gaps during switching and do not test voice chat.
 
 ### Gaming Mode
 
