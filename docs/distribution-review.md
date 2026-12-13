@@ -91,6 +91,35 @@ Use the `notice_sha256` column in `coverage.tsv` to find each original file unde
 
 This inventory follows the Ubuntu staging manifest. A package can contribute only some files to the final Snap. The table does not cover all upstream SDK components or establish distribution approval.
 
+### GNOME SDK 187 and runtime file matches
+
+The [SDK comparison](https://github.com/levkev/FluffyOS/issues/386) read 15,898 regular files from the GNOME 46 revision 164 Snap on the read-only dev68 ISO. Symlinks were excluded. SDK 187 is a [comparison build](dev67-snap-review.md#gnome-46-runtime-and-sdk-source-records). The historical runtime build log does not establish its exact SDK revision.
+
+All 826 staged SDK binaries matched the retained Ubuntu snapshot hashes and control metadata. Their copyright files yielded 367 distinct notice hashes. Sixteen documentation paths needed four additional packages from the same snapshot and source versions. These were gcc-14-base, libtinfo6, python3 and python3.12. They supplied notices only and were excluded from the file comparison.
+
+| Ubuntu package set | Packages with matches | Runtime files with equal path and SHA-256 |
+| --- | ---: | ---: |
+| SDK stage | 571 of 826 | 7,900 |
+| Runtime stage | 265 of 335 | 7,257 |
+| Both sets | | 3,609 |
+| Either set, counted once | | 11,548 |
+
+The 3,609 shared matches agreed on package name and notice hash. The SDK stage count includes the 7,831 files also identical in the SDK filesystem and 69 further direct matches to package contents. A match does not prove which build step supplied the file.
+
+Of 4,350 unmatched runtime paths, 4,338 matched the SDK filesystem. Searching the two package sets by content alone found 78 paths with one possible package name and two with 14 possible names each. All 80 remain unresolved. The other 4,270 had no regular-file digest match in those packages.
+
+From `release-review/dev68-sdk-notices/`, verify the 382 companion files and regenerate the comparison table using Python 3.11 or later. Keep the sibling dev67 and dev68-gnome-notices folders in place.
+
+```sh
+printf '%s  %s\n' a7b828088dacb88afd556c27a4bfe28f342f485a0787da1d71c762b0049a0a65 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
+Use `file-map.tsv` to look up each runtime path, then read the notice by digest in the corresponding package set's `notices/` folder. The SDK package index is `coverage.tsv`. For unmatched paths, `other-paths.tsv` lists digest-only leads. The offline command rechecks archived evidence without fetching binaries or remounting the ISO.
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
