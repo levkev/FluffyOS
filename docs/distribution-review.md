@@ -169,12 +169,28 @@ printf '%s  %s\n' 0dee7d79e023a99aebe536e981c6b28262b996bd586d76edb335da9eface40
 
 [Issue #392](https://github.com/levkev/FluffyOS/issues/392) traced 185 of the 564 paths with no source archive match to Ubuntu language packs. SDK 187 downloads `language-pack-gnome-*-base` separately, keeps GTK 3 catalogs under `usr/share/locale-langpack/` and removes the Kabyle directory. This leaves 379 paths from that group to investigate.
 
-The comparison checked all 87 base packages against the Ubuntu Noble snapshot dated 2026-06-12 19:00:13 UTC. It verified package hashes and control metadata. All 93 `gtk30.mo` and 92 `gtk30-properties.mo` files matched by path and SHA-256 across 86 packages. Only `language-pack-gnome-kab-base` had no runtime match. All 87 copyright files were identical. This establishes a binary match. Corresponding source and distribution approval remain open.
+The comparison checked all 87 base packages against the Ubuntu Noble snapshot dated 2026-06-12 19:00:13 UTC. It verified package hashes and control metadata. All 93 `gtk30.mo` and 92 `gtk30-properties.mo` files matched by path and SHA-256 across 86 packages. Only `language-pack-gnome-kab-base` had no runtime match. All 87 copyright files were identical. The source comparison below covers the matching catalogs. Distribution approval remains open.
 
 From `release-review/dev68-gtk-packs/`, keep the sibling dev67 and dev68-sdk-notices directories in place. Use Python 3.14 with Zstandard support to verify the 93 evidence files and regenerate both tables offline. Look up the package in `catalogs.tsv`, then use `coverage.tsv` to locate the binary and notice by digest in `packages/` and `notices/`.
 
 ```sh
 printf '%s  %s\n' 9db8cb166a39e2a65648b94eefd31f39130114ddc935bfe8c4b3ba677ee95ba7 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
+### GTK language pack sources
+
+[Issue #394](https://github.com/levkev/FluffyOS/issues/394) checked 87 source descriptors and 87 native archives against the Noble updates source index from the same snapshot. Each descriptor matched the package name, version, archive size and SHA-256. This check used the index hashes without independently verifying individual uploader signatures.
+
+In disposable Kubuntu, gettext 0.21 compiled all 185 matching PO inputs into byte-identical runtime catalogs. The test covered catalog compilation only. See `comparison.tsv` for source paths and both sides of the hash comparison.
+
+From `release-review/dev68-gtk-sources/`, keep the dev68-gtk-packs folder and its dependencies above. Verify the 184 files and compare the archived VM hashes against the source inputs and ISO inventory offline. This command does not rerun the compiler.
+
+```sh
+printf '%s  %s\n' 0e2fa6dff29afaa63a64784b4b270d978a05841dad4bc8e5e1d2b9aa279ae86a review.sha256 |
   sha256sum --strict -c - &&
   sha256sum --strict --quiet -c review.sha256 &&
   python3 -B verify.py &&
