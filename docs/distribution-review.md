@@ -27,6 +27,27 @@ Use the internal candidate bundle's `licenses.tsv` to locate the full notice in 
 
 For Snaps, `snap-licenses.tsv` ties each embedded declaration to an exact payload hash and revision. A blank declaration needs manual review. Review staged components and their sources before approving redistribution. [Dev67 Snap evidence](dev67-snap-review.md)
 
+## Dev68 Snap seed
+
+For [#380](https://github.com/levkev/FluffyOS/issues/380), a disposable Kubuntu guest mounted the [dev68 ISO](internal-candidate.md#dev68-image) and its SquashFS root read-only. Snapd accepted the seed with `snap debug validate-seed`. Each of the ten files under `/var/lib/snapd/snaps/` matched its counterpart under `/var/lib/snapd/seed/snaps/` byte for byte.
+
+For every seed payload, the SHA-256 matched the dev68 inventory. The Snap ID, name, revision, byte count and SHA3-384 matched the declaration and revision assertions. The mounted payload's name, version and declared licence matched the inventory.
+
+The [dev67 review](dev67-snap-review.md) applies to the same ten payloads. All 275 files from its embedded evidence archive matched the new collection by path and SHA-256. These comprise 236 distinct notice candidates, 36 metadata and assertion files, the seed YAML and two indexes. The new archive also retains 13 files from the seed assertions directory.
+
+### Inspect the internal evidence
+
+From `release-review/dev68-snap-review/`, check the seven companion files and repeat the archive comparison. Keep the dev67 handoff manifest and embedded evidence archive at their original relative paths. The companion sits outside the 372-file image list.
+
+```sh
+printf '%s  %s\n' 09e7b7d05e31463e5c9fdafeece91854ff74386a208610b9abb6bccb614f7605 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict -c review.sha256 &&
+  python3 compare.py
+```
+
+The comparison checks archived evidence. It does not rerun Snapd. Eight top-level declarations remain blank. The filename scan can miss component notices and can include unrelated files. Review the [source and notice gaps](https://github.com/levkev/FluffyOS/issues/293) before any distribution decision.
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
