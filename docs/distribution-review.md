@@ -25,7 +25,32 @@ Record notices and source availability for all binaries in the final media manif
 
 Use the internal candidate bundle's `licenses.tsv` to locate the full notice in `license-notices.tar.gz`. For a DEP-5 notice, the listed expressions help locate relevant terms. Review the notice itself to see which files the terms cover. [Inventory procedure](live-image.md)
 
-For Snaps, `snap-licenses.tsv` ties each embedded declaration to an exact payload hash and revision. A blank declaration needs manual review. Review staged components and their sources before approving redistribution. [Dev40 Snap evidence](https://github.com/levkev/FluffyOS/issues/117)
+For Snaps, `snap-licenses.tsv` ties each embedded declaration to an exact payload hash and revision. A blank declaration needs manual review. Review staged components and their sources before approving redistribution. [Dev67 Snap evidence](dev67-snap-review.md)
+
+## Dev67 provenance
+
+The internal handoff on D: contains the eight upstream source descriptors and every archive they reference for Calamares, Calamares settings, the live chooser, Plasma Welcome, Plasma Workspace, Software Properties, libplasma and the Steam installer package. The corresponding-source directory includes the FluffyOS build helpers and patches for the six modified upstream sources. The project archive identifies the source commit for all nine FluffyOS packages. [Dev67 handoff](internal-candidate.md#dev67-image)
+
+The files under `verification/provenance/` map all 293 pinned package inputs to hash-verified copies on D: and associate the retained sources with their exact installed binary versions. The Kubuntu media checksum verified against the pinned Ubuntu CD Image signing key, and the downloaded base ISO matched that signed checksum. The 2,459 Debian inventory entries matched the image manifest and referenced 1,276 distinct archived notices. Eight of ten distinct Snap payloads had no embedded licence declaration and remain on the review list.
+
+Canonical’s policy was checked on 2026-12-12. It permits internal modifications and describes an approval or licensing route for redistribution of a modified image associated with its marks, including Kubuntu. Package licences also apply. Dev67 remains internal pending the owner’s distribution decision and review of the exact image, upstream marks, and bundled assets. [Canonical intellectual property policy](https://canonical.com/legal/intellectual-property-policy)
+
+### Debian packages and source records
+
+The live image contains 2,166 binaries from the Kubuntu base and 293 pinned package inputs. A disposable Kubuntu guest checked 84 binary and source indexes against seven Ubuntu-signed InRelease files. The snapshots cover the [base image date](https://snapshot.ubuntu.com/ubuntu/20260826T080738Z/dists/resolute/InRelease), [9 December](https://snapshot.ubuntu.com/ubuntu/20261209T160000Z/dists/resolute-updates/InRelease) and [11 December](https://snapshot.ubuntu.com/ubuntu/20261211T180000Z/dists/resolute-security/InRelease). Both architectures of `libxi6` matched in the last snapshot.
+
+| Origin | Binaries | Verification |
+| --- | ---: | --- |
+| Kubuntu base | 2,166 | Package, architecture, version and source identity matched the signed indexes. Original Debian package bytes were not compared. |
+| Pinned Ubuntu packages | 261 | The same identity checks passed. Retained package sizes and SHA-256 hashes also matched Ubuntu's records. |
+| Rebuilt Ubuntu packages | 23 | Six upstream source versions matched the retained descriptors. The handoff records the FluffyOS patches and local package hashes separately. |
+| FluffyOS packages | 9 | The package source archive identifies commit `b2ba5c2783b73c350876542fc118db54e8db105c`. |
+
+The guest verified 1,285 Ubuntu source descriptors and compared their lists of 2,694 associated files with the signed index records. The 293 pinned inputs use 128 Ubuntu source sets plus the project archive. The handoff already held eight Ubuntu sets. All 120 additional sets were downloaded, hash checked and extracted with `dpkg-source`. Their changelog names and versions matched. LLVM needed a retry on the guest disk after the temporary filesystem ran out of space. Individual uploader signatures could not be verified.
+
+Use `verification/resolute-sources/binary-map.tsv` in the [internal handoff](dev67-handoff.md) to look up an installed package. Follow its descriptor SHA-256 into `source-map.tsv`, `source-files.tsv` and `bundle-locations.tsv` in the same directory. The latter lists the retained Ubuntu sources for the pinned inputs. The additional sets are in `corresponding-source/resolute-inputs/rs-source-327.tar`, grouped by descriptor digest.
+
+The signed release records, compressed indexes, descriptors, scripts and logs are in `verification/resolute-sources/resolute-records.tar.gz`. For the remaining base-only sources this provides a retrieval record. Full archive retention for those sources and redistribution review remain open. [Verification issue #327](https://github.com/levkev/FluffyOS/issues/327)
 
 ## Approval record
 
