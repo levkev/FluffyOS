@@ -25,3 +25,48 @@ Use the full signing fingerprint in both commands. The helper builds amd64 index
 4. Verify [saved-state compatibility](package-upgrades.md) and exercise [recovery for an interrupted update or unavailable source](recovery.md).
 
 The image continues to use the base's signed archive for base-system updates. For an approved FluffyOS package channel, use a separate source with its own `Signed-By` keyring. [APT repository metadata](https://manpages.ubuntu.com/manpages/jammy/man1/apt-ftparchive.1.html)
+
+## Rehearse a planned signing key change
+
+Use two disposable signing keys and stage the same nine packages twice, once per signer. Verify both `InRelease` and `Release.gpg` against the corresponding public key. Check the full fingerprints against the expected signers. Keep the test keyrings scoped to the isolated source with `Signed-By`.
+
+Start with empty APT lists for each cell. During the [dev67 rehearsal](https://github.com/levkev/FluffyOS/issues/350), APT accepted four combinations and rejected the other two with exit status 100 and `NO_PUBKEY`.
+
+| Client keyring | Original signer | Replacement signer |
+| --- | --- | --- |
+| Original key only | Accept | Reject |
+| Both keys | Accept | Accept |
+| Replacement key only | Reject | Accept |
+
+Then keep one source URI and one lists directory to exercise a returning client.
+
+1. Refresh with the original key and signer. Add the replacement public key to the client keyring while the original signer is still in use.
+2. Switch the staged repository to the replacement signer. Verify the cached `InRelease` against the replacement public key alone before removing the original key from the test keyring.
+3. Refresh again. Present the original signed metadata as a changed file. With `APT::Update::Error-Mode` set to `any`, require a failed refresh and compare the cached `InRelease` byte for byte with the last verified replacement copy. A cached package listing alone cannot establish refresh success.
+4. Restore the replacement stage and require a successful refresh. Compare Ubuntu source file hashes with the baseline.
+
+### Replay the internal dev67 check
+
+In `release-review/dev67-rollover/`, verify that `sha256sum SHA256SUMS` reports `f288d148e83570a7fc4907f9084533d19f930e6d51c53e03b7922564c8e9eb32`, then run `sha256sum --strict -c SHA256SUMS`. Keep the original evidence intact.
+
+Copy `public.tgz`, the current staging helper as `current-stage.sh` and an `inputs.tar` containing the nine pinned dev65 application packages at its root into `/tmp/` in a fresh test VM. Run the following as a regular user. Extract only the replay inputs so the new stages start empty.
+
+```sh
+set -eu
+mkdir /tmp/sign
+cd /tmp/sign
+mkdir pkgs
+tar -xzf /tmp/public.tgz test.sh warm.sh expected.sha256 stage.sh
+cmp stage.sh /tmp/current-stage.sh
+cp /tmp/inputs.tar .
+bash test.sh > fresh.log 2>&1
+bash warm.sh > cached.log 2>&1
+grep -E '^(ACCEPT|REJECT|ROTATION_PASS)' fresh.log
+grep -E '^(trust=|WARM_PASS)' cached.log
+cmp before after
+sha256sum -c before
+```
+
+Check for `ROTATION_PASS` and `WARM_PASS`. All nine downloads matched the dev67 input hashes in the fresh-list test. The returning client retained the verified replacement metadata on rejection and recovered on retry. The Ubuntu source hashes stayed unchanged. Discard the VM and its test keys after review.
+
+This exercise uses local files and identical package versions. HTTP caching, production key delivery and emergency revocation remain separate release tasks.
