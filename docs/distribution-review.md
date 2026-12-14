@@ -288,6 +288,38 @@ printf '%s  %s\n' 9935b5bc9a0f8d0a498c18a84624eeed962a5efff2e60b1874ae03a7d67286
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Perl hard links and GCC sanitizer libraries
+
+[Issue #405](https://github.com/levkev/FluffyOS/issues/405) accounted for seven of the remaining 198 files. The Ubuntu archives record `perl5.38.2` as a hard link to `perl` and `perlthanks` as a hard link to `perlbug`. Extraction in disposable Kubuntu confirmed the shared inode in each package pair. Both target hashes matched dev68. This establishes the package relationship only.
+
+The SDK recipe selects `strip --strip-unneeded` for ELF shared objects. GNU Binutils 2.46 reproduced the five installed ASan, HWASan, LSan, TSan and UBSan libraries from the staged Ubuntu packages. The `--strip-all` comparison produced identical bytes in all five cases, so the output alone cannot distinguish the flags.
+
+From `release-review/dev68-perl-gcc/`, retain the sibling dev67, dev68-sdk-notices and dev68-residual directories. With Python 3.14 and Zstandard support, check the 12 evidence files and regenerate `comparison.tsv` from the archives and saved results.
+
+```sh
+printf '%s  %s\n' 62657714994d4a34d599e89bc95cba86334bc69bfbf0aea28eac861ea456f9c4 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
+### ELF source references
+
+[Issue #406](https://github.com/levkev/FluffyOS/issues/406) checked all 184 remaining ELF files from SDK 187 against the dev68 hashes. Two copies of `gio-querymodules` share a build ID. All 26 allocated sections matched by name, type, flags, address, size and content. The copy under `usr/lib` includes `.debug_info`, while the one under `usr/bin` lacks it. Keep both paths and full hashes in the review.
+
+The scan compared embedded C, C++, Rust and header paths with 63 retained archives. It removed recognized source directory prefixes and required a match including a directory name. For 111 files, one or more paths unique to a single archive pointed to the same candidate. Of those, 80 had at least two such paths. The other 73 had no unique path match. A reference can come from a dependency. All 184 ELF files and seven other paths remain open for source review.
+
+From `release-review/dev68-elf/`, keep the sibling dev67, dev68-residual and dev68-perl-gcc directories. Verify the five files and regenerate `elf.tsv` and `references.tsv` offline. Use the latter to review the literal paths and ambiguous matches.
+
+```sh
+printf '%s  %s\n' d3549e9a276340f7c3bc7efc49cb565ea6c9d8c3e49fe17567a6accc2d946710 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
