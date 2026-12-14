@@ -1266,6 +1266,38 @@ printf '%s  %s\n' cb8d2d33b5f988fe8a6040eb2a1bc63d231ed75d192a53bcd0fb1ba23d14b6
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 Clutter and Clutter-GTK
+
+For #492, SDK 187 GCC rebuilt Clutter 1.26.4 from
+`fd85623d34a54b3f5607011086cf19cb2c756a6a` and Clutter-GTK 1.8.4
+from `77483ba46384adde76f6c4599eae77eeec852c56`. Meson used
+optimization 3 and debug enabled. Clutter introspection generation
+was disabled. The build mapped source macros to `../src/`, used
+SDK libm and reproduced the original dependency and stage path order.
+Only GNU build IDs and build RUNPATH entries differed after stripping
+copies. Replay verifies the source and runtime hashes, checks the
+expected path and rejects a one-byte code mutation in each library.
+
+In the disposable desktop with software rendering, the X11 probe
+mapped a GtkClutterEmbed and checked a child actor's parent and width.
+On Wayland, both the original and rebuilt pairs reached the actor
+assertions but logged a critical error creating a dummy surface
+because the compositor did not support wl_shell. Replay checks both
+logs for this failure. An earlier forced Wayland backend probe timed
+out after 60 seconds. Rendering and impact on applications inside
+their snap environments remain open under #493.
+
+From `release-review/dev68-clutter/`, keep sibling dev67 and dev68-elf.
+Verify the eleven companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' a898082408550b0896ec62791708c757a79133fa0e8ba126129c584db4759b9c review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 geocode-glib
 
 For #476, SDK 187 GCC rebuilt geocode-glib with libsoup 3 from
