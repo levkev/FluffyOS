@@ -763,6 +763,37 @@ printf '%s  %s\n' b3e728b125b1ba8fdb02a57b13614592e52227bd82ee26c3d374bc86d47a6d
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 AT-SPI and ATK
+
+For #439, SDK 187 GCC rebuilt ATK, AT-SPI, the bridge, its GTK 2 module,
+the bus launcher and the registry daemon from at-spi2-core commit
+`46c8de80022d28eef2da58f1054b5bff745ed7e0` in the disposable Kubuntu
+guest. Meson detected the guest's dbus-broker-launch. The final launcher
+compile omitted the DBUS_BROKER definition and retained dbus-daemon.
+GCC warned about an unchecked write return value in the launcher.
+
+Relinking with the SDK staging directory described for Pango reproduced
+the embedded paths. All six stripped rebuilds matched the hash-checked
+runtime files after normalizing GNU build IDs and removing the expected
+build RUNPATH tags in memory. Each one-byte code mutation failed comparison.
+This leaves 100 ELF paths under #79.
+
+Five upstream ATK test programs loaded the rebuilt library and passed
+seven cases covering documents, roles, relations, states and values.
+The offline check verifies the recorded results. Desktop screen-reader
+interaction and the running accessibility bus were outside these tests.
+
+From `release-review/dev68-atspi/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' ae85d964c9a70bd3fd31f9692beb5d70c883abed26bcb74579143d73d4128951 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
