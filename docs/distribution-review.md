@@ -1317,6 +1317,37 @@ printf '%s  %s\n' 36f9ef4a2ec417a3811d314c8880e14723085a768c62cd398ba0ee305f61fd
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 p11-kit
+
+For #488, SDK 187 GCC rebuilt p11-kit 0.25.9 from
+`b45e7e8f90766c8e7a90bb74b378b2787df2dade` with pkcs11-json
+`923a0022ca2d9f74291444d27bd0d8f95da9d8ba`. Meson used prefix
+`/usr`, optimization 3, debug enabled, internal hashing and
+`/etc/ssl/certs/ca-certificates.crt` as the trust path.
+The SDK recipe disables upstream tests.
+
+The first link included a temporary SDK libffi directory in RUNPATH.
+Relinking without that directory and stripping copies left only GNU
+build ID differences for libp11-kit and the client module. The CLI,
+remote helper and server also had a build-only `$ORIGIN/` RUNPATH.
+Replay verifies the source and runtime hashes, checks the path before
+normalizing its dynamic entry and rejects a code mutation in each file.
+
+In the disposable guest, the CLI resolved the rebuilt library, printed
+help and rejected an invalid command. These checks cover no token
+operations, remote sessions or trust-store behavior. #79 remains open.
+
+From `release-review/dev68-p11/`, keep sibling dev67 and dev68-elf.
+Verify the six companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 880afa82d89fff2d5b77d52d9562915b9792824950217d10a706a6a80248f187 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 libgweather
 
 For #480, SDK 187 GCC rebuilt libgweather with libsoup 3 from
