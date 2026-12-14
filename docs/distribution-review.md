@@ -1291,6 +1291,32 @@ printf '%s  %s\n' 36f5c8dfc036b64ee7faa0f35c5c0fb5fee6d74293175ab597b589434f919e
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GNOME Games support
+
+For #478, SDK 187 Vala and GCC rebuilt libgnome-games-support-2 from
+`a49fac87278fa67a9c44d05185ee5073650c13fb`. Enabling Vala source
+locations reproduced the paths in the runtime. The stripped copy
+matched after accounting for its GNU build ID and build RUNPATH.
+Replay checks the runtime hash, rejects a changed code byte and checks
+all five recorded test names. This leaves 57 ELF paths under #79.
+
+The disposable guest linked the upstream score tests against the rebuilt
+library and SDK libgee. In a fresh XDG data directory, the tests passed
+file creation, saving, import from a score directory, history import and
+missing history handling. The suite removed its test directory. These
+checks do not cover Steam, Proton or gameplay.
+
+From `release-review/dev68-games/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 36f9ef4a2ec417a3811d314c8880e14723085a768c62cd398ba0ee305f61fd82 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
