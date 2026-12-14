@@ -1214,6 +1214,32 @@ printf '%s  %s\n' ca66582528ad2a7315877289314b2cc26faecb555f203bdc23a558dfc9d701
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libnotify
+
+For #472, SDK 187 GCC rebuilt libnotify from
+`8b35b6b74e4af71a20b024330b71ce0daf6c022f`. The stripped copy
+matched the runtime after accounting for the GNU build ID and build
+RUNPATH. Replay checks the runtime hash, rejects a changed code byte
+and checks the recorded notification IDs. This leaves 61 ELF paths
+under #79.
+
+In the disposable guest, notify-send resolved the rebuilt library.
+Plasma 6.6.6 returned the same positive ID for a transient notification
+and its replacement. The D-Bus close request succeeded. This checks
+server responses only. Popup appearance and screen reader announcements
+remain unverified by this test.
+
+From `release-review/dev68-notify/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 2d6940cd9dbc779aea08e7b14d20d000215ee6b18902f836db5ec4eabc73c0e1 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
