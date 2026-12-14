@@ -930,6 +930,37 @@ printf '%s  %s\n' e48e03987d5fbf571ad1d701a25b09800832e4ef01391e5af24a4d9453000b
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libpeas
+
+For #450, SDK 187 GCC rebuilt libpeas 1.36.0 from commit
+`7f245fa5158204621c3469756a951b68a651c4fe`. The Python loader initially
+differed by three code bytes with the SDK's PyGObject 3.54.2. Recompiling
+with the retained Ubuntu PyGObject 3.48.2 header and corresponding version
+definitions resolved those differences. This identifies a matching build
+configuration. It does not establish the original build environment.
+GCC warned about deprecated PyEval_InitThreads and an unused local variable.
+
+After stripping copies and accounting for GNU build IDs and expected build
+RUNPATH tags, the core and GTK libraries, Python loader and two demo plugins
+matched their hash-checked runtime files. The verifier rejected a changed
+code byte per file. This leaves 84 ELF paths under #79.
+
+In the disposable guest, the rebuilt engine loaded helloworld automatically
+when asked to load secondtime. Unloading helloworld unloaded both plugins.
+The offline check verifies the recorded result. The test did not open a GTK
+window or run a Python plugin.
+
+From `release-review/dev68-peas/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' df876b14f1972a2ab126f6f868ca5930881bd8d15b5e82367199633e40e40dd8 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
