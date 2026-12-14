@@ -735,6 +735,34 @@ printf '%s  %s\n' 1168658e84f35ba010c40341725a4bf399c87fe41f7db70f13a8910af526d1
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 JSON-GLib
+
+For #437, SDK 187 GCC rebuilt libjson-glib-1.0, json-glib-validate and
+json-glib-format from commit `8273a7d2539c115c0eb1bcc9e8cd9d26fcde204a`
+in the disposable Kubuntu guest. The build used relocated pkg-config
+metadata and the SDK staging path described for Pango. All three stripped
+copies matched the hash-checked runtime files after normalizing GNU build
+IDs and removing the expected build RUNPATH tags in memory. The verifier
+rejects active runtime search paths and detected one changed code byte
+per rebuild. This leaves 106 ELF paths under #79.
+
+With the rebuilt library on the guest library path, the validator accepted
+a JSON object and rejected a missing value. The formatter preserved both
+the palette string and the integer revision. The offline check inspects
+the recorded output and samples. It does not run the guest programs or
+the upstream test suite.
+
+From `release-review/dev68-json-glib/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' b3e728b125b1ba8fdb02a57b13614592e52227bd82ee26c3d374bc86d47a6d62 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
