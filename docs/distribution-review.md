@@ -392,6 +392,35 @@ printf '%s  %s\n' 27bc83f65413131c31d28254f605c55a25627e20f92f76ec62b547f1f2a542
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GNOME desktop debug helpers
+
+For #419, the disposable Kubuntu guest rebuilt all seven executables under
+`usr/libexec/gnome-desktop-debug/`. These cover idle monitoring, languages,
+PNP IDs, wall clock, XKB information, desktop thumbnails and display debugging.
+SDK 187 GCC compiled GNOME Desktop `33516379260c09db7435432c7a250ce64afaad6e`
+with gdesktop-enums.h from desktop schemas `cdc2142b245fd22c1e8f728e9bc5323e7ed42560`.
+The initial guest library set introduced an extra exported symbol. Using
+Core24 revision 1643 for the six supplemental libraries resolved it.
+
+The raw files differ from dev68. For each pair, the verifier checks the
+runtime hash against #406, ignores the 20-byte GNU build ID payload and
+removes the build-tree RUNPATH from the rebuilt dynamic table in memory.
+It rejects an active RPATH or RUNPATH in the runtime. All other bytes match.
+Changing one machine-code byte in each rebuild failed all seven comparisons
+as expected. This checks source correspondence only. It does not test helper
+behavior or reproduce the full SDK build.
+
+From `release-review/dev68-gnome-debug/`, keep sibling dev67 and dev68-elf.
+Check the six files and repeat the comparisons offline.
+
+```sh
+printf '%s  %s\n' f66015bb46d7a53ec7ab9d1a00271aef758bcdb043d9a3ae1be07fd9404acd4c review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 ELF source strings
 
 For #415, compare the 183 remaining ELF files with the 63 SDK archives from
