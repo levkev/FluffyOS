@@ -579,6 +579,39 @@ printf '%s  %s\n' 71db1b61f30984e17949516fb74412c68a008ce86b6a49deb47ca05883e5b8
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 SVG loader
+
+For #424, the disposable Kubuntu guest built `libpixbufloader_svg.so` offline
+from librsvg 2.61.1 commit `7a19a9216b4d81ba48c834351ab1e75793ae80f7`.
+The verifier checks Rust 1.96.0, Cargo and the standard library against the
+retained channel manifest and 348 registry archives against Cargo.lock.
+Each full build logged 42 registry packages plus the local loader. The
+loader linked against SDK 187 libraries, including prebuilt librsvg.
+
+The release profile produced different machine code. The upstream Meson
+wrapper selects Cargo's development profile when debug is enabled. Cargo
+reported an unoptimized build with debug information. Using that profile,
+the SDK GCC 13.3 driver, LLD 22.1.2 and the runtime library order reproduced
+all 240,275 code bytes. Recompiling the loader with cached dependencies
+produced the same stripped file twice.
+
+Only the 20-byte GNU build ID differs from the 479,728-byte dev68 file.
+The comparison rejects the release build and a one-byte code mutation.
+No images were loaded. This adds one normalized comparison to the #426
+checkpoint and leaves 139 ELF files to compare, including librsvg itself.
+
+From `release-review/dev68-svg/`, keep sibling dev67, dev67-sdk-tools,
+dev67-librsvg, dev67-cargo-c and dev68-elf. Verify the 23 internal files
+and compare the retained outputs offline.
+
+```sh
+printf '%s  %s\n' a4145b56b27e49a1e82bff486e30443411fd3a0e980f36e89ec8b46b1e9ba014 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
