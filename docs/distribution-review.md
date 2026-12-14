@@ -1135,6 +1135,38 @@ printf '%s  %s\n' 217348319fa08a919a1325fcf430d91240a32a49b4b47eed0ef0626d4c5080
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 atkmm
+
+For #503, SDK 187 GCC rebuilt atkmm 2.36.3 from
+`75f79502f700614a3c35d9c4eaa4c395ac6c7d66` with Autotools
+maintainer mode, C++17 and `-O0`. The initial link omitted the
+SDK stage directory. Linking with the original RUNPATH reproduced
+the runtime byte for byte after stripping, including its build ID.
+Replay checks the source archive and rejects a one-byte code change.
+
+The retained libatkmm-2.36.so.1.1.0 has an active DT_RUNPATH of
+`/build/gnome-46-2404-sdk/stage/usr/lib`. Replay verifies all 184
+runtime hashes against the pinned ELF inventory and checks their
+dynamic tables. Only atkmm has an active RPATH or RUNPATH in that
+set. The comparison preserves this path. It does not establish
+how the application snap resolves dependencies at runtime.
+
+A C++ probe loaded the rebuilt binding and created an empty ATK
+state set. It checked duplicate insertion, simultaneous focusable
+and focused states, removal of focus while retaining focusability,
+and clearing the set. Screen reader behavior remains untested here.
+
+From `release-review/dev68-atkmm/`, keep sibling dev67 and dev68-elf.
+Verify the six companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' 2b43989c4fff332fc06158b555a6717eda60790fc8190ae333a4d2a9c8e641f2 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 libwacom
 
 For #464, SDK 187 GCC rebuilt libwacom and both installed listing tools
