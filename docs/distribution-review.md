@@ -706,6 +706,35 @@ printf '%s  %s\n' e239d1c6886ce63477cab73268194de6dd51815c61c9d9d3f20470b2c94f49
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GNOME Desktop shared libraries
+
+For #435, SDK 187 GCC rebuilt libgnome-desktop-3, libgnome-desktop-4,
+libgnome-bg-4 and libgnome-rr-4 from GNOME Desktop commit
+`33516379260c09db7435432c7a250ce64afaad6e` in the disposable Kubuntu guest.
+The build used SDK pkg-config copies with the iso-codes prefix set to
+`/usr` and guest metadata for the XKB data directory. With introspection
+disabled, Meson interpreted empty strings as missing source files. The
+build script substitutes empty lists in the three affected Meson files
+in the extracted tree. The archived source remains unchanged.
+
+Relinking with the same SDK staging directory as Pango reproduced the
+retained strings. After stripping rebuilt copies, all four matched the
+hash-checked runtime files except for GNU build IDs and the expected
+build RUNPATH tags. The verifier confirms the runtime has no active
+RPATH or RUNPATH and rejects a one-byte code change in each rebuild.
+This leaves 109 ELF paths under #79.
+
+From `release-review/dev68-gnome-libs/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 1168658e84f35ba010c40341725a4bf399c87fe41f7db70f13a8910af526d1d7 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
