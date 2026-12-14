@@ -1182,6 +1182,38 @@ printf '%s  %s\n' 471ddce857f87acf3cc09a5df49799d4a9993ebe665eae6877733ab5695dd8
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 ELF reconciliation through PR #469
+
+For #470, `through469.tsv` retains all 103 earlier matches from #453
+and adds 19 distinct matches from FriBidi through librest. Of the 184
+runtime paths, 122 matched under the comparison rules below. The
+[62 pending paths](dev68-pending-through469.txt) are a snapshot for
+#79. Each line is relative to the runtime root.
+
+| Comparison | Paths |
+| --- | ---: |
+| Identical bytes | 1 |
+| GNU build ID differs | 8 |
+| GNU build ID and build RUNPATH differ | 111 |
+| Same two differences after stripping debug information from reference copies | 2 |
+| Pending | 62 |
+
+From `release-review/dev68-ledger469/`, keep the earlier #453 replay
+inputs, dev68-ledger453 and the six newer companion directories listed
+in inputs.sha256. Replay checks 21 manifests and their files before and
+after running the base ledger and 20 comparison groups. It checks the
+prior matches, rejects duplicate and altered records, and compares the
+regenerated table and pending list with the retained files. These are
+binary comparisons only. Functional and release checks remain separate.
+
+```sh
+printf '%s  %s\n' ca66582528ad2a7315877289314b2cc26faecb555f203bdc23a558dfc9d701b8 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
