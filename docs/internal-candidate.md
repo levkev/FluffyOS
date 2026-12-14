@@ -1,5 +1,31 @@
 # FluffyOS internal review builds
 
+## Dev69 desktop package upgrade
+
+The nine internal `0.1.0~dev69` packages include the [card slider fix](https://github.com/levkev/FluffyOS/pull/529).
+Dev68 remains the installer image. The package build used commit
+`2fcedc00f609ff7bc37ec7ce44917353823f44d8` and passed all 21 tests.
+The package paths, permissions, owners and dependency expressions matched
+dev65 after updating the version references.
+
+On a fresh offline overlay of the plain dev68 installation, verify the nine
+archives with `sha256sum -c SHA256SUMS` from their directory. Use
+`sudo apt-get --no-remove install ./*.deb`. Adding `--no-download` caused
+APT to reject the local package path. With networking disabled, APT read
+the attached media and upgraded all nine packages. It reported that the
+`_apt` account could not read the user mount and used root for that local
+file operation. The version query showed dev69 throughout, `dpkg --audit`
+printed no findings and `apt-get check` completed.
+
+In German High Contrast with `QT_SCALE_FACTOR=1.25`, scrolling Personalise
+over the sliders reached KDE System Settings. Opacity stayed at 89%,
+radius at 8 px and Apply stayed disabled. The VM shut down normally.
+
+The internal `dev69-packages/handoff.sha256` has SHA-256
+`859ac1d599f9b3432aff98b06f88c22e7f016d3d4f00e50758f188c2c9ee962e`.
+Run `sha256sum -c handoff.sha256` in that directory to verify the 26
+files, including the source archive, build log, packages and captures.
+
 ## Dev68 image
 
 Use `FluffyOS-0.1.0-dev68-amd64.iso` for internal installer review. The image was built from `2580af1295ff2508f18e797f288a9f4ea61d60a9`. Its SHA-256 is `09e736884df0e94ff1e2258dfb90e17422ca8e88057a152f3412df850811350a`.
