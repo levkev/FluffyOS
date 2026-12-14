@@ -1240,6 +1240,36 @@ printf '%s  %s\n' 2d6940cd9dbc779aea08e7b14d20d000215ee6b18902f836db5ec4eabc73c0
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libsecret and secret-tool
+
+For #495, SDK 187 GCC rebuilt libsecret 0.21.7 and secret-tool from
+`0936f740c02b60f02657729cd99f581db4517a41`. Meson used optimization
+3, debug enabled and libgcrypt. This binary check omitted manual
+pages, API documentation, introspection and Vala binding generation.
+The build log retains an upstream warning about an unchecked write
+result in secret-tool.
+
+After linking with the SDK stage path and stripping copies, only
+GNU build IDs and build RUNPATH entries differed. Replay checks
+the source and runtime hashes, validates the paths and rejects
+a changed code byte in each file.
+
+With the session bus address set to a nonexistent guest socket,
+all 11 upstream value tests and 12 attribute tests passed. The CLI
+resolved the rebuilt library, printed usage and returned failure
+with no arguments. No real keyring or desktop service was exercised.
+
+From `release-review/dev68-libsecret/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 72bb4b30cb343f2c736e1cd1518eeabc741c188a7b2cd18446ac17821b7bef75 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 libdazzle
 
 For #474, SDK 187 GCC rebuilt libdazzle and dazzle-list-counters from
