@@ -361,6 +361,37 @@ printf '%s  %s\n' cad42356c02469125220b9beaafcba82ec74bc76cd994a55fe73d7f40497f8
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GJS and gettext rebuilds
+
+For #412, two scans of the four private GJS C and header files at
+`46a4ae6d484af6161bc05c05e179290f7a847951` produced identical GIR and typelib
+bytes. SDK 187 supplied the scanner, Python 3.12, GObject and Gio definitions,
+prebuilt libgjs and mozjs, and g-ir-compiler 1.84.0. The Kubuntu guest supplied
+GCC 15.2.0 and GIO 2.88.0. The verbose scan reported nine invalid closure
+annotations in gjs-util.c and gjs-util.h. The resulting GjsPrivate-1.0.typelib
+matches dev68 (`3e5f6b21660f336b0824d1b4770438c39806668b4d51e414992d41f4d0c16c55`).
+This resolves the missing typelib comparison. The libgjs binary still needs review.
+
+For #413, SDK GCC 13.3.0 compiled tools/bindtextdomain.c with the project flags
+and a relocated SDK sysroot. The guest supplied the missing libgcc_s.so.1
+(hash in bind.log). Only after SDK `strip --strip-unneeded` did the output match
+both the SDK and dev68 bindtextdomain.so
+(`2d36d885198c777885607c7d5d49be6c67135c97646793a807852d2ace4b3665`).
+That leaves 183 of the 184 ELF files in this group for review under #79.
+
+From `release-review/dev68-gjs/`, retain sibling dev67, dev68-elf and
+dev68-typelibs. Verify the seven internal files and compare the saved outputs
+against the source archives and runtime inventories offline. This checks
+recorded evidence without rerunning the guest or rebuilding the full SDK.
+
+```sh
+printf '%s  %s\n' 27bc83f65413131c31d28254f605c55a25627e20f92f76ec62b547f1f2a5421b review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
