@@ -452,6 +452,41 @@ printf '%s  %s\n' a9ec14f9244082155cd45a697998ebc0868eff22c32f0fc8301ec38f69a7d1
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GTK 3 input modules
+
+For #417, all 13 input modules under GTK 3.0/3.0.0/immodules match the
+retained runtime after two metadata adjustments in memory. The raw files
+differ. The verifier checks each runtime SHA-256 against the #406 inventory,
+then compares the entire file after these adjustments.
+
+- Ignore only the 20-byte GNU build ID payload in each file.
+- In the rebuild, remove the build-tree RUNPATH entry from the dynamic
+  table, preserving the unused string offset after the terminator. Require
+  the expected search string and reject any active runtime RPATH or RUNPATH.
+
+All other bytes, including machine code and read-only data, match. Flipping
+one code byte per module broke all 13 comparisons. Together with the seven GNOME helpers in #420, these
+13 normalized matches leave 163 ELF files awaiting comparison. Exact build
+IDs and the full SDK build remain unverified.
+
+The disposable Kubuntu guest compiled GTK 3.24.50 sources from
+`93f05958bd683cb573236bd2a4cede68160595ca` with SDK 187 GCC 13.3,
+SDK headers, libraries and Wayland scanner, plus guest libgcc_s.so.1.
+The standalone script reconstructs config.h and uses GTK's structured
+logging, source path spelling and aliasing flags. It suppresses deprecation
+warnings. The retained stripped outputs are internal evidence only.
+
+From `release-review/dev68-gtk-im/`, keep sibling dev67 and dev68-elf.
+Check the four files and repeat the offline comparison without a guest.
+
+```sh
+printf '%s  %s\n' 4416ebbfc9881d9c35f42066f48c9676ca3f3d7cd4c9f2e765d3c77b60ceeaec review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
