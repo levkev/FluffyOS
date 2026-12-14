@@ -1266,6 +1266,31 @@ printf '%s  %s\n' cb8d2d33b5f988fe8a6040eb2a1bc63d231ed75d192a53bcd0fb1ba23d14b6
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 geocode-glib
+
+For #476, SDK 187 GCC rebuilt geocode-glib with libsoup 3 from
+`210abe69d68e38947106f4680631c369b0c23189`. The stripped library
+matched after accounting for its GNU build ID and build RUNPATH.
+Replay checks the runtime hash, rejects a changed code byte and checks
+the recorded test results. This leaves 58 ELF paths under #79.
+
+The disposable guest supplied libkeyutils and libunistring for test
+linking. The first run stopped at a missing Czech locale. After generating
+Czech, Swedish, French and British English locales in the test directory,
+all 28 upstream cases passed across the Geo URI, mock backend and API
+suites. These fixture tests do not establish live provider availability.
+
+From `release-review/dev68-geocode/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 36f5c8dfc036b64ee7faa0f35c5c0fb5fee6d74293175ab597b589434f919e6a review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
