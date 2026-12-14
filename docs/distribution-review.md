@@ -794,6 +794,49 @@ printf '%s  %s\n' ae85d964c9a70bd3fd31f9692beb5d70c883abed26bcb74579143d73d41289
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 Cairo and Pixman
+
+For #441 and #442, SDK 187 GCC rebuilt Cairo
+`4541e0cd3a751b85e52e2a83d02ac6145a5efa85` and Pixman
+`9cc163c9da0fb4da430641715313d95a6ec466d9` in the disposable Kubuntu
+guest. Cairo's generated feature header matched the SDK copy. The build
+log retains compiler warnings including a repeated _FORTIFY_SOURCE
+definition and possible uninitialized values.
+
+Cairo, GObject, the script interpreter, FDR and trace used the same staging
+path as Pango. After stripping copies and accounting for the GNU build ID
+and expected build RUNPATH, all five matched the runtime. Pixman's first
+link resolved sqrtf against the guest's GLIBC_2.43. Linking directly with
+the SDK's libm.so.6 left only a GNU build ID difference. The checks verify
+the runtime hashes and reject a changed code byte in each of the six files.
+This leaves 94 ELF paths under #79.
+
+A guest program drew a green square on a transparent 4 by 4 ARGB32 surface.
+It checked four opaque green pixels and twelve transparent pixels with
+rebuilt Cairo, then again with both rebuilt libraries loaded. The offline
+checks inspect the recorded results. Neither upstream test suite ran.
+
+From `release-review/`, keep dev67 and dev68-elf alongside these two
+directories. Verify each five-file manifest and repeat both comparisons.
+
+```sh
+(
+  set -e
+  for pair in \
+    dev68-cairo:7c7a32004166d8ee1d61de68ff0d597222ca814b102b76b60df0ab256352294e \
+    dev68-pixman:baa241d09c7ce58b77f7ff3d8315669426209a3a3310f30dc4ca4ebf2f353cb0
+  do
+    (
+      cd "${pair%:*}"
+      printf '%s  review.sha256\n' "${pair#*:}" | sha256sum --strict -c -
+      sha256sum --strict --quiet -c review.sha256
+      python3 -B verify.py
+      sha256sum --strict --quiet -c review.sha256
+    )
+  done
+)
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
