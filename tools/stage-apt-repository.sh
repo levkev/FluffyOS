@@ -2,10 +2,14 @@
 set -euo pipefail
 export LC_ALL=C
 
-[[ $# == 3 ]] || { echo 'Usage: stage-fluffy-apt.sh PACKAGE_DIR OUTPUT_DIR SIGNER_FINGERPRINT' >&2; exit 1; }
+[[ $# == 3 || $# == 4 ]] || { echo 'Usage: stage-apt-repository.sh PACKAGE_DIR OUTPUT_DIR SIGNER_FINGERPRINT [PREVIOUS_REPOSITORY]' >&2; exit 1; }
 input=$(realpath -e -- "$1")
 output=$(realpath -m -- "$2")
 signer=$3
+previous=
+if [[ $# == 4 ]]; then
+    previous=$(realpath -e -- "$4/dists/resolute/main/binary-amd64/Packages")
+fi
 [[ -d $input && ! -e $output && ! -L $output && $signer =~ ^[[:xdigit:]]{40}$ ]] ||
     { echo 'Provide a package directory, a fresh output directory and a full signer fingerprint' >&2; exit 1; }
 umask 022
@@ -36,6 +40,50 @@ done
     cd -- "$stage"
     index=dists/resolute/main/binary-amd64/Packages
     apt-ftparchive packages pool > "$index"
+    if [[ -n $previous ]]; then
+        python3 - "$previous" "$index" <<'PY'
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def packages(path):
+    result = {}
+    versions = set()
+    for paragraph in Path(path).read_text(encoding="utf-8").strip().split("\n\n"):
+        fields = {}
+        for line in paragraph.splitlines():
+            if line.startswith((" ", "\t")):
+                continue
+            name, sep, value = line.partition(":")
+            if not sep or name in fields:
+                raise SystemExit(f"Malformed package index: {path}")
+            fields[name] = value.strip()
+        key = (fields.get("Package"), fields.get("Architecture"))
+        version = fields.get("Version", "")
+        digest = fields.get("SHA256", "")
+        if key in result or not version or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise SystemExit(f"Invalid or duplicate package entry in {path}: {key}")
+        versions.add(version)
+        result[key] = digest
+    if len(versions) != 1 or len(result) != 9:
+        raise SystemExit(f"Expected nine packages at one version in {path}")
+    return versions.pop(), result
+
+
+old, baseline = packages(sys.argv[1])
+new, candidate = packages(sys.argv[2])
+if baseline.keys() != candidate.keys():
+    raise SystemExit("Package names or architectures differ from the previous repository")
+if old == new:
+    for key, digest in candidate.items():
+        if digest != baseline[key]:
+            raise SystemExit(f"{key[0]} changed without a version bump: {new}")
+elif subprocess.run(["dpkg", "--compare-versions", new, "gt", old]).returncode != 0:
+    raise SystemExit(f"New package version {new} must be greater than {old}")
+PY
+    fi
     gzip -n -k "$index"
     apt-ftparchive \
         -o APT::FTPArchive::Release::Origin=FluffyOS \

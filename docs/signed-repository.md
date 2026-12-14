@@ -1,6 +1,6 @@
 # Stage a signed FluffyOS package repository
 
-Use a Kubuntu 26.04 build VM with `apt-utils` and `gnupg`. Build all nine FluffyOS Debian packages from the same checkout. Keep the package directory, signed staging directory and test key in the disposable VM for verification.
+Use a Kubuntu 26.04 build VM with `apt-utils`, `python3` and `gnupg`. Build all nine FluffyOS Debian packages from the same checkout. Keep the package directory, signed staging directory and test key in the disposable VM for verification.
 
 The signer must have the corresponding signing key in GnuPG. For the test, use a disposable signing key scoped to that VM. For release preparation, record the designated maintainer, fingerprint, expiry, and key rotation and revocation process. Export only the public key for APT. Keep the backup and revocation material under the maintainer's control.
 
@@ -11,6 +11,18 @@ gpgv --keyring "$PWD/fluffyos-archive.gpg" /path/to/new-repository/dists/resolut
 ```
 
 Use the full signing fingerprint in both commands. The helper builds amd64 indexes for Resolute, signs both release formats and expires the metadata after 14 days. For each update, stage and verify a new directory before making it available to clients. Retain old package files for clients whose metadata still references them.
+
+## Check an update before signing
+
+For the first stage, use the three arguments above. For updates, supply the previous verified staging directory as a fourth argument. Use its original nine-package index. Verify that index against the signed release metadata before using it as the baseline. The script trusts this local input and does not authenticate it.
+
+```sh
+bash tools/stage-apt-repository.sh /path/to/packages /path/to/new-repository SIGNER_FINGERPRINT /path/to/previous-repository
+```
+
+The check compares package names, architectures and SHA-256 hashes. A metadata refresh or key rollover can reuse identical packages at the same version. If any package changes, give all nine a higher Debian version. A lower version or an incomplete baseline stops staging before signing. Omitting the fourth argument skips the comparison.
+
+Run `bash tests/apt-version-test.sh` in the build VM to exercise these paths with temporary packages and a disposable signing key.
 
 ## Verify in a disposable installed VM
 
