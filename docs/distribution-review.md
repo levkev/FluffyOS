@@ -269,6 +269,25 @@ printf '%s  %s\n' b0458f04d41ee31a3f603d48c7e84507c4820b62a2a1dc97bab2b34f725329
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### GNOME templates and generated data
+
+[Issue #403](https://github.com/levkev/FluffyOS/issues/403) checked the 33 non-ELF files still open in the preceding table. Of these, 25 matched the runtime SHA-256 after reconstruction.
+
+- For 22 files, the comparison applied explicit version, path, interpreter and build settings to archived upstream inputs. HarfBuzz's own Meson initialization text reproduced its CMake configuration exactly. The generic CMake 4.2.3 helper produced extra comments and a trailing slash.
+- In disposable Kubuntu, the libwacom database generator, libgweather location generator and GLib enum generator reproduced the tablet database, weather locations and weather enum XML. The offline check compares 821 input hashes against the retained archives and the three saved results against the runtime inventory.
+
+Some settings were inferred from the installed files. The comparison does not establish historical build flags. The remaining 198 paths in this group comprise the 190 ELF binaries and eight rows marked `open` in `comparison.tsv`.
+
+From `release-review/dev68-templates/`, keep the sibling dev67 and dev68-residual directories in place. With Python 3.14, verify the nine evidence files and regenerate the table offline.
+
+```sh
+printf '%s  %s\n' 9935b5bc9a0f8d0a498c18a84624eeed962a5efff2e60b1874ae03a7d672861c review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
