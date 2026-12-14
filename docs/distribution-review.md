@@ -1156,6 +1156,36 @@ printf '%s  %s\n' 7bcd99310770ab81cced2a8d574ba1732c66d537a6de8afd1df0c5f9e88983
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 glibmm and giomm
+
+For #499, SDK 187 GCC rebuilt glibmm 2.84.0 from
+`2b3b3856564ea702cf244ed85fb06a654a95259c`. The disposable guest
+used the SDK mm-common templates, Autotools maintainer mode,
+C++17 and `-O0` with documentation disabled. The final giomm
+link omitted libtool's temporary glibmm directory from RUNPATH.
+
+Stripped copies of libglibmm, libgiomm and libglibmm_generate_extra_defs
+matched the runtime byte for byte, including GNU build IDs. Replay
+checks the retained archive and runtime hashes, requires exact equality
+and rejects a one-byte change to each executable code section.
+
+A C++ probe loaded the rebuilt glibmm and giomm libraries. It checked
+a six-character, seven-byte UTF-8 string, its uppercase conversion,
+a memory stream round trip, end of stream and close. The comparison
+covers the extra definitions library without exercising its generator.
+The full upstream test suite was not run.
+
+From `release-review/dev68-glibmm/`, keep sibling dev67 and dev68-elf.
+Verify the six companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 727c45448e03eb47b2e9b60b6f5ea8f259cd42bde8c493a1c0db1dea3bd94cde review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 librest
 
 For #468, SDK 187 GCC rebuilt librest and librest-extras from
