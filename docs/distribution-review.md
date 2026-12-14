@@ -1239,6 +1239,38 @@ printf '%s  %s\n' 90934ded3890206c420b868079965f9e81674f8f268cd06113ac6d8aaa6505
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libsoup
+
+For #517, SDK 187 GCC rebuilt libsoup 3.6.5 from
+`766e17528251c9b696a6076300ac61adc95536ac` with Meson at `-O3`.
+Linking the SDK system Sysprof archive first produced a smaller
+library. The retained binary contains paths into the bundled
+Sysprof subproject. The rebuild used the
+[Sysprof revision pinned by libsoup](https://gitlab.gnome.org/GNOME/sysprof/-/commit/8f8ce85327f1be9e099c569b2c9b94515f9518b7)
+and restored the SDK stage and MIT Kerberos build search paths.
+
+The stripped 735,792-byte library matches after normalizing the GNU
+build ID and checked build RUNPATH. The retained runtime has no
+active RPATH or RUNPATH. Replay checks the archive against the wrap
+revision and pinned digest and rejects a one-byte code mutation.
+
+In the disposable guest, a C probe loaded the SDK and rebuilt libraries
+separately. Both round-tripped UTF-8 form data, reserved characters
+and an empty value. A multipart round trip preserved the text, filename,
+media type and eight binary bytes including embedded zeros. These
+offline checks do not qualify network connections or TLS.
+
+From `release-review/dev68-libsoup/`, keep sibling dev67 and dev68-elf.
+Verify the eight companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' a22a22339fd2fdbef6468c792044171f73e83966c12e6e7ceaf784076735d32e review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GSound
 
 For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
