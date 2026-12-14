@@ -1331,6 +1331,29 @@ In the internal release-review/dev68-rsvg-elf directory, verify review.sha256
 then run sha256sum -c review.sha256 and python3 verify.py to recheck the
 archived image pairs, dimensions and rebuilt file hashes.
 
+#### Static archive follow-up for #523
+
+Upstream rsvg/meson.build links a Rust static archive into the shared
+library. Repeating that step manually with SDK GCC, GNU ld, the upstream
+export list, section garbage collection and symbolic function binding
+reduced the stripped size to 13,366,592 bytes. The link explicitly orders
+dependencies to match the reference. All 13 NEEDED entries and the names
+and nm symbol types of all 55 defined dynamic exports match. This does
+not establish ABI compatibility.
+
+A clean offline rebuild passed the vendor path mapping through a rustc
+wrapper instead of RUSTFLAGS. Both size differences persisted. The library
+code section starts at the reference offset 0x125070 but is 0x29f0 bytes
+longer. The converter still differs by 7,968 bytes. Both PNG comparisons
+passed again. Keep both ELF comparisons open.
+
+In the same internal directory check static.sha256 against
+e76310a563cc6067971b2c616f0e99c3cf882071f17c4669a4fc2ee03b864909
+and run sha256sum -c static.sha256. Extract static.tar.gz and alt.tar.gz
+separately because both contain p523/meson.so. Compare the latter
+archive's p523/meson.png and p523/alt.png with p523/ref-lib.png and
+p523/ref.png respectively in libs.tar.gz.
+
 ### Dev68 GJS console and library
 
 For #521, SDK 187 GCC rebuilt GJS 1.80.2 from
