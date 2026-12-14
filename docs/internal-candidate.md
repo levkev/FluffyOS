@@ -26,8 +26,30 @@ In the internal dev69 directory, check `handoff.sha256` against
 and run `sha256sum --strict -c handoff.sha256`. All 34 entries passed.
 Keep the sibling dev68 and dev69-packages directories for their handoff
 records. The archived `verification/inputs.tar` contains all 293 packages.
-Use dev68 for previously verified installer results until the dev69 boot,
-installation and recovery checks are complete.
+## Dev69 offline installation
+
+The ISO above booted in QEMU with virtual Secure Boot, no NIC and a
+blank 40 GiB virtio disk. The live session used a temporary serial console.
+Calamares completed the normal guided installation without encryption.
+Live shutdown reported a /cdrom unmount failure at the media removal
+prompt. Pressing Enter completed poweroff.
+
+With fresh firmware variables and no ISO, the installed disk reached the
+branded login screen. Signing in opened Welcome Center and Fluffy Neon
+in an active Plasma Wayland session. The guest reported Secure Boot
+enabled, integrity lockdown, only loopback, ext4 root on /dev/vda2 and
+a FAT EFI partition on /dev/vda1.
+
+All nine FluffyOS packages reported 0.1.0~dev69. Hub, its Flatpak helper,
+Bridge and six Hub icons matched the build hashes. The dpkg audit was
+empty and apt-get check passed. Calamares and the installer prompt were
+absent. System Flatpak had no remotes or installed refs.
+
+Run `sha256sum -c SHA256SUMS` in the sibling `dev69-plain` evidence
+directory to verify 19 files. The manifest SHA-256 is
+`0575ff20f8e6c1db9e5e8481c0c709b251f55aa8b11ba39643ec84ce105ff657`.
+Encrypted installation, recovery and physical firmware remain unverified
+for this image.
 
 ## Dev69 desktop package upgrade
 
