@@ -1,9 +1,38 @@
 # FluffyOS internal review builds
 
+## Dev69 image
+
+For [#532](https://github.com/levkev/FluffyOS/issues/532), the internal build produced
+`FluffyOS-0.1.0-dev69-amd64.iso` (5,611,520,000 bytes). The builder and the
+transferred copy agreed on SHA-256
+`54bffafa3927fac1206e367b4efa099bcab115647140a2c49b6174a35a080b1b`.
+
+The source revision was `2fcedc00f609ff7bc37ec7ce44917353823f44d8`.
+Of 293 package inputs, only the nine FluffyOS packages changed from dev68.
+The installed filesystem manifest changed by those nine versions, and the
+Snap inventory matched dev68. Package and licence inventories each matched
+all 2,459 manifest entries. The notice archive matched the 1,276 distinct
+copyright hashes. Distribution review remains open.
+
+The media checks covered the MD5 list, EFI loaders and kernel against the
+Kubuntu base, the packaged Hub and Bridge binaries and all twelve wallpapers.
+Calamares offers ext4 and optional LUKS2. During package setup cryptsetup
+could not resolve the builder's overlay device. The final initrd retained
+the 95,100,336-byte base and added a 359,424-byte Plymouth archive. The
+checker rejected a modified base, truncation and a changed watermark.
+
+In the internal dev69 directory, check `handoff.sha256` against
+`ab520d073cb37827e73d15e7dc461ce7bdf20df21cef08b8b1e10c55d12a6b22`
+and run `sha256sum --strict -c handoff.sha256`. All 34 entries passed.
+Keep the sibling dev68 and dev69-packages directories for their handoff
+records. The archived `verification/inputs.tar` contains all 293 packages.
+Use dev68 for previously verified installer results until the dev69 boot,
+installation and recovery checks are complete.
+
 ## Dev69 desktop package upgrade
 
 The nine internal `0.1.0~dev69` packages include the [card slider fix](https://github.com/levkev/FluffyOS/pull/529).
-Dev68 remains the installer image. The package build used commit
+The package build used commit
 `2fcedc00f609ff7bc37ec7ce44917353823f44d8` and passed all 21 tests.
 The package paths, permissions, owners and dependency expressions matched
 dev65 after updating the version references.
