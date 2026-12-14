@@ -27,6 +27,21 @@ Use the internal candidate bundle's `licenses.tsv` to locate the full notice in 
 
 For Snaps, `snap-licenses.tsv` ties each embedded declaration to an exact payload hash and revision. A blank declaration needs manual review. Review staged components and their sources before approving redistribution. [Dev67 Snap evidence](dev67-snap-review.md)
 
+## Dev69 Snap seed
+
+For [#540](https://github.com/levkev/FluffyOS/issues/540), a Kubuntu VM mounted the [dev69 ISO](internal-candidate.md#dev69-image) and its SquashFS root read-only. Snapd accepted the seed with `snap debug validate-seed`. Each of the ten installed Snap files matched its seed copy byte for byte. The collector checked the payload hashes against `snap-licenses.tsv`, verified the Snap IDs, names, revisions, sizes and SHA3-384 digests against the assertions, and compared the embedded metadata with the inventory.
+
+All 288 files in the new evidence archive matched the dev68 collection by path and SHA-256, including the 13 seed assertion files. Eight top-level licence declarations are still blank. The [component notice and source review](https://github.com/levkev/FluffyOS/issues/293) remains open. The image stays internal.
+
+From `release-review/dev69-snap-review/`, verify the seven companion files and repeat the comparison. Keep `../dev68-snap-review/evidence.tar.gz` and `../dev69/snap-licenses.tsv` alongside the review. This checks the retained results without mounting the ISO or rerunning Snapd.
+
+```sh
+printf '%s  %s\n' ecdff3f9cd5cb3c30087e929e374b85b0b7a7bd875892ae212c2bb58a758949d review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict -c review.sha256 &&
+  python3 compare.py
+```
+
 ## Dev68 Snap seed
 
 For [#380](https://github.com/levkev/FluffyOS/issues/380), a disposable Kubuntu guest mounted the [dev68 ISO](internal-candidate.md#dev68-image) and its SquashFS root read-only. Snapd accepted the seed with `snap debug validate-seed`. Each of the ten files under `/var/lib/snapd/snaps/` matched its counterpart under `/var/lib/snapd/seed/snaps/` byte for byte.
