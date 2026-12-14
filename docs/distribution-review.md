@@ -1103,6 +1103,33 @@ printf '%s  %s\n' 217348319fa08a919a1325fcf430d91240a32a49b4b47eed0ef0626d4c5080
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libwacom
+
+For #464, SDK 187 GCC rebuilt libwacom and both installed listing tools
+from `0750361c048f423faa9651bdaf1b742118db4099`. All three stripped
+copies matched after accounting for GNU build IDs and build RUNPATH
+entries. Replay checks runtime hashes, rejects a changed code byte in
+each copy and checks the recorded database output. This leaves 65 ELF
+paths under #79.
+
+The installed tool listed 1,204 device matches from the disposable
+guest database. The source-tree tool listed 1,191 from the retained
+source database. Both used the rebuilt library. Both YAML lists parsed
+with nonempty names and included Wacom vendor 0x056a. These counts
+describe separate database versions. Local enumeration found no known
+device, so physical tablet input remains untested.
+
+From `release-review/dev68-wacom/`, keep sibling dev67 and dev68-elf.
+Verify the four companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 0b3903d57a2bfe602bb8b8a6508154aeaf60aa050a5eff94f5f78a9e28f9089d review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
