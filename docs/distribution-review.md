@@ -246,6 +246,29 @@ printf '%s  %s\n' 8e356dbf89d54b6e9b55a9a68f3e50a9969e9d3f93259f17a70a4583ca4747
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Remaining GNOME paths on dev68
+
+[Issue #401](https://github.com/levkev/FluffyOS/issues/401) rechecked the remaining 240 paths on the read-only ISO against their saved hashes. Of these, 229 matched SDK 187 at the same path, including all 190 ELF files. Those binary matches alone leave the corresponding source question open.
+
+The following checks account for 17 files, including nine of the eleven paths absent from or different in the SDK. The two exceptions are `meta/snap.yaml` and `snap/manifest.yaml`.
+
+| Files | Evidence |
+| ---: | --- |
+| 5 | Kubuntu regenerated the GLib schema cache and the Adwaita, hicolor and LoginIcons caches from runtime data. The SDK GdkPixbuf loader query reproduced the fifth cache after removing the mount prefix. |
+| 9 | Replacing interpreter lines, wrappers or installation prefixes in Ubuntu packages reproduced seven scripts and two pkg-config files. See `packages.py` for each substitution. |
+| 2 | The icon and Snap recipe matched runtime source archive `b31ceab2`. |
+| 1 | Combining four desktop integration fragments at `aa504fd5` with the recipe parameters reproduced the launcher. The recipe does not pin that revision. |
+
+In `review.tsv`, 223 rows remain open, including the 190 ELF files. Earlier digest-only leads still require provenance review. From `release-review/dev68-residual/`, keep the sibling dev67, dev68-sdk-notices, dev68-source-scan, dev68-gtk-packs, dev68-gtk-python and dev68-typelibs directories. With Python 3.14 and Zstandard support, verify the 28 evidence files and regenerate the table from saved results offline.
+
+```sh
+printf '%s  %s\n' b0458f04d41ee31a3f603d48c7e84507c4820b62a2a1dc97bab2b34f725329d5 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B check.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
