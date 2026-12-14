@@ -1271,6 +1271,39 @@ printf '%s  %s\n' a22a22339fd2fdbef6468c792044171f73e83966c12e6e7ceaf784076735d3
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libadwaita
+
+For #519, SDK 187 GCC rebuilt libadwaita 1.7.7 from
+`a1d61c37edee830ddc88b5011e35bf6230f2d454` at `-O3`.
+All six stylesheet and accent patches came from the archived SDK
+recipe in its listed order. Two hunks rejected with zero fuzz and
+applied with fuzz 1 on fresh source using the recipe's patch defaults.
+
+Relinking the objects with direct SDK dependencies including libm.so.6
+and libc.so.6 restored the symbol order. The 2,755,872-byte stripped
+library matches after normalizing the GNU build ID and checked stage
+RUNPATH. The retained library has no active RPATH or RUNPATH.
+Replay checks source and patch hashes and rejects a one-byte code change.
+
+In the disposable Wayland guest, 62 upstream programs linked the static
+internal library. All 379 cases passed without skips. Replay checks each
+program's numbered results against its test plan. A separate probe loaded
+the SDK and rebuilt shared libraries in turn with rebuilt GTK 4. Both
+resolved the patched brown accent to `#b39169`, mapped a switch row in
+a list box and emitted two state notifications when toggled on and off.
+This checks the bundled library without changing FluffyOS palettes.
+
+From `release-review/dev68-libadwaita/`, keep sibling dev67 and dev68-elf.
+Verify the seven companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' 295986729c315c4087b2a26162dfb443f46c546b4442b35c1432181b9349206c review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GSound
 
 For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
