@@ -1156,6 +1156,32 @@ printf '%s  %s\n' 7bcd99310770ab81cced2a8d574ba1732c66d537a6de8afd1df0c5f9e88983
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 librest
+
+For #468, SDK 187 GCC rebuilt librest and librest-extras from
+`f07d28f4bd7999c9d0c2bac60e7130a136f07b74`. Both stripped libraries
+matched after accounting for GNU build IDs and build RUNPATH entries.
+Offline replay verifies runtime hashes, rejects a changed code byte in
+each library and checks the recorded results. This leaves 62 ELF paths
+under #79.
+
+The disposable guest supplied libkeyutils and libunistring for linking
+the test executables only. The build log records their hashes. The XML
+program and 13 TAP cases passed, covering parameters, serialization,
+loopback requests, continuous and threaded responses, and Flickr URL
+construction with fixture values. External services were not tested.
+
+From `release-review/dev68-rest/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 471ddce857f87acf3cc09a5df49799d4a9993ebe665eae6877733ab5695dd80d review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
