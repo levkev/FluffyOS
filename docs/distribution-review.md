@@ -866,6 +866,37 @@ printf '%s  %s\n' cee2953309c987fb87f36762d7b57016062aac0866f3f4ea29c305934055ff
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 PyGObject
+
+For #446, SDK 187 GCC rebuilt the Python 3.12 extensions `_gi` and
+`_gi_cairo` from PyGObject commit `a6422092fba7e48639f84491b9e718abdf8f57ba`.
+The companion includes the [pythoncapi-compat revision](https://github.com/python/pythoncapi-compat/commit/632d1aa0c4be6c67498d6b97630ddd7d7eb0f90a)
+pinned in the upstream wrap file. The build applied PyGObject's Meson
+patch to the extracted dependency and used the Python header path mapping
+described above. Relinking omitted the temporary libffi search path and
+retained the expected SDK staging path.
+
+Both stripped copies matched the hash-checked runtime files after accounting
+for the GNU build IDs and build RUNPATH tags. The verifier rejected a changed
+code byte in each copy. This leaves 91 ELF paths under #79.
+
+The disposable VM imported both rebuilt extensions and the Pycairo rebuild.
+Python round-tripped a GLib string variant, stored a Cairo context in a
+GObject value and retrieved it to draw the square. All 16 pixels matched
+with the rebuilt Cairo and Pixman libraries loaded. The offline command
+checks the recorded test result and repeats the file comparisons.
+
+From `release-review/dev68-pygobject/`, keep sibling dev67 and dev68-elf.
+Verify the six companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 4d89424fd09b28066031a51e6b97d62fc432e2423a2d046d76c3d2178401b76f review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
