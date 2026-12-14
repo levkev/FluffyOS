@@ -1343,6 +1343,36 @@ printf '%s  %s\n' 69c34fe27d4ba5318e0c6effcd0948c5af20bf075efda2bfaaa76b3a54c3fb
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libpsl
+
+For #482, SDK 187 GCC rebuilt libpsl and psl from
+`ba4c49a205408845834b1648ad23c15ee09f722b` with list revision
+`5db9b65997e3c9230ac4353b01994c2ae9667cb9`. The guest supplied
+libunistring 1.3-2build1 and matching archive-verified headers. The
+generator used the SDK library's recorded list timestamp (1781291672)
+and source path in an isolated mount. The SDK library hash matched the
+runtime. This reconstruction depends on those metadata inputs.
+
+After stripping, only the GNU build ID differed for the library.
+The tool also differed in build RUNPATH. Replay checks both source
+archives, runtime hashes and recorded results, and rejects a changed
+code byte in each file. This leaves 54 ELF paths under #79.
+
+All 78 active list fixtures passed with lowercase domain inputs.
+The rebuilt CLI handled ordinary, exception and wildcard rules with
+both built-in and file-loaded data. This tests the retained list only.
+
+From `release-review/dev68-psl/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' c7f22e3190fa6efec33af026bffe2f071659575c66d067ab2d7305163fb7515f review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
