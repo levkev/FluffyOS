@@ -392,6 +392,37 @@ printf '%s  %s\n' 27bc83f65413131c31d28254f605c55a25627e20f92f76ec62b547f1f2a542
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 ELF source strings
+
+For #415, compare the 183 remaining ELF files with the 63 SDK archives from
+#406. The scan finds distinct NUL-delimited printable ASCII strings of 10–240
+bytes in `.rodata` and searches for exact double-quoted matches in C, C++,
+header and Rust files. Only strings found in one archive count. The 23,307
+file/string pairs in `matches.tsv` include a sample source path for each match.
+
+| Earlier source path evidence | One archive, at least two strings | One archive, one string | Multiple archives | No match |
+| --- | ---: | ---: | ---: | ---: |
+| Candidate present | 52 | 4 | 53 | 2 |
+| No candidate | 36 | 9 | 20 | 7 |
+
+All 56 single-archive results with earlier candidates agree with the path
+scan. Start rebuild planning with the 36 new multi-string results. Treat
+single strings with caution. For example, both gtk-launch executables matched
+only `/usr/share/locale` in a Meson test. Even multiple strings can come from
+dependencies or examples. The scan does not parse source syntax or expand
+macros. All 183 binaries still need review under #79.
+
+From `release-review/dev68-literals/`, keep sibling dev67 and dev68-elf.
+Verify the script and both tables, regenerate them offline and check again.
+
+```sh
+printf '%s  %s\n' a9ec14f9244082155cd45a697998ebc0868eff22c32f0fc8301ec38f69a7d1f1 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
