@@ -1214,6 +1214,35 @@ printf '%s  %s\n' ca66582528ad2a7315877289314b2cc26faecb555f203bdc23a558dfc9d701
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 Ayatana libraries
+
+For #497, SDK 187 GCC rebuilt Ayatana IDO 0.10.4 from
+`f968079b09e2310fefc3fc307359025f1c74b3eb` and AppIndicator 0.5.94
+from `31e8bb083b307e1cc96af4874a94707727bd1e79`. CMake selected
+Release and ignored the recipe's debug and optimization variables.
+The build mapped source paths to the SDK parts directories, omitted
+build RPATH and placed GdkPixbuf after Cairo in the IDO link command.
+Both stripped copies matched byte for byte including build IDs.
+Replay verifies source and runtime hashes, compares every byte and
+rejects a one-byte code mutation in each library.
+
+With GTK on Wayland and an isolated session bus, the guest toggled
+an IDO menu switch on and off and checked a new indicator's ID and
+passive status. AppIndicator logged a deprecation warning. The
+probe did not verify tray presentation or interaction. Upstream
+tests and AppIndicator Vala and Mono bindings were disabled.
+
+From `release-review/dev68-ayatana/`, keep sibling dev67 and dev68-elf.
+Verify the six companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 1d017f5ab300e921a13d030b4993fb1879d7c572be27a0722048a8ef29761cd1 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 libnotify
 
 For #472, SDK 187 GCC rebuilt libnotify from
