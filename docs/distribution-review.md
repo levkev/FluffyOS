@@ -1077,6 +1077,32 @@ printf '%s  %s\n' 1a9081b499940438963d15d2fcf120d3c83a412e27ef10c72a0fc0b2fa4afa
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GSound
+
+For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
+`95d36d60cf53e0e7c5d5325e0f1f4fc765a611ae`. The CLI used the SDK
+GSound VAPI and Vala source locations. Both stripped copies matched
+after accounting for GNU build IDs and build RUNPATH entries. Replay
+checks the runtime hashes, rejects a changed code byte in each copy and
+checks the recorded CLI results. This leaves 68 ELF paths under #79.
+
+In the disposable guest, gsound-play resolved the rebuilt library,
+printed help and rejected an unknown option. A two-loop WAV request
+through ALSA's null device completed without diagnostics. An invalid
+backend printed `Error: No such driver` but returned zero. Check the
+output as well as the exit status. Audible playback remains open in #107.
+
+From `release-review/dev68-gsound/`, keep sibling dev67 and dev68-elf.
+Verify the four companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 217348319fa08a919a1325fcf430d91240a32a49b4b47eed0ef0626d4c508054 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
