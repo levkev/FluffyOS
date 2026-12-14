@@ -343,6 +343,24 @@ printf '%s  %s\n' 34b37d2b034cd84dc5df9363c7e155829d7ddabb427d805a8c0b53ac5282cb
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### GNOME Snap metadata
+
+[Issue #410](https://github.com/levkev/FluffyOS/issues/410) compared `meta/snap.yaml`, `snap/manifest.yaml` and the embedded recipe from dev68 with the archived revision 164 copies. All three hashes matched. The recipe also matched the retained runtime source archive. The version string `0+git.b31ceab-sdk0+git.f0723a0` agrees with both source commit prefixes and the SDK 187 version string. The recipe names the SDK candidate channel, so this does not establish the exact SDK revision used by [build 3181790](https://launchpad.net/~desktop-snappers/+snap/gnome-46-2404/+build/3181790).
+
+All six parts agreed after expanding build variables, checking empty defaults and comparing requested package names against the resolved lists. The manifest lists 354 distinct package and version pairs across the parts. Its 335 primed pairs matched the source index and notice inventory, including the binary and source descriptor hashes. The other 19 are marked `False` in `staging.tsv`. This flag describes manifest membership only.
+
+This consistency check does not regenerate Snapcraft output. The two metadata files are tracked separately from the remaining 184 ELF files and `GjsPrivate-1.0.typelib`. Distribution review remains open.
+
+From `release-review/dev68-snap-metadata/`, keep the sibling dev67, dev68-sdk-notices, dev68-gnome-notices and dev68-residual directories. Python 3.14 with Zstandard support checks the retained Ubuntu YAML parser package. Verify the 23 files and regenerate the package table offline.
+
+```sh
+printf '%s  %s\n' cad42356c02469125220b9beaafcba82ec74bc76cd994a55fe73d7f40497f8b5 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
