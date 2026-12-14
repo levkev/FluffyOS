@@ -1,3 +1,9 @@
+fluffyos (0.1.0~dev70) unstable; urgency=medium
+
+  * Keep valid System card readings visible while renewing their expiry timer.
+
+ -- FluffyOS project <packaging@fluffyos.invalid>  Mon, 14 Dec 2026 13:29:53 +0000
+
 fluffyos (0.1.0~dev69) unstable; urgency=medium
 
   * Scroll Personalise over the card sliders without changing opacity or radius.
