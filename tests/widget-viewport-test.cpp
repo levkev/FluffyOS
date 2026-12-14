@@ -1,4 +1,5 @@
 #include <QColor>
+#include <QFile>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
@@ -7,14 +8,84 @@
 #include <QTranslator>
 #include <QWheelEvent>
 #include <QtTest>
+#include <QtQml/qqml.h>
 #include <functional>
 #include <memory>
+
+class TestSensor : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool enabled MEMBER m_enabled NOTIFY enabledChanged)
+    Q_PROPERTY(QVariant value MEMBER m_value NOTIFY valueChanged)
+    Q_PROPERTY(Status status MEMBER m_status)
+    Q_PROPERTY(int updateRateLimit MEMBER m_updateRateLimit)
+
+public:
+    enum Status { Ready };
+    Q_ENUM(Status)
+
+signals:
+    void enabledChanged();
+    void valueChanged();
+
+private:
+    bool m_enabled = true;
+    QVariant m_value;
+    Status m_status = Ready;
+    int m_updateRateLimit = 0;
+};
 
 class WidgetViewportTest : public QObject
 {
     Q_OBJECT
 
 private slots:
+    void sensorRefreshKeepsReadingUntilExpiry()
+    {
+        qmlRegisterType<TestSensor>("FluffyOSTest.Sensors", 1, 0, "Sensor");
+        QQmlEngine engine;
+        const auto resource = QStringLiteral(
+            ":/desktop/widgets/org.fluffyos.desktopcards/contents/ui/PercentSensor.qml");
+        QFile qml(resource);
+        QVERIFY(qml.open(QIODevice::ReadOnly));
+        QByteArray source = qml.readAll();
+        QVERIFY(source.contains("import org.kde.ksysguard.sensors as Sensors"));
+        source.replace("import org.kde.ksysguard.sensors as Sensors", "import FluffyOSTest.Sensors as Sensors");
+        QQmlComponent component(&engine);
+        component.setData(source, QUrl(QStringLiteral("qrc") + resource));
+        std::unique_ptr<QObject> sensor(component.create());
+        QVERIFY2(sensor, qPrintable(component.errorString()));
+
+        QObject *expiry = sensor->property("expiry").value<QObject *>();
+        QVERIFY(expiry);
+        QCOMPARE(expiry->property("interval").toInt(), 7000);
+        QCOMPARE(sensor->property("updateRateLimit").toInt(), 2000);
+        QVERIFY(expiry->setProperty("interval", 100));
+        const auto reading = [&] { return sensor->property("reading"); };
+        QSignalSpy readingChanged(sensor.get(), SIGNAL(readingChanged()));
+        QVERIFY(readingChanged.isValid());
+        QVERIFY(!reading().isValid());
+
+        QVERIFY(sensor->setProperty("value", 14.2));
+        QCOMPARE(reading().toDouble(), 14.2);
+        readingChanged.clear();
+        QVERIFY(sensor->setProperty("value", 15.1));
+        QCOMPARE(reading().toDouble(), 15.1);
+        QCOMPARE(readingChanged.count(), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(!reading().isValid(), 1000);
+
+        QVERIFY(sensor->setProperty("value", 17.0));
+        QCOMPARE(reading().toDouble(), 17.0);
+        QVERIFY(sensor->setProperty("enabled", false));
+        QVERIFY(!reading().isValid());
+        QVERIFY(sensor->setProperty("enabled", true));
+        QVERIFY(!reading().isValid());
+        QVERIFY(sensor->setProperty("value", 101.0));
+        QVERIFY(!reading().isValid());
+        QVERIFY(sensor->setProperty("value", 18.0));
+        QCOMPARE(reading().toDouble(), 18.0);
+    }
+
     void wheelOverCardSliderScrollsViewport()
     {
         QQmlEngine engine;
