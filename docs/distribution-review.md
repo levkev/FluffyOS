@@ -1077,6 +1077,38 @@ printf '%s  %s\n' 1a9081b499940438963d15d2fcf120d3c83a412e27ef10c72a0fc0b2fa4afa
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 gtkmm
+
+For #505, SDK 187 GCC rebuilt gtkmm 4.18.0 from
+`d4ab096c8990ab3fa9673a62233fa85ae96b3a58` with Meson maintainer
+mode, C++17 and `-O3`. Six objects initially embedded the SDK staging
+prefix in C++ assertion paths. Recompiling them with the more specific
+header mapping last restored the original `/usr/include/c++` paths.
+
+After linking with both SDK stage library directories and stripping,
+the 6,506,080-byte library matched the retained file except for the
+GNU build ID and the build RUNPATH entry. The retained file has no
+active RPATH or RUNPATH. Replay checks the source archive, compares
+all bytes after normalizing those two differences and rejects a
+one-byte change in executable code.
+
+In a disposable Kubuntu Wayland session, the same C++ probe ran
+against the SDK binding and the rebuild with GTK criticals fatal.
+Both mapped a checkbox and emitted exactly one signal per toggle
+on and off. The probe cleared focus before detaching the child.
+This checks widget behavior only, without qualifying an entire snap.
+
+From `release-review/dev68-gtkmm/`, keep sibling dev67 and dev68-elf.
+Verify the nine companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' 5c3af268b6016f8da622c8ba19b9ec5849787d27ede2d7261eed418f05e3050e review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GSound
 
 For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
