@@ -1130,6 +1130,32 @@ printf '%s  %s\n' 0b3903d57a2bfe602bb8b8a6508154aeaf60aa050a5eff94f5f78a9e28f908
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libepoxy
+
+For #466, SDK 187 GCC rebuilt libepoxy with EGL and GLX enabled from
+`c84bc9459357a40e46e2fec0408d04fbdde2c973`. The stripped library
+differed only in its GNU build ID. Offline replay verifies the runtime
+hash, rejects a changed code byte and checks the recorded test results.
+This leaves 64 ELF paths under #79.
+
+On the disposable guest's XWayland display, Mesa llvmpipe provided
+software rendering. Sixteen upstream tests passed, including GLES2
+without GLX. The remaining test, `egl_gles1_without_glx`, skipped with
+exit 77 because EGL could not create a GLES1 context even with the SDK
+GLES1 library on the search path. Hardware acceleration and GLES1
+remain unverified.
+
+From `release-review/dev68-epoxy/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 7bcd99310770ab81cced2a8d574ba1732c66d537a6de8afd1df0c5f9e889834f review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
