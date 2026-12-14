@@ -204,17 +204,11 @@ void DesktopServices::runInstallStep(InstallStep step)
     auto *process = new QProcess(this);
     m_installProcess = process;
     connect(process, &QProcess::finished, this, [this, step](int code, QProcess::ExitStatus status) {
-        if (step == InstallStep::Install && status == QProcess::NormalExit && code == 3) {
-            m_cancelInstall = true;
-        }
-        if (step == InstallStep::Install && status == QProcess::NormalExit && code == 2) {
-            m_installDetails = tr("An administrator must approve this system installation.");
-        }
-        completeInstallStep(step, code == 0 && status == QProcess::NormalExit);
+        completeInstallStep(step, status == QProcess::NormalExit ? code : -1);
     });
     connect(process, &QProcess::errorOccurred, this, [this, step](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
-            completeInstallStep(step, false);
+            completeInstallStep(step, -1);
         }
     });
     if (step == InstallStep::Install) {
@@ -232,7 +226,7 @@ void DesktopServices::runInstallStep(InstallStep step)
     emit launcherInstallChanged();
 }
 
-void DesktopServices::completeInstallStep(InstallStep step, bool success)
+void DesktopServices::completeInstallStep(InstallStep step, int exitCode)
 {
     auto *process = m_installProcess;
     const QString output = QString::fromUtf8(process->readAllStandardOutput());
@@ -240,14 +234,17 @@ void DesktopServices::completeInstallStep(InstallStep step, bool success)
     process->deleteLater();
     m_installProcess = nullptr;
 
-    if (m_cancelInstall) {
+    if (m_cancelInstall || (step == InstallStep::Install && exitCode == 3)) {
         finishLauncherInstall(tr("Installation canceled. You can retry from Games."));
         return;
     }
-    if (!success) {
-        if (m_installDetails.isEmpty()) {
-            m_installDetails = diagnostics.isEmpty() ? process->errorString() : diagnostics;
-        }
+    // KDE can report missing approval even when the user dismissed the prompt.
+    if (step == InstallStep::Install && exitCode == 2) {
+        finishLauncherInstall(tr("Installation stopped without administrator approval. You can retry from Games."));
+        return;
+    }
+    if (exitCode != 0) {
+        m_installDetails = diagnostics.isEmpty() ? process->errorString() : diagnostics;
         finishLauncherInstall(tr("Setup did not finish. Review the details and try again."));
         return;
     }

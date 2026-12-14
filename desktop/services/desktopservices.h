@@ -52,7 +52,7 @@ private:
 
     enum class InstallStep { CheckInstalled, AddRemote, CheckRemote, Install };
     void runInstallStep(InstallStep step);
-    void completeInstallStep(InstallStep step, bool success);
+    void completeInstallStep(InstallStep step, int exitCode);
     void finishLauncherInstall(const QString &status);
 
     QProcess *m_installProcess = nullptr;

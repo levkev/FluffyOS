@@ -64,6 +64,10 @@ list)
     [ ! -f "$FLUFFY_TEST_APPS" ] || /bin/cat "$FLUFFY_TEST_APPS"
     ;;
 remote-add)
+    if [ "$FLUFFY_TEST_MODE" = remote-error ]; then
+        echo 'Invalid remote arguments' >&2
+        exit 2
+    fi
     if [ "$FLUFFY_TEST_MODE" = offline ]; then
         printf '%s\n' 'Connection unavailable' >&2
         exit 1
@@ -120,6 +124,12 @@ printf '%s\n' "$2" >> "$FLUFFY_TEST_APPS"
                  QStringLiteral("Flatpak system operation ConfigureRemote not allowed for user"));
         QVERIFY(!services.flatpakLauncherInstalled("heroic"));
 
+        qputenv("FLUFFY_TEST_MODE", "remote-error");
+        services.installLauncher("heroic");
+        QTRY_VERIFY(!services.installingLauncher());
+        QCOMPARE(services.launcherInstallStatus(), failedStatus);
+        QCOMPARE(services.launcherInstallDetails(), QStringLiteral("Invalid remote arguments"));
+
         qputenv("FLUFFY_TEST_MODE", "other-remote");
         services.installLauncher("heroic");
         QTRY_VERIFY(!services.installingLauncher());
@@ -129,14 +139,16 @@ printf '%s\n' "$2" >> "$FLUFFY_TEST_APPS"
         qputenv("FLUFFY_TEST_MODE", "denied");
         services.installLauncher("bottles");
         QTRY_VERIFY(!services.installingLauncher());
-        QCOMPARE(services.launcherInstallDetails(),
-                 QStringLiteral("An administrator must approve this system installation."));
+        QCOMPARE(services.launcherInstallStatus(),
+                 QStringLiteral("Installation stopped without administrator approval. You can retry from Games."));
+        QVERIFY(services.launcherInstallDetails().isEmpty());
         QVERIFY(!services.flatpakLauncherInstalled("bottles"));
 
         qputenv("FLUFFY_TEST_MODE", "dismissed");
         services.installLauncher("bottles");
         QTRY_VERIFY(!services.installingLauncher());
         QVERIFY(services.launcherInstallStatus().contains("canceled"));
+        QVERIFY(services.launcherInstallDetails().isEmpty());
         QVERIFY(!services.flatpakLauncherInstalled("bottles"));
 
         qputenv("FLUFFY_TEST_MODE", "wait");

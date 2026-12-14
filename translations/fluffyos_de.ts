@@ -655,8 +655,8 @@ Bottles muss möglicherweise eine Laufzeitumgebung und weitere Komponenten herun
             <translation>Systemweite Installation wird autorisiert …</translation>
         </message>
         <message>
-            <source>An administrator must approve this system installation.</source>
-            <translation>Die systemweite Installation muss durch ein Administratorkonto bestätigt werden.</translation>
+            <source>Installation stopped without administrator approval. You can retry from Games.</source>
+            <translation>Die Installation wurde ohne Administratorfreigabe gestoppt. Unter «Spiele» kannst du es erneut versuchen.</translation>
         </message>
         <message>
             <source>Flathub setup is unavailable.</source>
