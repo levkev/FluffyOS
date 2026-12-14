@@ -837,6 +837,35 @@ directories. Verify each five-file manifest and repeat both comparisons.
 )
 ```
 
+### Dev68 Pycairo
+
+For #444, SDK 187 GCC rebuilt the Python 3.12 extension from Pycairo
+commit `17799d42b73923bfa94f1492bc191f761ec8fbb7`. The first build
+embedded guest SDK paths in Python header assertions. Using GCC's
+`-fmacro-prefix-map` restored the original /usr/include/python3.12 paths.
+The final link reproduced the SDK staging path described for Pango.
+
+After stripping the rebuilt copy, only the GNU build ID and expected
+build RUNPATH differed from the hash-checked runtime extension. The
+verifier rejected a changed code byte. This leaves 93 ELF paths under #79.
+
+In the disposable guest, Python 3.12 checked the imported extension path
+and confirmed that the process loaded both rebuilt libraries from #443.
+The Python drawing test verified the same 16 pixels as the C test.
+The offline command checks the recorded result without running Python
+3.12 or loading the guest extension.
+
+From `release-review/dev68-pycairo/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' cee2953309c987fb87f36762d7b57016062aac0866f3f4ea29c305934055ff89 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
