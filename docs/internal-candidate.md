@@ -48,8 +48,28 @@ absent. System Flatpak had no remotes or installed refs.
 Run `sha256sum -c SHA256SUMS` in the sibling `dev69-plain` evidence
 directory to verify 19 files. The manifest SHA-256 is
 `0575ff20f8e6c1db9e5e8481c0c709b251f55aa8b11ba39643ec84ce105ff657`.
-Encrypted installation, recovery and physical firmware remain unverified
-for this image.
+
+## Dev69 encrypted installation
+
+Using the same ISO in a separate offline QEMU guest, choose Install
+FluffyOS, Normal Installation, Erase disk and Encrypt system on a blank
+40 GiB virtual disk. Calamares completed the installation. With the ISO
+detached and fresh firmware variables, the branded unlock prompt rejected
+one incorrect passphrase. The correct passphrase unlocked the disk on
+the same boot. Signing in opened Welcome Center on the Fluffy Neon desktop.
+
+The active Wayland session reported virtual Secure Boot and integrity
+lockdown. Root was ext4 on an active LUKS2 mapping backed by /dev/vda3.
+The EFI partition (/dev/vda1) and separate ext4 boot partition (/dev/vda2)
+were outside that mapping. Only loopback was present. All nine dev69
+packages, the nine file hashes and the package and Flatpak checks above
+passed again.
+
+The sibling `dev69-encrypted` directory contains 18 files verified with
+`sha256sum -c SHA256SUMS`. The manifest SHA-256 is
+`115e5cdd02679626c469b18ae25940d54a83c624a2f6c33f14ba02090262baf6`.
+The two hashes in `recovery-hashes.txt` describe the original test files
+before shutdown. Recovery and physical firmware testing remain open for dev69.
 
 ## Dev69 desktop package upgrade
 
