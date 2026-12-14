@@ -612,6 +612,39 @@ printf '%s  %s\n' a4145b56b27e49a1e82bff486e30443411fd3a0e980f36e89ec8b46b1e9ba0
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GLib command-line tools
+
+For #429, SDK 187 GCC rebuilt 12 tools covering 13 runtime paths in the
+disposable Kubuntu guest. GLib 2.84.4 commit
+`41eca60845d3fc309af361f5e7f801ba339099aa` lacked the GVDB submodule
+contents. The companion retains [GVDB revision 2b42fc7](https://gitlab.gnome.org/GNOME/gvdb/-/commit/2b42fc75f09dbe1cd1057580b5782b08f2dcb400)
+from the upstream wrap file. Meson configured without generating introspection
+data or tests. The final build used the SDK's glibconfig.h, sized-free
+settings, libelf and prebuilt shared libraries. GCC reported two potential
+null pointer dereferences while compiling GIR parser and writer code.
+
+The verifier checks the original runtime hashes first. For the unstripped
+gio-querymodules and glib-compile-schemas under the GLib library directory,
+it checks that stripping copies preserved all allocated sections. Debug data
+is outside the comparison. The second gio-querymodules path in /usr/bin
+is already stripped.
+
+Only the GNU build ID differs for gio-launch-desktop. For the other 12
+paths the check also removes the expected build RUNPATH in memory. All
+remaining bytes match. Changing one code byte failed each comparison.
+These results leave 126 ELF paths to compare under #79.
+
+From `release-review/dev68-glib-tools/`, keep sibling dev67 and dev68-elf.
+Verify seven files and repeat the offline checks.
+
+```sh
+printf '%s  %s\n' e80eb4673ebc213c4de0d1bd12b47eca3134cde55f99d9f6f93938c4398a1904 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
