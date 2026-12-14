@@ -44,3 +44,28 @@ For the recovery check, shut the guest down and hash its entire qcow2 file. Atta
 - After closing the mounts and mapping and shutting down, the complete source disk hash matched its pre-recovery value. See `verification/safe-recovery/recovery-audit.txt` and `source.txt` in the same folder.
 
 This verifies offline file extraction with a known passphrase. Full system restoration, physical hardware and distribution clearance remain outside this run.
+
+## Installed application views
+
+For [#526](https://github.com/levkev/FluffyOS/issues/526), an offline WHPX
+overlay of the plain dev68 installation booted from disk with standard UEFI,
+four virtual CPUs, 8 GiB RAM and VirtIO graphics. This run tested application
+layout. The Secure Boot results above come from separate runs.
+
+On Plasma Wayland at 1280 × 800, Hub and Bridge both reported package
+version `0.1.0~dev65`. To repeat the 36 initial views, set
+`QT_SCALE_FACTOR=1.25` in Konsole. Apply each of `FluffyNeon`, `FluffyDawn`
+and `FluffyHighContrast` with `plasma-apply-colorscheme`. For each scheme,
+export `LANGUAGE=en` and then `LANGUAGE=de`. With each language, run
+`fluffy-hub --page PAGE` separately for `home`, `games`, `tools`, `settings`
+and `help`, then open `fluffy-bridge`. Close each window before the next.
+
+All five navigation labels remained visible in both languages. German
+Bridge instructions and the Dawn and High Contrast explanations on
+Personalise wrapped within their windows. Games and Personalise continued
+below the viewport. This sample excludes scrolled controls, system-wide
+language changes, display scaling and physical graphics hardware.
+
+In the internal `dev68-r13/` folder, check `SHA256SUMS` against
+`afd1e7c0b13ffa64560bf4cd9d86cb3b290a9a9583f25d45fd816b690816b1dc`
+and run `sha256sum -c SHA256SUMS` for the 36 captures and `versions.png`.
