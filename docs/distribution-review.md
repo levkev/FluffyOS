@@ -1136,6 +1136,38 @@ printf '%s  %s\n' 1b2867032c933856c07f6902983eecdc6f51876f79a0744e532cf23feca007
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 fc-cache
+
+For #509, SDK 187 GCC compiled the Fontconfig 2.15.0 utility from
+`72b9a48f57de6204d99ce1c217b5609ee92ece9b` at `-O0` with gettext
+and the SDK library. The SDK recipe at
+`f0723a01b0e0bbd823e67da70654d1c50f45edae` applies
+`fontconfig-delay.patch`, which removes the two-second wait after
+cache changes. The rebuild applied that patch with zero fuzz.
+
+The stripped executable differs in its GNU build ID and the order
+of 32 imported Fontconfig names in `.dynstr` with corresponding
+`.dynsym` offsets. Replay sorts only those names, remaps each offset
+to preserve its original symbol and compares every other byte except
+the build ID. It rejects both a code mutation and a swap of two
+symbol references. This is a normalized match.
+
+In a private guest font directory the rebuilt utility cached one
+DejaVu Sans font. A second run reused the cache with an unchanged
+checksum. After moving the font out and forcing a refresh, the cache
+reported zero fonts and the SDK fc-list returned an empty list.
+
+From `release-review/dev68-fc-cache/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' c42787dd6f61b7aa7e650e1547cf2b491263fc5364dacd2f3d751cb8f7c36b2d review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GSound
 
 For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
