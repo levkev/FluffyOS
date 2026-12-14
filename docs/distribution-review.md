@@ -1304,6 +1304,33 @@ printf '%s  %s\n' 295986729c315c4087b2a26162dfb443f46c546b4442b35c1432181b934920
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 SVG rendering checkpoint
+
+For #523 the disposable Kubuntu guest rebuilt rsvg-convert and librsvg
+2.61.1 offline using the source, Rust 1.96.0 and 348 locked archives
+checked for #424. Both SDK reference hashes match the dev68 ELF inventory.
+The converter needed the SDK loader and libraries because the guest alone
+lacked libxml2.so.2. The library build used cargo rustc with capi and
+pixbuf directly, without the upstream cargo-c packaging step.
+
+The CLI and a separate C probe using rsvg_handle_get_pixbuf rendered a
+96 by 64 SVG with a gradient, path and circle. Each rebuilt output matched
+its own SDK PNG byte for byte. This checks one rendering case only.
+
+| Stripped file | Rebuilt bytes | Reference bytes |
+| --- | ---: | ---: |
+| rsvg-convert | 15,686,368 | 15,694,336 |
+| librsvg-2.so.2 | 13,991,088 | 13,354,304 |
+
+The converter code sections have equal length but different offsets.
+The library code sections differ in length. Neither file qualifies as a
+binary match. The #79 comparison count remains 182 of 184.
+
+In the internal release-review/dev68-rsvg-elf directory, verify review.sha256
+(SHA-256 9aa3ae85d94c7529ef5ddc44b39fe996e94de676ffa72be8bc6b5780ff174e1b),
+then run sha256sum -c review.sha256 and python3 verify.py to recheck the
+archived image pairs, dimensions and rebuilt file hashes.
+
 ### Dev68 GJS console and library
 
 For #521, SDK 187 GCC rebuilt GJS 1.80.2 from
