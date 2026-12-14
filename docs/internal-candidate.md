@@ -69,7 +69,30 @@ The sibling `dev69-encrypted` directory contains 18 files verified with
 `sha256sum -c SHA256SUMS`. The manifest SHA-256 is
 `115e5cdd02679626c469b18ae25940d54a83c624a2f6c33f14ba02090262baf6`.
 The two hashes in `recovery-hashes.txt` describe the original test files
-before shutdown. Recovery and physical firmware testing remain open for dev69.
+before shutdown.
+
+## Dev69 offline recovery
+
+The Safe Graphics live ISO booted with `nomodeset`, a temporary serial
+console, virtual Secure Boot and no NIC. QEMU presented the encrypted
+40 GiB disk read-only and a separate blank 1 GiB backup disk. The live
+desktop reached Welcome Center. Recovery ran through the serial console.
+
+The test opened /dev/vda3 read-only and mounted the ext4 root without
+journal replay. It copied `note.txt` and the 1 MiB `sample.bin` to the
+ext4 backup. Both copies matched the originals byte for byte before and
+after remounting the backup read-only. All six SHA-256 readings matched
+the corresponding hashes recorded before the installed guest shut down.
+
+Both mounts and the LUKS mapping closed. Live shutdown again reported a
+/cdrom unmount failure at the media removal prompt and finished after Enter.
+The entire source qcow2 had the same SHA-256 before boot and after poweroff
+(`17b2f341cc4c4bf04ce0204a7409108ab19119b9abf478eeb57eca58683757c3`).
+
+In the sibling `dev69-recovery` directory, `sha256sum -c SHA256SUMS`
+checks eight evidence files. The manifest SHA-256 is
+`bbd15d8775cd35f39ebadbe296d43f94d5a117fd574b10c8c78a074abdda8cb6`.
+Physical firmware testing remains open.
 
 ## Dev69 desktop package upgrade
 
