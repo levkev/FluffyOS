@@ -1,5 +1,35 @@
 # FluffyOS internal review builds
 
+## Dev70 image
+
+The internal [#544](https://github.com/levkev/FluffyOS/issues/544) build produced
+`FluffyOS-0.1.0-dev70-amd64.iso` (5,611,520,000 bytes) from
+`df2ad6e551d001cfcc9d51df76c1bd91916b8360`. Both copies had SHA-256
+`19120b8a48bb8fc05d413e8ffc05f25e834594f660917fe8a50333fc9d6e22e6`.
+
+The nine FluffyOS packages changed from dev69. The other 284 package
+inputs and Snap inventory were unchanged. Package and licence inventories
+matched all 2,459 filesystem manifest entries. The archive contained
+1,276 distinct copyright hashes. Distribution review remains open.
+
+All media MD5 entries passed. EFI files and kernel matched the Kubuntu base.
+The mounted System card sensor matched the dev70 package byte for byte.
+Checks also covered Hub, Bridge, all twelve wallpapers and Calamares ext4
+and LUKS2 options. The initrd retained the 95,100,336-byte base and added
+a 359,424-byte Plymouth archive. The checker rejected a changed base,
+truncation and a modified watermark.
+
+During package setup NetworkManager could not reload connections and
+cryptsetup could not resolve the overlay root. Xorriso warned that the
+volume ID falls outside ISO 9660 naming rules. Boot, installation and
+recovery still need separate confirmation on this ISO.
+
+In `release-review/dev70`, check the SHA-256 of `handoff.sha256` against
+`fbf7dcf9c8143a18b2c3dd288740013261189376d82542a2e7bc4ad987f541f8`
+and run `sha256sum --strict -c handoff.sha256`. All 34 entries passed.
+Keep the sibling dev69 and dev70-packages records. The 293 pinned package
+inputs are in `verification/inputs.tar`.
+
 ## Dev70 desktop package upgrade
 
 The nine internal `0.1.0~dev70` packages include the [System card fix](https://github.com/levkev/FluffyOS/pull/309).
