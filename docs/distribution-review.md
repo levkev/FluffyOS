@@ -1304,6 +1304,38 @@ printf '%s  %s\n' 295986729c315c4087b2a26162dfb443f46c546b4442b35c1432181b934920
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GJS console and library
+
+For #521, SDK 187 GCC rebuilt GJS 1.80.2 from
+`46a4ae6d484af6161bc05c05e179290f7a847951` with SpiderMonkey 115,
+Meson and `-O3`. Automatic Sysprof detection produced a library
+45,416 bytes larger than the retained file. The retained library
+reports profiling disabled. Reconfiguring with `-Dprofiler=disabled`
+reproduced the 1,463,184-byte library and 23,160-byte console.
+
+Replay compares both stripped files after normalizing the GNU build
+IDs and checked SDK stage RUNPATH entries. The console's build path
+also includes `$ORIGIN/`. Neither retained file has an active RPATH
+or RUNPATH. A one-byte code change fails comparison in each file.
+
+The disposable guest loaded the SDK and rebuilt pairs separately
+with the private typelib from #412. Both read UTF-8 text through a
+GIO memory stream, checked end of stream and resolved a JavaScript
+promise from a GLib idle callback. A separate Wayland module mapped
+a GTK 4 toggle button and received both state changes. These probes
+do not cover the full upstream suite or D-Bus integration.
+
+From `release-review/dev68-gjs-elf/`, keep sibling dev67, dev68-gjs and dev68-elf.
+Verify the nine companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' ca71bc1d14aa1183fdb0e5f352e66136d3aaa7b4a65b2b8150eeed9b8d163ee9 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GSound
 
 For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
