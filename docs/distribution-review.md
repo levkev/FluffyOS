@@ -547,6 +547,38 @@ printf '%s  %s\n' 473f2f70f32979bb00517bb615ff64901c5c633beab4e1a751d5f1772f6ebb
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 ELF reconciliation through PR #425
+
+For #426, `ledger.tsv` records one row per runtime path in the #406 inventory.
+Each row contains the runtime SHA-256 and comparison status. Rebuilt rows also
+identify the evidence folder, archive member and raw rebuild SHA-256.
+
+| Comparison | Paths |
+| --- | ---: |
+| Byte-identical | 1 |
+| Only the GNU build ID differs | 2 |
+| Build ID and build-time RUNPATH differ | 41 |
+| Awaiting comparison at this checkpoint | 140 |
+| Total | 184 |
+
+The verifier checks all 184 runtime hashes and rejects duplicate or ambiguous
+rebuild assignments. It compares all bytes after the metadata adjustments
+described above and rejects a one-byte code mutation for each of the 44
+rebuilds. This snapshot checks binary correspondence across batches. It does
+not establish distribution clearance or replace the individual source checks.
+
+From `release-review/dev68-elf-ledger/`, retain sibling dev68-elf, dev68-gjs,
+dev68-gtk-im, dev68-gnome-debug, dev68-libinput and dev68-pixbuf. Verify the
+two files, regenerate the ledger offline and check its digest again.
+
+```sh
+printf '%s  %s\n' 71db1b61f30984e17949516fb74412c68a008ce86b6a49deb47ca05883e5b85f review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
