@@ -1,6 +1,12 @@
 #include "offlineguide.h"
 
 #include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QDBusVariant>
+#include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -10,6 +16,20 @@
 
 namespace
 {
+QString readExperienceVersion(const QString &path)
+{
+    QFile record(path);
+    if (path.isEmpty() || !QFileInfo(path).isFile() || !record.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    const auto bytes = record.read(129);
+    static const QRegularExpression version(QStringLiteral("\\A[0-9][A-Za-z0-9.+:~-]*\\n?\\z"));
+    if (bytes.size() > 128 || !version.match(QString::fromLatin1(bytes)).hasMatch()) {
+        return {};
+    }
+    return QString::fromLatin1(bytes).trimmed();
+}
+
 QString searchable(QString text)
 {
     text = text.toCaseFolded().normalized(QString::NormalizationForm_D);
@@ -18,9 +38,14 @@ QString searchable(QString text)
 }
 }
 
-OfflineGuide::OfflineGuide(const QString &displayPlatform, QObject *parent)
+OfflineGuide::OfflineGuide(const QString &displayPlatform, const QString &experienceFile, QObject *parent)
     : QObject(parent)
+    , m_experienceVersion(readExperienceVersion(experienceFile))
+    , m_plasmaVersion(tr("Unavailable"))
 {
+    if (m_experienceVersion.isEmpty()) {
+        m_experienceVersion = tr("Unavailable");
+    }
     const auto topic = [this](const QString &title, const QString &body, const QString &action = {}) {
         m_topics.append(QVariantMap{{QStringLiteral("title"), title}, {QStringLiteral("body"), body},
                                    {QStringLiteral("action"), action}});
@@ -57,9 +82,34 @@ OfflineGuide::OfflineGuide(const QString &displayPlatform, QObject *parent)
     topic(tr("Recover an interrupted package update"),
           tr("If Discover or automatic updates are running, wait for them to finish before retrying. Keep the package-manager lock files in place. If a source is unavailable, retry when it returns.\n\n"
              "Check available storage before resuming. The offline guide at /usr/share/fluffyos/recovery.md lists the checks and commands for completing pending package configuration."));
-    m_report = tr("FluffyOS support report\nFluffyOS version: %1\nBase system: %2\nArchitecture: %3\nQt version: %4\nDisplay platform: %5\n")
-        .arg(QCoreApplication::applicationVersion(), QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(),
-             QString::fromLatin1(qVersion()), displayPlatform);
+    m_report = tr("FluffyOS support report\nFluffyOS experience: %1\nFluffy Hub: %2\nBase system: %3\nArchitecture: %4\nQt version: %5\nDisplay platform: %6\n")
+        .arg(m_experienceVersion, QCoreApplication::applicationVersion(), QSysInfo::prettyProductName(),
+             QSysInfo::currentCpuArchitecture(), QString::fromLatin1(qVersion()), displayPlatform);
+}
+
+QString OfflineGuide::baseSupport() const
+{
+    if (QSysInfo::productType() != QStringLiteral("ubuntu") || QSysInfo::productVersion() != QStringLiteral("26.04")) {
+        return {};
+    }
+    return tr("Kubuntu 26.04 desktop support runs through April 2029. Ubuntu 26.04 Main receives standard security maintenance through May 2031.");
+}
+
+void OfflineGuide::refreshPlasmaVersion()
+{
+    auto request = QDBusMessage::createMethodCall(QStringLiteral("org.kde.plasmashell"),
+        QStringLiteral("/MainApplication"), QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    request.setAutoStartService(false);
+    request << QStringLiteral("org.qtproject.Qt.QCoreApplication") << QStringLiteral("applicationVersion");
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(request, 750), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        const QDBusPendingReply<QDBusVariant> reply = *watcher;
+        watcher->deleteLater();
+        const QString value = reply.isValid() ? reply.value().variant().toString() : QString();
+        static const QRegularExpression version(QStringLiteral("^[0-9][0-9A-Za-z.+~-]{0,39}$"));
+        m_plasmaVersion = version.match(value).hasMatch() ? value : tr("Unavailable");
+        emit plasmaVersionChanged();
+    });
 }
 
 QVariantList OfflineGuide::search(const QString &query) const

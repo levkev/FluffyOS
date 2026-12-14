@@ -422,6 +422,7 @@ Kirigami.ApplicationWindow {
     Component {
         id: help
         HelpPage {
+            baseName: window.baseName
             guide: window.guide
             desktopActions: window.desktopActions
             onGamesRequested: tabs.currentIndex = 1

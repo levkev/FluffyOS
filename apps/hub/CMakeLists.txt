@@ -37,7 +37,11 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(LAUNCHER_INSTALL REQUIRED IMPORTED_TARGET flatpak polkit-gobject-1)
 add_executable(fluffyos-flatpak-install flatpakinstall.c)
 target_link_libraries(fluffyos-flatpak-install PRIVATE PkgConfig::LAUNCHER_INSTALL)
-target_compile_definitions(fluffy-hub PRIVATE FLUFFYOS_VERSION="${PROJECT_VERSION}"
+if(PROJECT_IS_TOP_LEVEL)
+    set(FLUFFYOS_VERSION "${PROJECT_VERSION}" CACHE STRING "FluffyOS package version")
+endif()
+target_compile_definitions(fluffy-hub PRIVATE FLUFFYOS_VERSION="${FLUFFYOS_VERSION}"
+    FLUFFYOS_EXPERIENCE_FILE="${CMAKE_INSTALL_FULL_DATADIR}/fluffyos/experience-version"
     FLUFFYOS_TRANSLATION_DIR="${CMAKE_INSTALL_FULL_DATADIR}/fluffyos/translations")
 target_link_libraries(fluffy-hub PRIVATE Qt6::Quick Qt6::DBus Qt6::Concurrent Qt6::Widgets KF6::ConfigCore)
 install(TARGETS fluffy-hub fluffyos-flatpak-install RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")

@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.22)
 project(FluffyOS VERSION 0.1.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
+set(FLUFFYOS_VERSION "${PROJECT_VERSION}" CACHE STRING "FluffyOS package version")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/experience-version" CONTENT "${FLUFFYOS_VERSION}\n")
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/experience-version" DESTINATION "${CMAKE_INSTALL_DATADIR}/fluffyos")
+
 include(CTest)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 find_package(Qt6 6.6 REQUIRED COMPONENTS LinguistTools)
@@ -78,7 +82,7 @@ if(BUILD_TESTING)
         apps/hub/offlineguide.cpp apps/hub/offlineguide.h)
     set_target_properties(offline-guide-test PROPERTIES AUTOMOC ON)
     target_include_directories(offline-guide-test PRIVATE apps/hub)
-    target_link_libraries(offline-guide-test PRIVATE Qt6::Test)
+    target_link_libraries(offline-guide-test PRIVATE Qt6::Test Qt6::DBus)
     add_test(NAME offline-guide COMMAND offline-guide-test)
 
     add_executable(motion-settings-test tests/motion-settings-test.cpp

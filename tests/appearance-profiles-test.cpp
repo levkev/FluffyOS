@@ -2,6 +2,7 @@
 #include "appearanceprofiles.h"
 #include "nativeprofilesettings.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QJSEngine>
 #include <QJsonArray>
@@ -14,6 +15,30 @@ class AppearanceProfilesTest : public QObject
     Q_OBJECT
 
 private slots:
+    void preservesDebianVersionInExportedProfile()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        AppearanceSettings appearance(temp.path());
+        AppearanceProfiles profiles(appearance);
+        const auto url = QUrl::fromLocalFile(temp.filePath(QStringLiteral("version.fluffyprofile")));
+        const QString previous = QCoreApplication::applicationVersion();
+        const QString version = QStringLiteral("0.1.0~dev65+qa286.1");
+        QCoreApplication::setApplicationVersion(version);
+        const bool saved = profiles.save(url, QStringLiteral("Version test"));
+        QCoreApplication::setApplicationVersion(previous);
+        QVERIFY2(saved, qPrintable(profiles.message()));
+
+        QFile file(url.toLocalFile());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const auto data = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        QCOMPARE(data.value(QStringLiteral("schemaVersion")).toInt(), 5);
+        const auto source = data.value(QStringLiteral("source")).toObject();
+        QCOMPARE(source.value(QStringLiteral("fluffyOS")).toString(), version);
+        QVERIFY2(profiles.load(url), qPrintable(profiles.message()));
+    }
+
     void roundTripsDensityAndPresenceIndependently()
     {
         QTemporaryDir temporary;
