@@ -6,6 +6,20 @@ Read the [known issues and recovery routes](dev67-known-issues.md) before starti
 
 ## Verify the files
 
+From the repository root, run this check in MSYS2 with the original D drive layout. On Linux, substitute the path to the copied `release-review` directory and preserve its sibling directories.
+
+```sh
+bash tools/verify-dev67-handoff.sh /d/FluffyOS-dev/release-review
+```
+
+The [checksum list](../config/dev67-evidence.sha256) pins the original handoff manifest and 38 companion manifests. The command checks those manifests first, then verifies their 4,813 entries relative to each manifest. Some entries overlap. Keep the referenced files in `downloads/` and `work/dev67-integration-337/` alongside the review tree. Investigate any mismatch before using the evidence.
+
+The [memory comparison](https://github.com/levkev/FluffyOS/issues/84#issuecomment-7664644919) in `dev67-pss84/` uses the original VM samples. Median total process PSS was 123.27 MiB lower on Fluffy Neon than on stock Kubuntu. Discover’s notifier and PackageKit together used 130.76 MiB less in those runs. Treat the apparent saving cautiously. For a repeat, match the package refresh state and Plasma and Mesa versions, and keep both services enabled.
+
+Five companion manifests cover the [Mozilla source and notice review](https://github.com/levkev/FluffyOS/issues/293), including the Thunderbird Japanese translation probe, Rust dependency archives, Git objects and notice comparisons. These records do not establish which dependencies the publishers compiled.
+
+The companions also include [upgrade tests](package-upgrades.md#signed-upgrade-to-the-dev67-package-set) and a [combined development build](https://github.com/levkev/FluffyOS/issues/366) outside the shipped image. A successful check covers only the listed files. It provides no release approval or publisher authentication.
+
 | Artifact | Value |
 | --- | --- |
 | Image | `FluffyOS-0.1.0-dev67-amd64.iso` |
