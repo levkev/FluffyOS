@@ -961,6 +961,33 @@ printf '%s  %s\n' df876b14f1972a2ab126f6f868ca5930881bd8d15b5e82367199633e40e40d
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libportal
+
+For #452, SDK 187 GCC rebuilt libportal and its GTK 3 and GTK 4 libraries
+from commit `8f5dc8d192f6e31dafe69e35219e3b707bde71ce`. GCC reported a
+deprecated gdk_x11_surface_get_xid call in the GTK 4 implementation.
+The link reproduced the staging path described for Pango. After stripping
+copies and accounting for GNU build IDs and expected build RUNPATH tags,
+all three matched the hash-checked runtime files. The verifier rejected
+one changed code byte per copy. This leaves 81 ELF paths under #79.
+
+Each GTK library loaded in a separate process on a private D-Bus session
+in the disposable VM. Both processes confirmed the rebuilt library paths,
+resolved xdp_parent_new_gtk and created and released a portal object.
+The offline check verifies the recorded results. These checks did not
+open a GTK window or request a desktop portal operation.
+
+From `release-review/dev68-portal/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' a263734c8f47fd121faec77d55a1e17e9a66e4a55aa9a98736bf8564d00d0f77 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
