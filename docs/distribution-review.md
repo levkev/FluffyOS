@@ -1049,6 +1049,34 @@ printf '%s  %s\n' bb48ccf034f623529ea7e3bd9de557668078ec5484c0a9020557c8bbd70a9a
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 HarfBuzz
+
+For #454, SDK 187 G++ rebuilt five HarfBuzz libraries and four tools from
+`22f77d48abc35c1e053d02f1ada0d8f1ce1b8423`. The FreeType adapter needed
+the staged headers in the system include search path. Linking hb-info
+against the shared GObject library required omitting two duplicate
+GObject objects. The final links used SDK libm and the SDK stage path.
+After stripping rebuilt copies, only GNU build IDs and build RUNPATH
+entries differed. The verifier checks runtime hashes and rejects a
+changed code byte in each pair. This leaves 70 ELF paths under #79.
+
+In the disposable guest, hb-info queried DejaVu Sans. Subsetting with
+retained glyph IDs preserved glyphs and positions for FluffyOS and
+Arabic text. hb-view rendered a PNG. Offline replay checks the recorded
+result and PNG signature and repeats the binary comparisons. Upstream
+tests and desktop rendering were outside this check.
+
+From `release-review/dev68-hb/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 1a9081b499940438963d15d2fcf120d3c83a412e27ef10c72a0fc0b2fa4afaf4 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
