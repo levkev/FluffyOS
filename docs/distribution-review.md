@@ -1405,6 +1405,40 @@ printf '%s  %s\n' c7f22e3190fa6efec33af026bffe2f071659575c66d067ab2d7305163fb751
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GTK 3 libraries and tools
+
+For #484, SDK 187 GCC rebuilt GTK 3.24.50 from
+`93f05958bd683cb573236bd2a4cede68160595ca`. The 11 paths cover GTK,
+GDK, GAIL, five tools and the CUPS, file and LPR print backends. The
+13 input modules recorded under #417 are excluded. After stripping
+rebuilt copies, only GNU build IDs and build RUNPATH entries differed.
+Replay checks each runtime hash and rejects a changed code byte in
+each pair. This leaves 43 ELF paths under #79.
+
+The build used the SDK recipe's debug setting, its Wayland GLES fallback
+patch and headers generated from the retained Wayland 1.22 source.
+The guest used checksum-verified Ubuntu CUPS, raster and colord headers.
+The final compile restored the original GLib source prefix and system
+data paths. The link used SDK libm and the original stage path. The
+companion retains compiler warnings, including CUPS deprecations.
+
+In the disposable Wayland session, gtk-query-settings reported Breeze
+and Noto Sans. The symbolic SVG encoder produced a 32 by 32 PNG and
+rejected zero dimensions. All three print modules and GAIL loaded.
+No print jobs were submitted. Tool version and help checks do not
+qualify application launching or a Broadway session.
+
+From `release-review/dev68-gtk3/`, keep sibling dev67 and dev68-elf.
+Verify the nine companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 6f0f98e648c6a02f6948ab377f14c9eb38ccca24fd781e5024fbd3f8f40162fc review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
