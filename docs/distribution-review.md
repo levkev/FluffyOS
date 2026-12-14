@@ -1201,6 +1201,44 @@ printf '%s  %s\n' 74d54b0263314b5e2f0b4b36d763345871876440978610a543bb880a79642b
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GtkSourceView
+
+For #514, SDK 187 GCC rebuilt GtkSourceView 5.16.0 from
+`26ddc992023cff45f7f9dad8d69b058ea9ebd891` with Meson at `-O3`.
+The stripped library matches the retained runtime after normalizing
+the GNU build ID and checked SDK stage RUNPATH. Replay rejects a
+one-byte change in executable code.
+
+A Wayland probe loaded the rebuilt shared library and rebuilt GTK 4,
+mapped an editor, replaced two matches and restored the original text
+with one undo. The guest used the SDK XML and ICU libraries locally.
+
+The 26 upstream test programs link the static core. After compiling
+the test objects with Ninja, the test links needed explicit dependency
+search paths for Cairo's LZO dependency. All programs exited successfully
+on the first run, but 115 of 387 cases skipped. The syntax test looked
+for language definitions under the test directory and skipped all 97
+fixtures. Rerunning each with private links to the archived language
+and style data gave 93 passes, one MediaWiki skip and three failures.
+
+Counting each case once gives **365 passed, 19 skipped, 3 failed**.
+The other 18 skips are marked known failures upstream. Both SDK and
+rebuilt shared libraries reproduced the CIR, GDB and shell failures
+and the MediaWiki skip using the public highlighting API. The C control
+passed on both. See #515. Replay verifies these recorded outcomes,
+including the failures. It does not rerun the guest tests.
+
+From `release-review/dev68-gtksourceview/`, keep sibling dev67 and dev68-elf.
+Verify the ten companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' 90934ded3890206c420b868079965f9e81674f8f268cd06113ac6d8aaa650532 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GSound
 
 For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
