@@ -519,6 +519,34 @@ printf '%s  %s\n' c9717ee58b3731a5d077a88541e48fbfe9c5ffbbea614bf93e9158bcabe3e2
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GdkPixbuf and WebP comparisons
+
+For #423, the disposable Kubuntu guest rebuilt the GdkPixbuf 2.42.12 library,
+GIF and TIFF loaders, csource, pixdata, thumbnailer and query-loaders from
+`e4315fb8553776e13d39e3f2e0ea8792db61720c`. For #424 it also rebuilt the
+WebP loader from `52232e4ba282b2fed68e8fcb4b5d45ed0eaa4ed3`. SDK 187 GCC
+compiled the C sources. The guest supplied GLib code generators and Ninja.
+Local pkg-config files linked SDK JPEG and TIFF libraries. Introspection was
+disabled for this binary comparison. No images were loaded.
+
+All eight raw files differ from dev68. The verifier checks runtime hashes
+against #406, ignores only the 20-byte GNU build ID payload and removes the
+expected build RUNPATH entry in memory, retaining its offset after the
+terminator. It rejects active runtime RPATH or RUNPATH entries. All other
+bytes match. Each of eight single-byte code mutations failed comparison.
+This leaves 140 ELF files to compare under #79, including the SVG loader.
+
+From `release-review/dev68-pixbuf/`, keep sibling dev67 and dev68-elf.
+Verify the six internal files and compare the saved builds offline.
+
+```sh
+printf '%s  %s\n' 473f2f70f32979bb00517bb615ff64901c5c633beab4e1a751d5f1772f6ebb44 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
