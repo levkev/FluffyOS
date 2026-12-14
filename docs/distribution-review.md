@@ -1343,6 +1343,48 @@ printf '%s  %s\n' 69c34fe27d4ba5318e0c6effcd0948c5af20bf075efda2bfaaa76b3a54c3fb
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GTK 4 libraries and tools
+
+For #486, SDK 187 GCC rebuilt GTK 4.18.6 from
+`4f34f49bc8ce1b04118f7b3d52b26c8aef3d8405`. The 11 files cover
+libgtk-4, seven tools, two print backends and the GStreamer module.
+After stripping copies, only GNU build IDs and build RUNPATH entries
+differed. Replay checks the runtime hashes, compares the remaining
+bytes and rejects a one-byte code mutation in every file.
+
+The guest used Meson with optimization 3, debug enabled and
+introspection disabled. It reused the GTK 3 workspace for CUPS
+and colord headers. Shaderc 2023.8-1build1 compiled Vulkan shaders.
+The SDK scanner reported 1.22 despite 1.23 metadata. A separate
+1.23.0 scanner generated 46 files with only version comments,
+one deprecation comment and 23 stdbool includes differing.
+The SDK client headers matched the checked 1.23.0 sources.
+
+Six initial links failed on transitive LZO resolution. The final
+links searched the guest library directory for indirect dependencies,
+restored Wayland and HarfBuzz link order and reproduced the stage
+and subproject paths. The build used /usr for X11 and ISO codes
+and the source commit prefix for the inspector. The static GTK copy
+in the SVG encoder needed Ubuntu libepoxy0 1.5.10-1build1 for
+the original dynamic symbol order.
+
+The Wayland settings query reported Breeze and Noto Sans. The encoder
+produced a 32 by 32 PNG with warnings about unsupported metadata.
+Both print modules and the media module loaded with the SDK player
+library available. Printing, playback and Broadway sessions remain
+untested. This evidence covers only these files under #79.
+
+From `release-review/dev68-gtk4/`, keep sibling dev67 and dev68-elf.
+Verify the ten companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' bc7c7632c7e67c5ee729cb87a5468dbe8aabb10f2c8f8622fec56c0914e55871 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 libpsl
 
 For #482, SDK 187 GCC rebuilt libpsl and psl from
