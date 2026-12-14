@@ -1240,6 +1240,32 @@ printf '%s  %s\n' 2d6940cd9dbc779aea08e7b14d20d000215ee6b18902f836db5ec4eabc73c0
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libdazzle
+
+For #474, SDK 187 GCC rebuilt libdazzle and dazzle-list-counters from
+`03933375700e8c5463ae02a54c31dbc29c6f6804`. The final links placed
+GdkPixbuf after Cairo and selected SDK libm explicitly. Both stripped
+copies matched after accounting for GNU build IDs and build RUNPATH
+entries. Replay checks runtime hashes, rejects a changed code byte in
+each copy and checks the recorded values. This leaves 59 ELF paths
+under #79.
+
+In the disposable guest, a fixture and the counter tool both loaded
+the rebuilt library. The tool read 17 by process ID and 42 by shared
+memory path after the fixture added 25. It rejected process ID zero.
+This check covers counters only. It does not exercise Dazzle widgets.
+
+From `release-review/dev68-dazzle/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' cb8d2d33b5f988fe8a6040eb2a1bc63d231ed75d192a53bcd0fb1ba23d14b6d9 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
