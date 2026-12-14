@@ -1317,6 +1317,32 @@ printf '%s  %s\n' 36f9ef4a2ec417a3811d314c8880e14723085a768c62cd398ba0ee305f61fd
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libgweather
+
+For #480, SDK 187 GCC rebuilt libgweather with libsoup 3 from
+`b763fc4e7b226b777d8cd51153230f45acfa0a43`. The stripped library
+matched after accounting for the GNU build ID and build RUNPATH.
+Replay verifies the runtime and SDK location database hashes, rejects
+a changed code byte and checks the recorded station results. This
+leaves 56 ELF paths under #79.
+
+In the disposable guest, the rebuilt shared library found LSZH and
+LSGG in Switzerland and rejected an invalid station code. Both stations
+survived serialization and deserialization. The library reported zero
+distance from LSZH to itself and 228.30 km between the stations in
+both directions. This offline fixture does not test live forecasts.
+
+From `release-review/dev68-weather/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 69c34fe27d4ba5318e0c6effcd0948c5af20bf075efda2bfaaa76b3a54c3fb28 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
