@@ -1323,6 +1323,38 @@ printf '%s  %s\n' 36f5c8dfc036b64ee7faa0f35c5c0fb5fee6d74293175ab597b589434f919e
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 Cogl
+
+For #490, SDK 187 GCC rebuilt Cogl 1.22.8 from
+`c2e25cef6bd7b3f12c8625f82956388e419cd046` in the disposable guest.
+Autotools used the SDK GLib libraries during configuration and
+gtk-doc-tools 1.35.1-1 for build rules. GL, GLES2, Wayland, KMS
+and Xlib were enabled. Introspection generation was disabled.
+
+The initial optimized build passed arithmetic checks but differed
+from the runtime. Rebuilding at `-O0`, matching dependency order,
+using SDK libm and omitting libtool's temporary library path
+reproduced the stripped GLES2, Pango and Path libraries byte for
+byte. Only the GNU build ID differs for the core library. Replay
+checks all four runtime hashes, requires exact equality for the
+three matches and rejects a changed code byte in each library.
+
+All four copies loaded. RGBA bytes (17, 102, 204, 255) converted
+to the expected normalized channels. Translating (1, 2, 3, 1)
+by (3, -4, 2) yielded (4, -2, 5, 1). These CPU checks leave
+rendering and physical GPU qualification open.
+
+From `release-review/dev68-cogl/`, keep sibling dev67 and dev68-elf.
+Verify the eight companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 65b5ac4ed65bc21c8305a01967e568077e2b797d4cdee527b02f35a02d442fdd review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GNOME Games support
 
 For #478, SDK 187 Vala and GCC rebuilt libgnome-games-support-2 from
