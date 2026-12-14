@@ -1,5 +1,39 @@
 # FluffyOS internal review builds
 
+## Dev70 desktop package upgrade
+
+The nine internal `0.1.0~dev70` packages include the [System card fix](https://github.com/levkev/FluffyOS/pull/309).
+The build tree matched commit `df2ad6e551d001cfcc9d51df76c1bd91916b8360`.
+All 21 package-build tests passed on Kubuntu 26.04. Installed paths and
+dependencies matched dev69 after version substitution. The packaged
+PercentSensor.qml matched the source and the upgraded guest.
+
+A disposable overlay of the offline dev69 installation accepted all nine
+packages. QEMU WHPX paused during reboot with `Unexpected VP exit code 4`
+and paused again on resume. A cold start of the same overlay reached
+Plasma Wayland. The dpkg audit was empty and apt-get check passed.
+Warm reboot remains unverified. The dev69 ISO still contains dev69 packages.
+
+### Dev70 idle comparison
+
+Both runs used four vCPUs, 8 GiB RAM, VirtIO video at 1280 × 800 and
+74.99 Hz, 100% scale, visible System card and inactive Auto gaming policy.
+After 30 seconds of settling, each run sampled three 60-second intervals
+with the session active and unlocked. Values are percentages of one vCPU.
+
+| Package set | Guest samples | Guest median | Plasma Shell median | KWin median | ksystemstats median |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Dev69 | 1.250, 2.300, 1.150 | 1.250 | 0.550 | 0.283 | 0.067 |
+| Dev70 | 0.783, 1.750, 1.083 | 1.083 | 0.267 | 0.117 | 0.067 |
+
+The baseline guest waited longer at login while the builder finished.
+The lower medians describe these two runs only. A matched stock comparison
+and native measurements remain open under [#305](https://github.com/levkev/FluffyOS/issues/305).
+
+In `release-review/dev70-packages`, verify the SHA-256 of `handoff.sha256`
+against `60a00b71d5c3e4e5afa943ac999edde7cafcb47bb87dcc87340f53ae61056f34`
+and run `sha256sum --strict -c handoff.sha256`. All 24 entries passed.
+
 ## Dev69 image
 
 For [#532](https://github.com/levkev/FluffyOS/issues/532), the internal build produced
