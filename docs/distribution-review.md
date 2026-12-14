@@ -320,6 +320,29 @@ printf '%s  %s\n' d3549e9a276340f7c3bc7efc49cb565ea6c9d8c3e49fe17567a6accc2d9467
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Wayland protocol and documentation matches
+
+[Issue #408](https://github.com/levkev/FluffyOS/issues/408) compared four of the seven remaining non-ELF files by SHA-256. The comparison records upstream candidates and does not identify a unique historical download.
+
+| Runtime data | Result |
+| --- | --- |
+| Wayland XML and DTD | Both files matched releases 1.23.0 and 1.23.1. Only the DTD matched 1.24.0. Neither matched 1.22.0. |
+| GNU C++ documentation tag | The copy in mm-common 1.0.7 and the saved GCC Doxygen download both matched. The GCC URL tracks the latest version, so use the saved digest. |
+| libffi manual | The 3.5.2 release manual generated with Texinfo 7.2 differed. In disposable Kubuntu, `makeinfo` 7.1 reproduced the installed bytes from the release's `libffi.texi` and `version.texi`. The manual source also matched the retained SDK archive. |
+
+The remaining group contains 184 ELF files, `GjsPrivate-1.0.typelib`, `meta/snap.yaml` and `snap/manifest.yaml`. Source and notice review remains open.
+
+From `release-review/dev68-upstream-data/`, keep the sibling dev67, dev68-sdk-notices and dev68-templates directories. Verify the 24 evidence files and regenerate `comparison.tsv` and the six upstream notice copies offline. This checks the saved manual output without rerunning the formatter.
+
+```sh
+printf '%s  %s\n' 34b37d2b034cd84dc5df9363c7e155829d7ddabb427d805a8c0b53ac5282cb58 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B texinfo.py &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
