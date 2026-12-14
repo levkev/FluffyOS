@@ -384,14 +384,13 @@ ColumnLayout {
                     text: qsTr("Tinted card opacity")
                     Accessible.ignored: true
                 }
-                Controls.Slider {
+                CardSlider {
+                    viewport: scroll
                     Accessible.name: qsTr("Tinted card opacity")
                     Layout.fillWidth: true
                     enabled: editor.draft.material === "tinted"
                     from: sampleCard.minimumOpacity
                     to: 100
-                    stepSize: 1
-                    snapMode: Controls.Slider.SnapAlways
                     value: Math.max(from, editor.draft.cardOpacity ?? from)
                     onMoved: editor.stage("cardOpacity", value)
                 }
@@ -420,13 +419,12 @@ ColumnLayout {
             RowLayout {
                 Layout.fillWidth: true
                 Controls.Label { text: qsTr("Card corner radius") }
-                Controls.Slider {
+                CardSlider {
+                    viewport: scroll
                     Accessible.name: qsTr("Card corner radius")
                     Layout.fillWidth: true
                     from: 0
                     to: 24
-                    stepSize: 1
-                    snapMode: Controls.Slider.SnapAlways
                     value: editor.draft.cardRadius ?? from
                     onMoved: editor.stage("cardRadius", value)
                 }

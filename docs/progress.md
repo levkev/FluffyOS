@@ -1,5 +1,11 @@
 # FluffyOS progress
 
+## Current internal build
+
+[Dev68](internal-candidate.md#dev68-image) passed the installer resize, offline ext4 and LUKS2 installation, disk-only Secure Boot and read-only file recovery checks. The offline checksum list covers 372 files including the base ISO and all 293 package inputs.
+
+The [Calamares review](distribution-review.md#dev68-calamares-provenance) reconciled the four replacement packages with the archived source and notices. The [dev68 seed check](distribution-review.md#dev68-snap-seed) matched all ten Snap payloads to the dev67 review. The [Core24 check](distribution-review.md#core24-revision-1643) located two missing notices in source archives. Both OpenSC packages at the same ESM version still need a confirmed source route. The [GNOME runtime review](distribution-review.md#gnome-46-runtime-revision-164) mapped 335 staged Ubuntu packages to archived notices. Keep the image internal. [Hardware measurements](https://github.com/levkev/FluffyOS/issues/84), [signed-in Steam play](https://github.com/levkev/FluffyOS/issues/133) and [listening review](https://github.com/levkev/FluffyOS/issues/107) still need independent evidence.
+
 ## Milestone 0 · verified foundation
 
 Complete on 2026-12-09. The verified Kubuntu 26.04.1 image booted through UEFI to its graphical live/install selector under QEMU 11.1.4 with WHPX. The image hash and signer are recorded in the base manifest. The original logo, desktop concept, terminal art and memes are inventoried.
@@ -107,5 +113,5 @@ Dev48 includes all twelve supplied wallpapers and the Forest Green preset. A sig
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | 3 | Personalisation, accessibility and daily use | The combined profile, Studio dock and dock Undo tests passed in the VM. |
-| 4 | Bootable live image, installer and recovery | The exact dev67 ISO passed offline guided ext4 and LUKS2 installation and disk-only boot with virtual Secure Boot. Safe Graphics recovered two files with the encrypted source disk unchanged. The compact installer resize fix still needs qualification on the next ISO, and physical device coverage remains open. [Dev67 image](internal-candidate.md#dev67-image) · [Next ISO qualification](https://github.com/levkev/FluffyOS/issues/283) |
-| 5 | Release candidate, licensing, coverage and handoff | Dev67 is the current internal handoff with 293 verified package inputs and 2,459 package and licence rows. The Snap review follows the exact bundled revisions. Signed-in Steam Proton, native workload measurements and distribution approval remain open. [Dev67 handoff](internal-candidate.md#dev67-image) · [Release acceptance](release-acceptance.md) · [Snap review](dev67-snap-review.md) |
+| 4 | Bootable live image, installer and recovery | [Dev68](dev68-installer.md) passed the compact resize test, offline guided ext4 and LUKS2 installation and disk-only boot with virtual Secure Boot. Safe graphics recovery copied two files without changing the encrypted source disk. Physical device coverage remains open. |
+| 5 | Release candidate, licensing, coverage and handoff | The [dev68 handoff](internal-candidate.md#dev68-image) covers 293 package inputs and 2,459 package and licence rows. The [dev68 Snap check](distribution-review.md#dev68-snap-seed) confirmed the same revisions as dev67. Signed-in Steam Proton, native workload measurements and distribution approval remain open. See [release acceptance](release-acceptance.md). |

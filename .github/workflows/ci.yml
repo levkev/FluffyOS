@@ -172,8 +172,10 @@ jobs:
             ccache \
             cmake \
             file \
+            libflatpak-dev \
             libglib2.0-dev \
             libkf6config-dev \
+            libpolkit-gobject-1-dev \
             ninja-build \
             pkgconf \
             python3 \

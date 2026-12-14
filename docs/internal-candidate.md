@@ -1,5 +1,152 @@
 # FluffyOS internal review builds
 
+## Dev69 image
+
+For [#532](https://github.com/levkev/FluffyOS/issues/532), the internal build produced
+`FluffyOS-0.1.0-dev69-amd64.iso` (5,611,520,000 bytes). The builder and the
+transferred copy agreed on SHA-256
+`54bffafa3927fac1206e367b4efa099bcab115647140a2c49b6174a35a080b1b`.
+
+The source revision was `2fcedc00f609ff7bc37ec7ce44917353823f44d8`.
+Of 293 package inputs, only the nine FluffyOS packages changed from dev68.
+The installed filesystem manifest changed by those nine versions, and the
+Snap inventory matched dev68. The [dev69 seed review](distribution-review.md#dev69-snap-seed)
+verified all ten payload pairs and compared 288 archived files. Package and licence inventories each matched
+all 2,459 manifest entries. The notice archive matched the 1,276 distinct
+copyright hashes. Distribution review remains open.
+
+The media checks covered the MD5 list, EFI loaders and kernel against the
+Kubuntu base, the packaged Hub and Bridge binaries and all twelve wallpapers.
+Calamares offers ext4 and optional LUKS2. During package setup cryptsetup
+could not resolve the builder's overlay device. The final initrd retained
+the 95,100,336-byte base and added a 359,424-byte Plymouth archive. The
+checker rejected a modified base, truncation and a changed watermark.
+
+In the internal dev69 directory, check `handoff.sha256` against
+`ab520d073cb37827e73d15e7dc461ce7bdf20df21cef08b8b1e10c55d12a6b22`
+and run `sha256sum --strict -c handoff.sha256`. All 34 entries passed.
+Keep the sibling dev68 and dev69-packages directories for their handoff
+records. The archived `verification/inputs.tar` contains all 293 packages.
+## Dev69 offline installation
+
+The ISO above booted in QEMU with virtual Secure Boot, no NIC and a
+blank 40 GiB virtio disk. The live session used a temporary serial console.
+Calamares completed the normal guided installation without encryption.
+Live shutdown reported a /cdrom unmount failure at the media removal
+prompt. Pressing Enter completed poweroff.
+
+With fresh firmware variables and no ISO, the installed disk reached the
+branded login screen. Signing in opened Welcome Center and Fluffy Neon
+in an active Plasma Wayland session. The guest reported Secure Boot
+enabled, integrity lockdown, only loopback, ext4 root on /dev/vda2 and
+a FAT EFI partition on /dev/vda1.
+
+All nine FluffyOS packages reported 0.1.0~dev69. Hub, its Flatpak helper,
+Bridge and six Hub icons matched the build hashes. The dpkg audit was
+empty and apt-get check passed. Calamares and the installer prompt were
+absent. System Flatpak had no remotes or installed refs.
+
+Run `sha256sum -c SHA256SUMS` in the sibling `dev69-plain` evidence
+directory to verify 19 files. The manifest SHA-256 is
+`0575ff20f8e6c1db9e5e8481c0c709b251f55aa8b11ba39643ec84ce105ff657`.
+
+## Dev69 encrypted installation
+
+Using the same ISO in a separate offline QEMU guest, choose Install
+FluffyOS, Normal Installation, Erase disk and Encrypt system on a blank
+40 GiB virtual disk. Calamares completed the installation. With the ISO
+detached and fresh firmware variables, the branded unlock prompt rejected
+one incorrect passphrase. The correct passphrase unlocked the disk on
+the same boot. Signing in opened Welcome Center on the Fluffy Neon desktop.
+
+The active Wayland session reported virtual Secure Boot and integrity
+lockdown. Root was ext4 on an active LUKS2 mapping backed by /dev/vda3.
+The EFI partition (/dev/vda1) and separate ext4 boot partition (/dev/vda2)
+were outside that mapping. Only loopback was present. All nine dev69
+packages, the nine file hashes and the package and Flatpak checks above
+passed again.
+
+The sibling `dev69-encrypted` directory contains 18 files verified with
+`sha256sum -c SHA256SUMS`. The manifest SHA-256 is
+`115e5cdd02679626c469b18ae25940d54a83c624a2f6c33f14ba02090262baf6`.
+The two hashes in `recovery-hashes.txt` describe the original test files
+before shutdown.
+
+## Dev69 offline recovery
+
+The Safe Graphics live ISO booted with `nomodeset`, a temporary serial
+console, virtual Secure Boot and no NIC. QEMU presented the encrypted
+40 GiB disk read-only and a separate blank 1 GiB backup disk. The live
+desktop reached Welcome Center. Recovery ran through the serial console.
+
+The test opened /dev/vda3 read-only and mounted the ext4 root without
+journal replay. It copied `note.txt` and the 1 MiB `sample.bin` to the
+ext4 backup. Both copies matched the originals byte for byte before and
+after remounting the backup read-only. All six SHA-256 readings matched
+the corresponding hashes recorded before the installed guest shut down.
+
+Both mounts and the LUKS mapping closed. Live shutdown again reported a
+/cdrom unmount failure at the media removal prompt and finished after Enter.
+The entire source qcow2 had the same SHA-256 before boot and after poweroff
+(`17b2f341cc4c4bf04ce0204a7409108ab19119b9abf478eeb57eca58683757c3`).
+
+In the sibling `dev69-recovery` directory, `sha256sum -c SHA256SUMS`
+checks eight evidence files. The manifest SHA-256 is
+`bbd15d8775cd35f39ebadbe296d43f94d5a117fd574b10c8c78a074abdda8cb6`.
+Physical firmware testing remains open.
+
+## Dev69 desktop package upgrade
+
+The nine internal `0.1.0~dev69` packages include the [card slider fix](https://github.com/levkev/FluffyOS/pull/529).
+The package build used commit
+`2fcedc00f609ff7bc37ec7ce44917353823f44d8` and passed all 21 tests.
+The package paths, permissions, owners and dependency expressions matched
+dev65 after updating the version references.
+
+On a fresh offline overlay of the plain dev68 installation, verify the nine
+archives with `sha256sum -c SHA256SUMS` from their directory. Use
+`sudo apt-get --no-remove install ./*.deb`. Adding `--no-download` caused
+APT to reject the local package path. With networking disabled, APT read
+the attached media and upgraded all nine packages. It reported that the
+`_apt` account could not read the user mount and used root for that local
+file operation. The version query showed dev69 throughout, `dpkg --audit`
+printed no findings and `apt-get check` completed.
+
+In German High Contrast with `QT_SCALE_FACTOR=1.25`, scrolling Personalise
+over the sliders reached KDE System Settings. Opacity stayed at 89%,
+radius at 8 px and Apply stayed disabled. The VM shut down normally.
+
+The internal `dev69-packages/handoff.sha256` has SHA-256
+`859ac1d599f9b3432aff98b06f88c22e7f016d3d4f00e50758f188c2c9ee962e`.
+Run `sha256sum -c handoff.sha256` in that directory to verify the 26
+files, including the source archive, build log, packages and captures.
+
+## Dev68 image
+
+Use `FluffyOS-0.1.0-dev68-amd64.iso` for internal installer review. The image was built from `2580af1295ff2508f18e797f288a9f4ea61d60a9`. Its SHA-256 is `09e736884df0e94ff1e2258dfb90e17422ca8e88057a152f3412df850811350a`.
+
+The [installer record](dev68-installer.md) covers the German resize regression, plain and encrypted offline installs, disk-only Secure Boot, and read-only recovery of two files. The [acceptance table](release-acceptance.md) identifies broader checks performed on earlier builds. Keep this image internal pending distribution review and outstanding acceptance checks.
+
+### Verify the offline review set
+
+Use an MSYS2 Bash shell in `D:/FluffyOS-dev` with the original folder layout. Verify the list itself first. If either check fails, stop and investigate the reported file before using the image.
+
+```sh
+printf '%s  %s\n' a879ee11b2395767cdd5a52b8169038f051b302d1a62f762a0b0966ebf2e472a release-review/dev68-review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c release-review/dev68-review.sha256
+```
+
+The [372-entry list](https://github.com/levkev/FluffyOS/issues/376) covers these files relative to the project root.
+
+| Location | Files | Contents |
+| --- | ---: | --- |
+| `release-review/dev68/` | 81 | ISO, four Calamares packages, source, inventory, notices, build records, VM evidence and manifests |
+| `release-review/` under dev45, dev50, dev52, dev56 and dev67 | 290 | 289 inherited packages and the dev67 handoff manifest |
+| `downloads/kubuntu-26.04.1/` | 1 | Kubuntu 26.04.1 amd64 base ISO |
+
+Keep the shared input folders when moving the review set. The four replacement packages in `dev68/packages/` match the sizes and hashes in `verification/package-inputs.tsv`. The temporary build paths in those four rows are unnecessary for verification. The list pins the dev67 manifest itself. Follow the [dev67 handoff](dev67-handoff.md) separately to check its historical evidence and companion folders.
+
 ## Dev67 image
 
 | Item | Evidence |
@@ -111,6 +258,16 @@ In the same overlay, suspending the sensor daemon initially preserved both readi
 On the verified dev67 installation, a disposable offline QEMU WHPX overlay ran the bundled Orca 50.2 with Speech Dispatcher 0.12.1 and its eSpeak backend. In the English (America) voice, Orca requested labels for the offline guide search and its first recovery result, the controller test, audio device chooser, Steam Big Picture, Gaming Mode and System Monitor. The emulated Intel HDA output recorded PCM clips while each control was focused.
 
 A local English transcription pass without a label prompt recovered the complete labels for Search the offline guide, Test a game controller, Choose an audio device, Open Steam Big Picture and System Monitor. It rendered Restore a usable desktop and Gaming mode imperfectly. The logs include both transcription passes, the matching Orca requests and the focus screenshots under `verification/orca-audio` in the internal handoff. The result covers the tested virtual output and leaves human listening and physical audio open. [Screen-reader qualification](https://github.com/levkev/FluffyOS/issues/107), [Transcription tool](https://github.com/ggml-org/whisper.cpp/releases/tag/b5907)
+
+#### Firefox playback of the listening form
+
+Open `dev67-orca-listening/listen.html` beside the internal handoff. Clip 1 uses the isolated Gaming Mode recording. Play each clip to the end and record what you hear before revealing the requested labels.
+
+In a separate Kubuntu development VM, headless Firefox 154 played each clip to its end from the unchanged page served over loopback. Each PipeWire monitor capture matched its own source most closely among the seven clips when comparing 10 ms RMS envelopes across time offsets. This checks playback and clip order. Human clarity and physical output remain open.
+
+The first automated submission left clarity blank and stopped at the required field. A repeat with synthetic responses verified that submission locked the controls, showed all seven references and focused the results heading. No automated response counts as a listener rating.
+
+The internal archive `orca-playback-107/orca107.tgz` has SHA-256 `153b62769213122989607fbafe7344b6e953775ef59eb08fba84f276eb2cda74`. Extract it in a separate directory and copy the original `listen.html` there. Run `python3 cmp107.py` to inspect each capture's top two matches and `python3 proof107.py` to check the saved rankings and final form result. The two runs produced identical audio files.
 
 ## Dev66 image
 

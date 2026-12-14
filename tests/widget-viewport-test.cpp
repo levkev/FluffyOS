@@ -6,6 +6,7 @@
 #include <QQuickWindow>
 #include <QRegularExpression>
 #include <QTranslator>
+#include <QWheelEvent>
 #include <QtTest>
 #include <QtQml/qqml.h>
 #include <functional>
@@ -83,6 +84,64 @@ private slots:
         QVERIFY(!reading().isValid());
         QVERIFY(sensor->setProperty("value", 18.0));
         QCOMPARE(reading().toDouble(), 18.0);
+    }
+
+    void wheelOverCardSliderScrollsViewport()
+    {
+        QQmlEngine engine;
+        QQmlComponent component(&engine);
+        component.setData(R"(
+            import QtQuick
+            import QtQuick.Controls
+            import "."
+
+            ApplicationWindow {
+                width: 320
+                height: 180
+                WidgetViewport {
+                    id: scroll
+                    objectName: "viewport"
+                    anchors.fill: parent
+                    contentHeight: 600
+                    CardSlider {
+                        viewport: scroll
+                        objectName: "slider"
+                        width: 280
+                        y: 95
+                        from: 0
+                        to: 100
+                        value: 89
+                    }
+                }
+            }
+        )", QUrl(QStringLiteral("qrc:/desktop/services/CardScrollTest.qml")));
+        std::unique_ptr<QObject> root(component.create());
+        QVERIFY2(root, qPrintable(component.errorString()));
+        auto *window = qobject_cast<QQuickWindow *>(root.get());
+        QVERIFY(window);
+        window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *viewport = window->findChild<QQuickItem *>(QStringLiteral("viewport"));
+        auto *slider = window->findChild<QQuickItem *>(QStringLiteral("slider"));
+        QVERIFY(viewport && slider);
+        const auto point = slider->mapToScene(slider->boundingRect().center());
+        QWheelEvent wheel(point, window->mapToGlobal(point.toPoint()), {}, QPoint(0, -120),
+                          Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(window, &wheel);
+        QTRY_VERIFY(viewport->property("contentY").toReal() > 0);
+        QCOMPARE(slider->property("value").toReal(), 89.0);
+
+        const auto offset = viewport->property("contentY").toReal();
+        const auto moved = slider->mapToScene(slider->boundingRect().center());
+        QWheelEvent reverse(moved, window->mapToGlobal(moved.toPoint()), QPoint(0, 10), QPoint(0, 30),
+                            Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(window, &reverse);
+        QCOMPARE(viewport->property("contentY").toReal(), qMax(0.0, offset - 10));
+        QCOMPARE(slider->property("value").toReal(), 89.0);
+
+        slider->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_Right);
+        QCOMPARE(slider->property("value").toReal(), 90.0);
     }
 
     void cardColourStaysDefinedWhenChangingTint()

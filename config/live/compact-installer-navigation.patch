@@ -3,9 +3,8 @@ Forwarded: no
 
 --- a/src/calamares/CalamaresWindow.cpp
 +++ b/src/calamares/CalamaresWindow.cpp
-@@ -452,5 +452,5 @@
+@@ -452,4 +452,4 @@
      m_viewManager = Calamares::ViewManager::instance( baseWidget );
-     m_viewManager->setScrollPages( compact );
 -    if ( branding->windowExpands() )
 +    if ( !compact && branding->windowExpands() )
      {

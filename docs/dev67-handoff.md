@@ -25,13 +25,64 @@ The 2,168-entry snapshot for [#325](https://github.com/levkev/FluffyOS/issues/32
 
 The [source inventory update](https://github.com/levkev/FluffyOS/pull/331) brought the manifest to 2,175 entries with SHA-256 `455a5d8bf4210e25ed2458c2a054ce0495a8fabaed7e0c3dacaafd24b1d01a0e`. The ISO digest above is unchanged.
 
-Three companion folders sit beside `dev67/` outside that manifest. Keep their relative paths when moving the review materials.
+The following companion folders sit beside `dev67/` outside that manifest. Keep their relative paths when moving the review materials.
 
 | Folder | Review |
 | --- | --- |
 | `dev67-firmware-review/` | Run `python verify.py --image` in this directory with Python 3.11 or later to compare the ISO hash and recorded evidence for 4,227 files, 2,592 link targets and 2,459 notices. [Scope](https://github.com/levkev/FluffyOS/issues/79) |
 | `dev67-orca-listening/` | Open `listen.html` locally for a seven-clip review. Record responses before revealing labels. The Gaming Mode clip omits a fragment of earlier speech. [Recording details](https://github.com/levkev/FluffyOS/issues/107) |
 | `dev67-hub-startup/` | Read `method.md` alongside the screenshots for the Help search timing and the failed single-Tab trial. [VM measurements](https://github.com/levkev/FluffyOS/issues/335) |
+
+## Installed desktop checks
+
+The six folders below also sit beside `dev67/`. In each folder, run `sha256sum --strict --quiet -c SHA256SUMS` before reviewing the evidence. Together they cover 92 files outside the image manifest.
+
+| Folder | What to check |
+| --- | --- |
+| `dev67-removal/` | [Return to Breeze](package-upgrades.md#return-a-dev54-installation-to-breeze). After a disk-only cold boot, both user files matched their original hashes. The saved wallpaper is a screenshot of the old desktop. Use `a10-audit.png` to distinguish the active Breeze widgets from the picture. The unprivileged APT check failed to acquire its lock. The privileged retry passed in `a10-apt.png`. |
+| `dev67-german/` | Compare the German catalog with the exact package source. The checker matched 566 keys and 569 translated forms. |
+| `dev67-r13/` | Compare the same five Hub sections and Bridge in English and German across Neon, Dawn and High Contrast. These 36 initial views used 125% application scaling. |
+| `dev67-plasma-language/` | Follow the German sign-in and English restoration at 125% KScreen scaling. The German recovery article opened by keyboard at 1024 × 640 logical pixels. |
+| `dev67-swiss/` | Check Swiss grouping and the US-to-Swiss keyboard switch. At 800 × 600 the two columns scrolled to reveal Power and Desktop Help. |
+| `dev67-date-control/` | Compare the same terminal date command on stock Kubuntu and dev67. See the [date workaround](dev67-known-issues.md#what-you-may-see). |
+
+## Additional verification records
+
+For each folder below, compare the output of `sha256sum SHA256SUMS` with the table. Then run `sha256sum --strict --quiet -c SHA256SUMS` in that folder.
+
+| Folder beside `dev67/` | SHA-256 of SHA256SUMS |
+| --- | --- |
+| `dev67-r06/` | `9fb2c35a9c902111e0911262f9dbcc7a4df8dac7348a3eb47a3d5f2f116eea20` |
+| `dev67-usb348/` | `753494432bd1e4d74fc6f4cfd81044088e915db80cc6e465a413540a77f5196f` |
+| `dev67-r07/` | `cbda81e8081351fb9a6ef9af4aa6c097b5711ab0eebff005bb4c68c9f8b9c28a` |
+| `dev67-sandy/` | `5c48fe983c177f8481b530bdd34d522d39775b13fb78d8f9d5bbd9c7103e2ec7` |
+| `dev67-source-index/` | `ccf0870d5f353b2f369f66dad84f3a29c4ed49a3fd10e356bb822f2292e044de` |
+
+### Virtual audio during gameplay
+
+In `dev67-r06/results.txt`, follow playback stream 363 from output A to B and back to A. The same recorder (PID 2439) captured a synthetic microphone signal while KMines ran in Auto mode. Each half-second sample taken after the route settled measured 600 Hz on the input and 900 Hz on the selected output. The last line confirms that the test removed its temporary audio devices and restored the original `auto_null` output.
+
+To repeat the [virtual check](https://github.com/levkev/FluffyOS/issues/345), use a disposable offline Wayland guest with no host audio devices and the same fallback output. In `dev67-r06/`, run `python3 -u audio.py` as the desktop user. Close KMines normally after `ROUTES_PASS` and check for `R06_VIRTUAL_PASS auto_null`. Separate audio clients generated and recorded the signals. The samples leave gaps during switching and do not test voice chat.
+
+#### USB audio removal and reconnect
+
+Follow the two `ATTACH` and `REMOVE` cycles in `dev67-usb348/result.txt`. With KMines running, the test selected the emulated USB output after each connection. Both removals returned playback stream 71 to the backup output automatically. Its output IDs were 64 → 100 → 64 → 157 → 64. All five settled samples measured 750 Hz. Gaming Mode stayed active until KMines closed.
+
+Use the folder README to repeat the [QEMU test](https://github.com/levkev/FluffyOS/issues/348). The tone came from a separate client. The samples cannot show whether playback paused during switching. [Physical device testing](https://github.com/levkev/FluffyOS/issues/346) remains open.
+
+### Gaming Mode
+
+Read `dev67-r07/result.txt` through the final `PASS released` line. The first end marker precedes the KMines and transition checks. The 36 checks include all six directed transitions between Auto, Off and On, first idle and then with one tracked process. The final lists show the tracked count, step number and selected policy (0 Off, 1 Auto, 2 On).
+
+The offline Wayland session used controlled processes for launcher exits and crashes. KMines exercised normal game exit via Alt+F4. Mesa logged two EGL warnings. Signed-in Steam and physical GPU performance remain separate tests. [Run details](https://github.com/levkev/FluffyOS/issues/275#issuecomment-7663207323)
+
+### QXL desktop stability
+
+Compare `dev67-sandy/result.txt` with the [KWin investigation](https://github.com/levkev/FluffyOS/issues/288). The Sandy Bridge model exposed AVX without AVX2. The time-zone prompt briefly showed “Not Responding”. Both cancellations preserved the sampled settings. KWin recorded zero restarts during this run. Other CPU flags also differed between models, so the original crash cause remains open.
+
+### Source records
+
+Run `python verify.py` and `python test.py` in `dev67-source-index/` with Python 3.11 or later. The first command checks 830 files against ten manifests pinned in the [Snap review](dev67-snap-review.md) at commit `a9d5009`. The second exercises six rejection cases in a temporary directory. Source completeness and redistribution approval remain open.
 
 ## Rebuild in a disposable Kubuntu guest
 
@@ -70,4 +121,4 @@ See the [brand inventory](../config/design-reference-manifest.json), [wallpapers
 - Use the [upgrade and Breeze removal guide](package-upgrades.md) to preserve profiles and preview removal. The dev67 [customization walkthrough](release-acceptance.md#customisation-demonstration) used a test update. The [APT rehearsal](https://github.com/levkev/FluffyOS/issues/323) used temporary keys.
 - An open installer window can clip the time zone control after the display shrinks. [Installer retest](https://github.com/levkev/FluffyOS/issues/283), [KWin crashes](https://github.com/levkev/FluffyOS/issues/288) and [idle CPU](https://github.com/levkev/FluffyOS/issues/305) remain tracked separately.
 - [Physical hardware](https://github.com/levkev/FluffyOS/issues/55), [native performance](https://github.com/levkev/FluffyOS/issues/84), [signed-in Steam play](https://github.com/levkev/FluffyOS/issues/133) and [screen reader listening](https://github.com/levkev/FluffyOS/issues/107) still need confirmation.
-- Review [Snap sources](dev67-snap-review.md) and [distribution terms](distribution-review.md) before any release decision. The handoff provides no authorization to publish.
+- Review [Snap sources](dev67-snap-review.md), [SDK build inputs](dev67-snap-review.md#sdk-build-tools-and-rust-dependencies) and [distribution terms](distribution-review.md) before any release decision. The handoff provides no authorization to publish.

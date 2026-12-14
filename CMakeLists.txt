@@ -115,7 +115,7 @@ if(BUILD_TESTING)
         desktop/services/CardSurface.qml
         desktop/widgets/org.fluffyos.desktopcards/contents/ui/PercentSensor.qml)
     qt_add_resources(widget-viewport-test motion_dialog_test PREFIX "/desktop/services"
-        BASE apps/hub FILES apps/hub/MotionEditor.qml)
+        BASE apps/hub FILES apps/hub/MotionEditor.qml apps/hub/CardSlider.qml)
     add_dependencies(widget-viewport-test fluffyos-translations)
     target_link_libraries(widget-viewport-test PRIVATE Qt6::Test Qt6::Quick)
     add_test(NAME desktop-widget-viewport COMMAND widget-viewport-test)

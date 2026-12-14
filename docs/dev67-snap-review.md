@@ -46,6 +46,51 @@ The Launchpad records identify both packaging checkouts and Store revisions. The
 
 The Kubuntu guest verified Mozilla's signatures on both candidate checksum lists. Every embedded XPI matched its `linux-x86_64/xpi/` entry by SHA-512, passed ZIP integrity checks and declared the expected locale. The lists and payloads contained the same set of locales for each application. [Firefox checksums](https://archive.mozilla.org/pub/firefox/candidates/154.0-candidates/build1/SHA512SUMS) · [Thunderbird checksums](https://archive.mozilla.org/pub/thunderbird/candidates/154.0-candidates/build2/SHA512SUMS)
 
+### Translation source revisions
+
+The signed 154.0 source archives contain the translation revisions in `browser/locales/l10n-changesets.json` for Firefox and `comm/mail/locales/l10n-changesets.json` for Thunderbird. Both maps matched the copies retrieved at the source stamps recorded in the installed applications. Thunderbird also contains the same browser map as Firefox.
+
+| Application | Linux translation revision | Translated locales | Files verified |
+| --- | --- | ---: | ---: |
+| Firefox | [25feb12](https://github.com/mozilla-l10n/firefox-l10n/commit/25feb12abf0f49b24210a9a6b76dcd4bca9d05bb) | 102 | 45,832 |
+| Thunderbird | [e5009cd](https://github.com/thunderbird/thunderbird-l10n/commit/e5009cdea4167987dc2a94fc6754c5b9661c635b) | 65 | 24,596 |
+
+Each Linux package set adds an `en-US` pack for the base language. The maps also list `ja-JP-mac`, which targets macOS. After accounting for these differences, every translated Linux locale had a source directory at the recorded revision.
+
+The offline check hashed each raw Git commit and reconstructed its root tree from the translation archive using paths, file contents and executable flags. Both trees matched. The commits are unsigned. This verifies the source revisions and leaves byte-for-byte XPI reproduction open.
+
+Keep the following folders beside `dev67/`. Run `sha256sum --strict --quiet -c SHA256SUMS` in each folder. Then run `python verify.py` from `dev67-mozilla-commits/` with Python 3.14 and bsdtar available as `tar`. The check reads the retained release sources and translation archives without contacting GitHub.
+
+| Companion folder | SHA-256 of SHA256SUMS |
+| --- | --- |
+| `dev67-mozilla-l10n/` | `4c0843cf7de1e05c8845029e4c0357398a7e79e35547a49d44b8968a37827bdf` |
+| `dev67-mozilla-commits/` | `45fcef42ef26a8f3f204571d3b2a021510cbb6dd3ff38f83c9b2205800ec0ffb` |
+
+### Language pack contents
+
+The 169 language packs contained 65,901 Fluent, DTD and properties files outside the English base locale. After removing comments and blank lines and normalising line endings, 38,389 files matched at least one source candidate. Of these, 131 had multiple candidates. The following checks cover the other 27,512 files.
+
+| Format | Files | Comparison with locale sources and packaged English |
+| --- | ---: | --- |
+| Fluent | 18,142 | 12,487 matched local message blocks, 3,953 were empty and 1,675 matched English bytes or blocks. The remaining 27 Japanese files needed syntax comparison. |
+| DTD and properties | 9,370 | 4,699 matched local entries, 3,721 combined local and English entries and 821 matched English entries. The remaining 129 properties files needed further checks. |
+
+In the Japanese files, 1,469 of 1,470 packaged entries matched the source syntax trees after excluding comments and positions. Thunderbird’s IRC message `message-whois-entry` begins with four nonbreaking spaces in both versions. The pack uses a string literal where the source uses a text element.
+
+Of the 129 properties files, 15 matched subsets of English entries with tied source candidates. In the other 114 files, joining continued lines and expanding Unicode escapes accounted for all 133 differing values. Of these, 106 matched English alone, 19 matched the locale alone and eight matched both.
+
+These comparisons cover packaged entries. They leave source attribution for ties, fallback selection, runtime rendering and reproducible builds open.
+
+Keep these folders beside the translation archives. Compare each manifest digest with the table, then run `sha256sum --strict --quiet -c SHA256SUMS` inside each folder. To replay the checks, follow the folder READMEs in table order using scratch copies and preserving the sibling layout.
+
+| Companion folder | SHA-256 of SHA256SUMS |
+| --- | --- |
+| `dev67-mozilla-members/` | `1115b2029148d9fba96c5ab497ebac0c8d583f4c31eb668fa1dcbb55824b9c28` |
+| `dev67-mozilla-fallback/` | `edd1522a597f902f0f576299077ed3016a0cfb14a7eaec52ed0f725d9ec27aba` |
+| `dev67-mozilla-legacy/` | `cd7a5d6566b98beecc0a8ac30df6b91048d52248867a747ad603e8497a8e18e6` |
+| `dev67-mozilla-values/` | `a3ab70db46289884c5c2d6166fd2b9c7f102a9ef09ab1fc4d9df264b051cdfdd` |
+| `dev67-mozilla-ja/` | `08ce265c1cf002eb18d4d638e75cfa71e051e5fa7ffb455994c395146bc05713` |
+
 ### Ubuntu packages and additional build inputs
 
 The guest checked the signed Noble indexes at the two build request times, 14 August 2026 at 07:45:11 UTC and 19 August 2026 at 14:00:14 UTC. The manifests and logged Ubuntu downloads together identified 544 distinct Debian package hashes. All downloads matched. The logs include build tools and packages downloaded separately, including 73 Hunspell packages per build.
@@ -60,7 +105,7 @@ The Mozilla source archives, detached signatures and packaging commits are under
 
 Under `verification/mozilla-snap-sources/`, `moz-evidence.tar.gz` contains the publisher records, signed release metadata, verification scripts and logs. Use `source-bundles.tsv` to locate reused source sets, `all-source-files.tsv` for hashes and `deb-file-map.tsv` for file comparisons. Each application's `language-packs.tsv` records the locale, version, path and verified digest.
 
-The checks cover the packaged translations and recorded inputs. Translation source revisions, remaining transitive dependencies, reproducible Snap builds and redistribution approval remain open. [Source review #293](https://github.com/levkev/FluffyOS/issues/293) · [Distribution approval #79](https://github.com/levkev/FluffyOS/issues/79)
+The checks cover the packaged translations and recorded inputs. Remaining transitive dependencies, reproducible Snap builds and redistribution approval remain open. [Source review #293](https://github.com/levkev/FluffyOS/issues/293) · [Distribution approval #79](https://github.com/levkev/FluffyOS/issues/79)
 
 ## Breeze GTK and Breeze Icons source records
 
@@ -98,7 +143,34 @@ The SDK manifest listed 826 staged packages. All 826 binary downloads and 367 di
 
 All 55 Git source URLs and tags matched the SDK manifest. The handoff includes their current tag targets, six pinned submodules and two candidate runtime sources. The archive check compared 54,099 tracked entries with Git and retained 19 original blobs separately for entries omitted or changed on export. Historical tag positions remain unconfirmed. The [desktop integration candidate](https://github.com/canonical/snapcraft-desktop-integration/commit/aa504fd5aab040b465caa48a9098d59eab990052) reproduced both launcher scripts byte for byte. Neither its exact checkout nor the [GPU cleanup checkout](https://github.com/canonical/gpu-snap/commit/369daaaf0fee104b6b0a06ea56835aa1e3f0c04c) is pinned in the runtime recipe.
 
-The SDK build log reports rustup 1.29.0, rustc 1.96.0, `cargo-c` 0.10.23+cargo-0.97.1, PyYAML 6.0.3 and pyelftools 0.33. The installer script bytes and complete transitive build inputs still need review. [Source review #293](https://github.com/levkev/FluffyOS/issues/293) and [distribution approval #79](https://github.com/levkev/FluffyOS/issues/79) remain open.
+### SDK build tools and Rust dependencies
+
+The SDK 187 log identifies rustc 1.96.0 and the default Linux x86-64 profile. The six components inferred from that profile matched the release manifest. GnuPG verified the manifest and compiler source signatures against the downloaded Rust key `108F66205EAEB0AAA8DD5E1C85AB96E6FA1BE5FE`. Key ownership was not independently certified. The archived rustup 1.29.0 installer matched its checksum. The script in the tagged source matched the separately downloaded tagged script, but the log gives no digest for the historical response from `sh.rustup.rs`.
+
+The PyYAML 6.0.3 and pyelftools 0.33 wheel filenames appear in the log. Both wheels and their source distributions matched PyPI sizes and hashes. The two wheel inventories covered 81 hashed files.
+
+The publisher ran `cargo install cargo-c --locked`. The cargo-c 0.10.23+cargo-0.97.1 archive matched its registry checksum and all 454 dependencies matched its lockfile. The librsvg 2.61.1 lockfile added 348 registry references, including 56 shared with cargo-c, plus eight local workspace entries. Together, the 747 distinct registry archives and workspace records account for all 526 distinct download pairs and 515 distinct compilation pairs matched by package name and version in the Rust log. Four compiled packages came from the librsvg workspace.
+
+A lockfile can include unused and platform-specific inputs. These counts do not establish which tools shipped on the ISO. Historical downloads, unlogged inputs, build reproducibility and redistribution terms remain open under [source review #293](https://github.com/levkev/FluffyOS/issues/293) and [distribution review #79](https://github.com/levkev/FluffyOS/issues/79).
+
+#### Verify the companion folders
+
+Keep these three folders beside `dev67/` on the internal review drive. Their manifests are separate from `dev67/handoff.sha256`. The librsvg checks read shared archives from the cargo-c folder.
+
+| Folder | Entries | SHA-256 of SHA256SUMS |
+| --- | ---: | --- |
+| `dev67-sdk-tools` | 30 | `56b0b872b530864e5cebdc21f3a6729e70ae9e98a1755c9de7dde05908dae67e` |
+| `dev67-cargo-c` | 461 | `a30e3fe353ffae94274a7bb276fbcd4c0dd35abbd512793d505e410b539311a1` |
+| `dev67-librsvg` | 299 | `f4721ac7982bd49f4b5de8d2d7362090eb9485a7712bcf174c16f58d426d7db4` |
+
+From the parent directory in Linux or MSYS2, compare the printed digests with the table. Each check also verifies the files listed in that folder. To regenerate inventories offline, follow each folder’s README in a scratch copy.
+
+```sh
+for dir in dev67-sdk-tools dev67-cargo-c dev67-librsvg
+do
+    (cd "$dir" && sha256sum SHA256SUMS && sha256sum --strict --quiet -c SHA256SUMS) || exit 1
+done
+```
 
 ### Internal evidence
 
