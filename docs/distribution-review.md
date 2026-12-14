@@ -1130,6 +1130,38 @@ printf '%s  %s\n' 0b3903d57a2bfe602bb8b8a6508154aeaf60aa050a5eff94f5f78a9e28f908
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 cairomm and pangomm
+
+For #501, SDK 187 GCC rebuilt cairomm 1.18.0 from
+`e0bad547705348657d09db4c9375833d8890cf54` and pangomm 2.56.1
+from `004c661ded6e37e38b92f2c90bdafa90aabcd615`. Meson used
+optimization 3 and debug enabled. Only pangomm used maintainer
+mode. Two cairomm objects embedded the SDK include path for
+stl_vector.h. Recompiling context.cc and surface.cc with GCC's
+macro prefix mapping restored the original /usr/include/c++ prefix.
+
+After linking with the stage paths and stripping copies, only GNU
+build IDs and build RUNPATH entries differed. Replay checks source
+and runtime hashes, validates the paths and rejects a one-byte
+change to the code in each library.
+
+A C++ probe loaded both rebuilt libraries and drew FluffyOS on a
+320 by 96 white ARGB surface. The layout measured 65 by 23 pixels.
+The probe counted 409 pixels below the intensity threshold of 240
+and checked their positions against the layout with a two-pixel
+margin. This offscreen check does not qualify display hardware.
+
+From `release-review/dev68-drawmm/`, keep sibling dev67 and dev68-elf.
+Verify the eight companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' 5ef3073966bfcc7afa71a886dfb59469755620f3b61883fb00a588a6860f15fd review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 libepoxy
 
 For #466, SDK 187 GCC rebuilt libepoxy with EGL and GLX enabled from
