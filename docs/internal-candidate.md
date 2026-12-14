@@ -10,7 +10,8 @@ transferred copy agreed on SHA-256
 The source revision was `2fcedc00f609ff7bc37ec7ce44917353823f44d8`.
 Of 293 package inputs, only the nine FluffyOS packages changed from dev68.
 The installed filesystem manifest changed by those nine versions, and the
-Snap inventory matched dev68. Package and licence inventories each matched
+Snap inventory matched dev68. The [dev69 seed review](distribution-review.md#dev69-snap-seed)
+verified all ten payload pairs and compared 288 archived files. Package and licence inventories each matched
 all 2,459 manifest entries. The notice archive matched the 1,276 distinct
 copyright hashes. Distribution review remains open.
 
