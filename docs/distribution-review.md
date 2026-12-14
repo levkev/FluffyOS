@@ -465,8 +465,8 @@ then compares the entire file after these adjustments.
   the expected search string and reject any active runtime RPATH or RUNPATH.
 
 All other bytes, including machine code and read-only data, match. Flipping
-one code byte per module broke all 13 comparisons. The review now separates
-13 normalized matches from 170 ELF files awaiting comparison. Exact build
+one code byte per module broke all 13 comparisons. Together with the seven GNOME helpers in #420, these
+13 normalized matches leave 163 ELF files awaiting comparison. Exact build
 IDs and the full SDK build remain unverified.
 
 The disposable Kubuntu guest compiled GTK 3.24.50 sources from
