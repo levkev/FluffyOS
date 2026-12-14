@@ -1168,6 +1168,39 @@ printf '%s  %s\n' c42787dd6f61b7aa7e650e1547cf2b491263fc5364dacd2f3d751cb8f7c36b
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libhandy
+
+For #511, SDK 187 GCC rebuilt libhandy 1.8.3 from
+`9b0071408ce86a3ef843806fddd723a85f6f2416` with Meson at `-O3`.
+The initial link changed dependency and symbol ordering. Relinking
+the same objects with the retained dependency order and explicit
+SDK libm.so.6 and libc.so.6 produced a 728,096-byte stripped library.
+Replay compares every byte after normalizing the GNU build ID and
+the checked SDK stage RUNPATH. The retained file has no active
+RUNPATH or RPATH. A one-byte code mutation fails comparison.
+
+In the disposable Wayland guest, 29 of 30 upstream test programs
+passed with the user's GTK settings. Both the SDK and rebuilt
+libraries aborted test-style-manager with exit 134 under fatal
+warnings. HdyStyleManager reports that using it together with
+`gtk-application-prefer-dark-theme=true` is unsupported.
+
+With an empty private XDG_CONFIG_HOME both style probes passed.
+All 30 programs (147 cases) passed against the final rebuild and
+rebuilt GTK 3 with that isolated configuration and fatal warnings
+enabled. Issue #512 tracks the original settings conflict.
+
+From `release-review/dev68-libhandy/`, keep sibling dev67 and dev68-elf.
+Verify the seven companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' 74d54b0263314b5e2f0b4b36d763345871876440978610a543bb880a79642bfc review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GSound
 
 For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
