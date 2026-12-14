@@ -675,6 +675,37 @@ printf '%s  %s\n' 412b81ce3d9d32aa914775d9d81952c079ed04b116dcafd9d440c3ef110243
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 Pango libraries and utilities
+
+For #433, SDK 187 GCC rebuilt Pango 1.56.4 from commit
+`5f589a7e0e61dca3f976da172cf55743ace77a38` in the disposable Kubuntu
+guest. Local pkg-config copies pointed at the mounted SDK. Meson used
+optimization level 3 with debug information, without introspection,
+examples or upstream tests. GCC emitted an array bounds warning in
+pango-language.c.
+
+The runtime string tables retain the SDK staging directory
+`/build/gnome-46-2404-sdk/stage/usr/lib/x86_64-linux-gnu` even though
+the runtime has no active RPATH or RUNPATH. Relinking with that directory
+reproduced the string tables. After stripping rebuilt copies, the verifier
+checks the runtime hashes and compares all bytes after normalizing the GNU
+build ID and removing the expected build RUNPATH tag in memory.
+
+Pango, PangoFT2, PangoCairo, PangoXft, pango-list, pango-segmentation and
+pango-view matched. Changing one code byte per file failed each comparison.
+This leaves 113 ELF paths under #79.
+
+From `release-review/dev68-pango/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' e239d1c6886ce63477cab73268194de6dd51815c61c9d9d3f20470b2c94f4993 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
