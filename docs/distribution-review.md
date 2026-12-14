@@ -487,6 +487,38 @@ printf '%s  %s\n' 4416ebbfc9881d9c35f42066f48c9676ca3f3d7cd4c9f2e765d3c77b60ceea
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libinput comparisons
+
+For #421, a disposable Kubuntu guest rebuilt all 15 libinput files in
+the #406 inventory from 1.29.1 commit `dc2c1ad181be88e1487468f7ca6f9d320981f133`.
+SDK 187 supplied GCC, Meson and the final C library. The build used Core24
+revision 1643 support libraries, guest dependency metadata and guest mtdev
+headers and library. The guest lacked GTK pkg-config metadata, so the GUI
+was compiled separately with SDK GTK 4 and the retained Wayland protocol.
+The build used the release tag for the generated version header and restored
+the original build paths. GCC warned about two ignored read results in
+libinput-record.c. No input tools were executed or device events collected.
+
+The two fuzz helpers differ only in GNU build IDs. The remaining 13 files,
+including libinput.so.10.13.0, also differ in the dynamic table. The offline
+check ignores the 20-byte build ID payload and removes the expected build
+RUNPATH in memory, preserving its offset after the terminator. It rejects
+active runtime RPATH or RUNPATH entries. Every other byte matches. A one-byte
+code change failed comparison in each file. These are normalized comparisons,
+leaving 148 ELF files to compare under #79. Runtime behavior remains untested
+by this check.
+
+From `release-review/dev68-libinput/`, retain sibling dev67 and dev68-elf.
+Verify the eight files and compare saved builds against the runtime offline.
+
+```sh
+printf '%s  %s\n' c9717ee58b3731a5d077a88541e48fbfe9c5ffbbea614bf93e9158bcabe3e237 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
