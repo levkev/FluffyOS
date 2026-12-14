@@ -1022,6 +1022,33 @@ printf '%s  %s\n' 101aac29fb7af7de04c64a55c3d30ff7b22508abb511d491ff8c43ca88c7b2
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 FriBidi
+
+For #459, SDK 187 GCC rebuilt FriBidi from
+`68162babff4f39c4e2dc164a5e825af93bda9983`. The companion retains
+compiler warnings from table generation, a fortified copy operation and
+test input handling. After stripping rebuilt copies, the library differed
+only in its GNU build ID. The command-line tool also had the expected
+build RUNPATH. Both comparisons checked runtime hashes and rejected a
+changed code byte. This leaves 79 ELF paths under #79.
+
+All eight upstream tests passed in the disposable guest, including
+BidiTest and BidiCharacterTest. A separate command-line check preserved
+the Latin prefix and reversed the visual order of three Hebrew letters.
+The offline verifier checks the recorded results and repeats the file
+comparisons. This does not establish desktop layout or font coverage.
+
+From `release-review/dev68-fribidi/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' bb48ccf034f623529ea7e3bd9de557668078ec5484c0a9020557c8bbd70a9a03 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
