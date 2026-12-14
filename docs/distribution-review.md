@@ -897,6 +897,39 @@ printf '%s  %s\n' 4d89424fd09b28066031a51e6b97d62fc432e2423a2d046d76c3d2178401b7
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GObject Introspection
+
+For #448, SDK 187 GCC rebuilt the Python 3.12 scanner extension and
+libgirepository-1.0 from GObject Introspection 1.84.0 commit
+`b45f51b000a5de089205d4552638f5fe66a71357`. Meson also needed test sources
+from `82e531aa925683e30bf82790d47af181c4bb6876`. Both archives came from
+the retained SDK source set.
+
+The guest used extracted Ubuntu packages for Bison 3.8.2 and Flex 2.6.4
+after checking their hashes against the guest APT metadata. Bison reported
+seven shift/reduce conflicts. The final link omitted the guest SDK's
+temporary libffi search path and reproduced the original staging path.
+
+Both stripped copies matched the hash-checked runtime files after accounting
+for GNU build IDs and build RUNPATH tags. One changed code byte in each
+copy failed comparison. This leaves 89 ELF paths under #79.
+
+Python imported the rebuilt scanner and constructed a SourceScanner.
+The rebuilt library reported version 1.84.0. The offline command checks
+the recorded result and repeats the comparisons. The upstream test suite
+and generation of introspection data were outside this check.
+
+From `release-review/dev68-gi/`, keep sibling dev67 and dev68-elf.
+Verify the seven companion files and repeat the offline comparisons.
+
+```sh
+printf '%s  %s\n' e48e03987d5fbf571ad1d701a25b09800832e4ef01391e5af24a4d9453000bf8 review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
