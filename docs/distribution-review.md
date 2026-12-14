@@ -645,6 +645,36 @@ printf '%s  %s\n' e80eb4673ebc213c4de0d1bd12b47eca3134cde55f99d9f6f93938c4398a19
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 GLib shared libraries
+
+For #431, the disposable Kubuntu guest reused the GLib 2.84.4 and GVDB
+inputs above with SDK 187 GCC. The first link against the SDK Sysprof
+archive differed from the runtime. The guest also detected a libmount
+function absent from the SDK, which stopped the initial Ninja build.
+
+The final link reused compiled objects and built the capture archive from
+[Sysprof 02e50ef](https://gitlab.gnome.org/GNOME/sysprof/-/commit/02e50efa49885a5a20a84a8cd7feda10ae7e7e98)
+as pinned by GLib, with libunwind disabled. It rebuilt tracing code and
+compiled gunixmounts.c with HAVE_MNT_MONITOR_VEIL_KERNEL unset.
+The companion retains the initial log including compiler warnings.
+
+After stripping rebuilt copies, only the GNU build ID differs for GLib.
+GIO, GIRepository, GModule, GObject and GThread also require removal of
+the expected build RUNPATH in memory. All other bytes match the six
+hash-checked runtime files. Flipping one byte in each text section failed
+all six comparisons as expected. This leaves 120 ELF paths under #79.
+
+From `release-review/dev68-glib-libs/`, keep sibling dev67, dev68-elf
+and dev68-glib-tools. Verify the seven companion inputs and rerun offline.
+
+```sh
+printf '%s  %s\n' 412b81ce3d9d32aa914775d9d81952c079ed04b116dcafd9d440c3ef1102438b review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ## Dev68 Calamares provenance
 
 For the [dev68 image](internal-candidate.md#dev68-image), keep both source sets under `release-review/`. The offline image list includes the modified source. The separate [source review](https://github.com/levkev/FluffyOS/issues/378) also checks the Ubuntu inputs needed to run the build helper.
