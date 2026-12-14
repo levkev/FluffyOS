@@ -17,7 +17,7 @@
     };
     const readWallpaper = desktop => {
         desktop.currentConfigGroup = ["Wallpaper", focal, "General"];
-        return {
+        const value = {
             id: desktop.id,
             activity: String(currentActivity()),
             plugin: desktop.wallpaperPlugin,
@@ -25,6 +25,10 @@
             x: Number(desktop.readConfig("FocusX", 50)),
             y: Number(desktop.readConfig("FocusY", 50))
         };
+        // Keep Fill implicit so older restore checkpoints still compare equal.
+        const placement = String(desktop.readConfig("Placement", "fill"));
+        if (placement !== "fill") value.placement = placement;
+        return value;
     };
     const desktop = readDesktop();
     const cardWidget = readCards(desktop);
@@ -77,6 +81,7 @@
             desktop.writeConfig("ImageUrl", value.image);
             desktop.writeConfig("FocusX", value.x);
             desktop.writeConfig("FocusY", value.y);
+            desktop.writeConfig("Placement", value.placement || "fill");
             desktop.reloadConfig();
         };
         stages.push({group: "wallpaper", apply});

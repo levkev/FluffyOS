@@ -62,9 +62,12 @@ Controls.Dialog {
             const identifier = values.artwork || "fluffy-neon";
             const alternate = identifier.endsWith("-2");
             const name = presetNames[alternate ? identifier.slice(0, -2) : identifier];
-            return qsTr("%1 · %2 · Focus %3%, %4%")
-                .arg(name).arg(alternate ? qsTr("Wallpaper 2") : qsTr("Wallpaper 1"))
-                .arg(values.x).arg(values.y);
+            const variant = alternate ? qsTr("Wallpaper 2") : qsTr("Wallpaper 1");
+            if (values.placement) {
+                return qsTr("%1 · %2 · %3").arg(name).arg(variant)
+                    .arg(values.placement === "fit" ? qsTr("Fit") : qsTr("Centre"));
+            }
+            return qsTr("%1 · %2 · Focus %3%, %4%").arg(name).arg(variant).arg(values.x).arg(values.y);
         }
         case "motion":
             return values.factor === 0 ? qsTr("Reduced motion") : qsTr("Animation speed · %1×").arg(values.factor);
@@ -225,14 +228,22 @@ Controls.Dialog {
                     }
                 }
 
-                Image {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Math.min(170, Math.round(width * 0.5625))
-                    visible: String(source) !== ""
-                    source: editor.profiles.wallpaperPreview
-                    sourceSize.width: 520
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
+                FocalImage {
+                    readonly property var picture: editor.profiles.nativePreview.wallpaper || {}
+                    // Native profiles apply to the primary desktop even if the Hub has moved.
+                    readonly property var targetScreen: Qt.application.screens[0]
+                    readonly property real targetWidth: targetScreen?.width || Screen.width || 1920
+                    readonly property real aspect: targetWidth / (targetScreen?.height || Screen.height || 1080)
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: Math.min(parent.width, 170 * aspect)
+                    Layout.preferredHeight: Layout.preferredWidth / aspect
+                    imageUrl: String(editor.profiles.wallpaperPreview)
+                    visible: imageUrl !== ""
+                    placement: picture.placement || "fill"
+                    focusX: picture.x ?? 50
+                    focusY: picture.y ?? 50
+                    centreScale: width / targetWidth
+                    decodeLimit: 520
                 }
 
                 Controls.CheckBox {

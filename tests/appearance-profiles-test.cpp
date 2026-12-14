@@ -1,6 +1,7 @@
 #include "appearance.h"
 #include "appearanceprofiles.h"
 #include "nativeprofilesettings.h"
+#include "motionsettings.h"
 
 #include <QFile>
 #include <QJSEngine>
@@ -266,6 +267,69 @@ private slots:
         QVERIFY(result.toBool());
     }
 
+    void roundTripsWallpaperPlacement()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        MotionSettings motion(temp.filePath(QStringLiteral("kdeglobals")));
+        NativeProfileSettings native(motion);
+        const QString wallpaper = QStringLiteral("wallpaper");
+        const QString placement = QStringLiteral("placement");
+        const QJsonObject fill{{QStringLiteral("id"), 12}, {QStringLiteral("activity"), QStringLiteral("test")},
+            {QStringLiteral("plugin"), QStringLiteral("org.fluffyos.focalimage")}, {QStringLiteral("image"), QString()},
+            {QStringLiteral("x"), 30}, {QStringLiteral("y"), 70}};
+        const QJsonObject baseline{{wallpaper, fill}};
+        QVERIFY(NativeProfileSettings::validSnapshot(baseline));
+        for (const auto &mode : {QStringLiteral("fit"), QStringLiteral("centre")}) {
+            auto picture = fill;
+            picture.insert(placement, mode);
+            const QJsonObject snapshot{{wallpaper, picture}};
+            QVERIFY(NativeProfileSettings::validSnapshot(snapshot));
+            const auto portable = native.portable(snapshot);
+            QVERIFY(NativeProfileSettings::validPortable(portable));
+            QCOMPARE(native.applyValues(portable, baseline), snapshot);
+            QCOMPARE(native.applyValues(native.portable(baseline), snapshot), baseline);
+            picture[QStringLiteral("image")] = QStringLiteral("file:///home/example/personal.png");
+            QVERIFY(native.portable({{wallpaper, picture}}).isEmpty());
+        }
+    }
+
+    void loadsWallpaperPlacementOnlyInNewProfiles()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        AppearanceSettings appearance(temp.path());
+        AppearanceProfiles profiles(appearance);
+        const auto url = QUrl::fromLocalFile(temp.filePath(QStringLiteral("placement.fluffyprofile")));
+        QVERIFY(profiles.save(url, QStringLiteral("Landscape")));
+        QFile file(url.toLocalFile());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        auto data = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        const QString wallpaper = QStringLiteral("wallpaper");
+        const QString placement = QStringLiteral("placement");
+        const auto load = [&](int version, const QJsonObject &picture) {
+            auto groups = data.value(QStringLiteral("groups")).toObject();
+            groups[QStringLiteral("native")] = QJsonObject{{wallpaper, picture}};
+            data[QStringLiteral("groups")] = groups;
+            data[QStringLiteral("schemaVersion")] = version;
+            if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+            const auto bytes = QJsonDocument(data).toJson();
+            const auto written = file.write(bytes);
+            file.close();
+            return written == bytes.size() && profiles.load(url);
+        };
+        QJsonObject picture{{QStringLiteral("x"), 30}, {QStringLiteral("y"), 70},
+                            {QStringLiteral("artwork"), QStringLiteral("forest-green-2")}};
+        QVERIFY(load(5, picture));
+        picture[placement] = QStringLiteral("fit");
+        QVERIFY(!load(5, picture));
+        QVERIFY(load(6, picture));
+        QCOMPARE(profiles.nativePreview().value(wallpaper).toMap(), picture.toVariantMap());
+        picture[placement] = QStringLiteral("invalid");
+        QVERIFY(!load(6, picture));
+    }
+
     void rejectsNonPortableNativeValues()
     {
         const QJsonObject choices{
@@ -323,7 +387,7 @@ private slots:
             var baseline = configure(dock, {}).values;
             var next = {
                 widgets: Object.assign({}, baseline.widgets, {order: "help,system,games", games: false}),
-                wallpaper: Object.assign({}, baseline.wallpaper, {plugin: "org.fluffyos.focalimage", x: 14})
+                wallpaper: Object.assign({}, baseline.wallpaper, {plugin: "org.fluffyos.focalimage", x: 14, placement: "centre"})
             };
             var applied = configure(dock, {expected: baseline, choice: next});
             [applied.status, JSON.stringify(baseline) === JSON.stringify(configure(dock, {}).values)]

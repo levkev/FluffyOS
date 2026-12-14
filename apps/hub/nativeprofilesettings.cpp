@@ -24,6 +24,7 @@ const QString pager = QStringLiteral("pager");
 const QString widgets = QStringLiteral("widgets");
 const QString wallpaper = QStringLiteral("wallpaper");
 const QString artwork = QStringLiteral("artwork");
+const QString placement = QStringLiteral("placement");
 const QString wallpaperDirectory = QStringLiteral("file:///usr/share/wallpapers/FluffyOSPresets/");
 const QMap<QString, QString> wallpaperFiles{
     {QStringLiteral("fluffy-neon-2"), QStringLiteral("bg-fluffy-neon-2.png")},
@@ -74,20 +75,23 @@ bool validWidgets(const QJsonObject &values)
         && values.value(QStringLiteral("help")).isBool();
 }
 
-bool validFocus(const QJsonObject &values)
+bool validWallpaperGeometry(const QJsonObject &values, int otherFields)
 {
-    return integer(values.value(QStringLiteral("x")), 0, 100) && integer(values.value(QStringLiteral("y")), 0, 100);
+    const auto mode = values.value(placement);
+    return values.size() == otherFields + (mode.isUndefined() ? 2 : 3)
+        && (mode.isUndefined() || mode == QJsonValue(QStringLiteral("fit")) || mode == QJsonValue(QStringLiteral("centre")))
+        && integer(values.value(QStringLiteral("x")), 0, 100) && integer(values.value(QStringLiteral("y")), 0, 100);
 }
 
 bool validWallpaperSnapshot(const QJsonObject &values)
 {
     static const QRegularExpression pluginName(QStringLiteral("^[A-Za-z0-9_.-]{1,128}$"));
     const QString localImage = values.value(image).toString();
-    return values.size() == 5 && values.value(activity).isString() && !values.value(activity).toString().isEmpty()
+    return values.value(activity).isString() && !values.value(activity).toString().isEmpty()
         && pluginName.match(values.value(plugin).toString()).hasMatch() && values.value(image).isString()
         && (localImage.isEmpty() || (localImage.size() <= 4096 && QUrl(localImage).isLocalFile()
                                     && QUrl(localImage).host().isEmpty()))
-        && validFocus(values);
+        && validWallpaperGeometry(values, 3);
 }
 
 bool validId(const QJsonValue &value)
@@ -155,8 +159,8 @@ bool NativeProfileSettings::validPortable(const QJsonObject &groups)
         const auto group = entry.key();
         const auto values = entry.value().toObject();
         const bool valid = (group == dock && validDock(values)) || (group == widgets && validWidgets(values))
-            || (group == wallpaper && validFocus(values)
-                && (values.size() == 2 || (values.size() == 3 && wallpaperFiles.contains(values.value(artwork).toString()))))
+            || (group == wallpaper && validWallpaperGeometry(values, values.contains(artwork) ? 1 : 0)
+                && (!values.contains(artwork) || wallpaperFiles.contains(values.value(artwork).toString())))
             || (group == motion && values.size() == 1 && duration(values.value(factor)));
         if (!valid) {
             return false;

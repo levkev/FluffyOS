@@ -32,6 +32,7 @@ const QString systemTint = QStringLiteral("system");
 const QString wallpaper = QStringLiteral("wallpaper");
 const QString layout = QStringLiteral("layout");
 const QString artwork = QStringLiteral("artwork");
+const QString placement = QStringLiteral("placement");
 const QString preset = QStringLiteral("fluffy-neon");
 
 QJsonObject select(const QJsonObject &values, const QStringList &keys)
@@ -212,7 +213,8 @@ bool AppearanceProfiles::load(const QUrl &url)
     const auto displayName = root.value(QStringLiteral("displayName")).toString();
     const auto version = root.value(QStringLiteral("schemaVersion"));
     const auto native = groups.value(QStringLiteral("native")).toObject();
-    const bool includesPresence = version == QJsonValue(5);
+    const bool includesPlacement = version == QJsonValue(6);
+    const bool includesPresence = version == QJsonValue(5) || includesPlacement;
     const bool includesDensity = version == QJsonValue(4) || includesPresence;
     const bool currentFormat = version == QJsonValue(3) || includesDensity;
     const bool validDensity = includesDensity ? validGroup(spacing.toObject(), {density}) : spacing.isUndefined();
@@ -220,6 +222,7 @@ bool AppearanceProfiles::load(const QUrl &url)
     const bool baseOnly = (version == QJsonValue(1) || currentFormat) && groups.size() == 2;
     const bool withNative = (version == QJsonValue(2) || currentFormat) && groups.size() == 3
         && NativeProfileSettings::validPortable(native)
+        && (includesPlacement || !native.value(wallpaper).toObject().contains(placement))
         && (currentFormat || !native.value(wallpaper).toObject().contains(artwork));
     const auto expectedCards = currentFormat && cards.contains(tint) ? cardKeys + QStringList{tint} : cardKeys;
     if (root.size() != 6 || (!baseOnly && !withNative) || !validDensity || !validPresence
@@ -298,7 +301,7 @@ void AppearanceProfiles::stage(const QString &name, const QJsonObject &palette, 
     m_nativePreview = native;
     if (m_native && !native.isEmpty()) {
         m_nativeBefore = select(m_native->read(), native.keys());
-        if (native.value(wallpaper).toObject().contains(artwork) && wallpaperPreview().isEmpty()) {
+        if (native.contains(wallpaper) && wallpaperPreview().isEmpty()) {
             m_nativeBefore.remove(wallpaper);
         }
     }
@@ -343,7 +346,9 @@ bool AppearanceProfiles::save(const QUrl &url, const QString &name, bool include
             groups.insert(QStringLiteral("native"), selected);
         }
     }
-    const QJsonObject data{{QStringLiteral("schemaVersion"), 5},
+    // Keep older readers compatible when the default Fill mode is in use.
+    const auto picture = groups.value(QStringLiteral("native")).toObject().value(wallpaper).toObject();
+    const QJsonObject data{{QStringLiteral("schemaVersion"), picture.contains(placement) ? 6 : 5},
                            {QStringLiteral("profileId"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
                            {QStringLiteral("displayName"), displayName},
                            {QStringLiteral("presetId"), preset},
@@ -465,7 +470,8 @@ bool AppearanceProfiles::apply(bool importPalette, bool importCards, const QStri
     }
     const auto selected = select(m_nativePreview, nativeGroups);
     if (!nativeGroups.isEmpty()) {
-        if (selected.size() != nativeGroups.size() || !validName(m_name)) {
+        if (selected.size() != nativeGroups.size() || !validName(m_name)
+            || (selected.contains(wallpaper) && wallpaperPreview().isEmpty())) {
             return fail(tr("The selected profile groups are unavailable."));
         }
         if (!applyNative(values, selected)) {
