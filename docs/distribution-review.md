@@ -1109,6 +1109,33 @@ printf '%s  %s\n' 5c3af268b6016f8da622c8ba19b9ec5849787d27ede2d7261eed418f05e305
   sha256sum --strict --quiet -c review.sha256
 ```
 
+### Dev68 libffi
+
+For #507, SDK 187 GCC rebuilt libffi 3.5.2 from
+`e2eda0cf72a0598b44278cc91860ea402273fa29`. The default Autotools
+build selected `-O3`. Setting `CFLAGS=-O0` at configure time with
+`--prefix=/usr/lib --disable-docs` produced an exact match after
+`strip --strip-unneeded`. All 80,800 bytes of
+`usr/lib/lib/libffi.so.8.2.0` match the retained runtime, including
+the GNU build ID. Replay also rejects a one-byte change in code.
+
+A C probe loaded the rebuilt library in the disposable x86-64 guest.
+It used the default ABI to pass a 64-bit integer greater than 2^32,
+a double and a negative 32-bit adjustment. It verified the size and
+both fields of the returned structure (4294967292 and -2.5).
+This covers a fixed signature on one architecture.
+
+From `release-review/dev68-libffi/`, keep sibling dev67 and dev68-elf.
+Verify the five companion files and repeat the offline comparison.
+
+```sh
+printf '%s  %s\n' 1b2867032c933856c07f6902983eecdc6f51876f79a0744e532cf23feca0078e review.sha256 |
+  sha256sum --strict -c - &&
+  sha256sum --strict --quiet -c review.sha256 &&
+  python3 -B verify.py &&
+  sha256sum --strict --quiet -c review.sha256
+```
+
 ### Dev68 GSound
 
 For #462, SDK 187 GCC and Vala rebuilt libgsound and gsound-play from
